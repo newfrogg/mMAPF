@@ -1,6 +1,6 @@
 # PLAN_TV3.md — Kế hoạch `tv3`: Lifelong MAPD (Bonus) + Hạ tầng Thống kê (`src/tv3/`)
 
-> **Phụ trách: `tv3`**. Tài liệu chung & quy tắc nguồn kiến thức: [PLAN.md](../../PLAN.md).
+> **Phụ trách: `tv3` — Nguyễn Duy Hòa** (nhánh `feat/tv3`). Tài liệu chung & quy tắc nguồn kiến thức: [PLAN.md](../../PLAN.md).
 > **2 mảng song song:** **(A)** Tự cài lõi Lifelong MAPD (bonus); **(B)** Hạ tầng thống kê & đo đạc dùng chung cho `tv1`, `tv2`, `tv3` (median/IQR, Mann–Whitney, Peak RSS, phần cứng). Phụ thuộc `tv1` nếu chọn PIBT-MAPD step-by-step (câu hỏi 4).
 
 ---

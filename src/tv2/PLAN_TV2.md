@@ -1,6 +1,6 @@
 # PLAN_TV2.md — Kế hoạch `tv2`: LaCAM + Zobrist + Validator + Profiling (`src/tv2/`)
 
-> **Phụ trách: `tv2`**. Tài liệu chung & quy tắc nguồn kiến thức: [PLAN.md](../../PLAN.md).
+> **Phụ trách: `tv2` — Đinh Vũ Minh Nhật** (nhánh `feat/tv2`). Tài liệu chung & quy tắc nguồn kiến thức: [PLAN.md](../../PLAN.md).
 > **Phụ thuộc `tv1`:** dùng `pibt_step` ([PLAN_TV1.md §4](../tv1/PLAN_TV1.md#4-interface-cung-cấp-cho-tv2-tv3-deadline-cuối-p0)) làm low-level cho LaCAM. **Không cài LaCAM\*** — dữ liệu anytime lấy từ `external/lacam3`.
 
 ---

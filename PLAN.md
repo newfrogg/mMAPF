@@ -1,8 +1,13 @@
 # PLAN.md — Kế hoạch BTL Đề 10 (`tv1`, `tv2`, `tv3`)
 
-> **Điều hướng nhanh:**
-> - **Chi tiết thành viên:** [src/tv1/PLAN_TV1.md](src/tv1/PLAN_TV1.md) · [src/tv2/PLAN_TV2.md](src/tv2/PLAN_TV2.md) · [src/tv3/PLAN_TV3.md](src/tv3/PLAN_TV3.md)
-> - **Tài liệu nền chung:** [README.md](README.md) (bài toán, JSON contract) · [BENCHMARK.md](BENCHMARK.md) (thí nghiệm) · [METRICS.md](METRICS.md) (thước đo) · [Stern et al. 2019](https://arxiv.org/abs/1906.08291) (luật va chạm & format `.map`/`.scen`).
+> **Tài liệu nền chung:** [README.md](README.md) (bài toán, JSON contract) · [BENCHMARK.md](BENCHMARK.md) (thí nghiệm) · [METRICS.md](METRICS.md) (thước đo) · [Stern et al. 2019](https://arxiv.org/abs/1906.08291) (luật va chạm & format `.map`/`.scen`).
+
+### Phân công thành viên (`tv1`, `tv2`, `tv3`)
+| Thành viên | Nhánh | Phạm vi phụ trách chính | Kế hoạch chi tiết |
+|---|---|---|---|
+| **`tv1`** — Nguyễn Lê Gia Hinh | `feat/tv1` | Tự cài lõi **PIBT + Swap Trick + Backward BFS** (`map_loader`, `dist_table`, `pibt`, `swap_trick`); cung cấp thư viện C++17 dùng chung cho `tv2`, `tv3`; nhánh ablation E2; lý thuyết reachability, tính không complete & độ phức tạp. | [src/tv1/PLAN_TV1.md](src/tv1/PLAN_TV1.md) |
+| **`tv2`** — Đinh Vũ Minh Nhật | `feat/tv2` | Tự cài lõi **LaCAM + Zobrist Hashing + Validator + Profiler** (`zobrist_hash`, `hnode`, `lnode`, `lacam`, `validator`, `profiler`); chủ trì chạy E1, E2 (độ nhạy LaCAM\* 1s/10s), E3 (EECBS $w=1.0$) & câu hỏi mở 1–2; lý thuyết completeness, eventual optimality, log–log $\alpha, R^2$ & bảng gap E3. | [src/tv2/PLAN_TV2.md](src/tv2/PLAN_TV2.md) |
+| **`tv3`** — Nguyễn Duy Hòa | `feat/tv3` | **(A)** Tự cài lõi **Lifelong MAPD** (`task_generator`, `assignment`, `lifelong_loop`) trên `warehouse.map`/`.pd` + đối chiếu `PIBT-MAPD` vs `Token Passing`; **(B)** Hạ tầng thống kê chung `stats_eval.py` (median ± IQR, Mann–Whitney U) + đo `peak_mem_mb` & phần cứng trong `run_all.py`; chủ trì câu hỏi mở 3, 4, 7; lý thuyết PIBT-MAPD vs TP & well-formed MAPD. | [src/tv3/PLAN_TV3.md](src/tv3/PLAN_TV3.md) |
 
 ---
 

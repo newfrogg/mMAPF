@@ -1,6 +1,6 @@
 # PLAN_TV1.md — Kế hoạch `tv1`: PIBT + Swap Trick + Backward BFS (`src/tv1/`)
 
-> **Phụ trách: `tv1`**. Tài liệu chung & quy tắc nguồn kiến thức: [PLAN.md](../../PLAN.md).
+> **Phụ trách: `tv1` — Nguyễn Lê Gia Hinh** (nhánh `feat/tv1`). Tài liệu chung & quy tắc nguồn kiến thức: [PLAN.md](../../PLAN.md).
 > **`tv1` là critical path:** `tv2` dùng PIBT làm low-level cho LaCAM, `tv3` dùng core PIBT cho Lifelong MAPD — hạn giao interface: **cuối P0 (tuần 1)**.
 
 ---
