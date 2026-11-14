@@ -1,0 +1,44 @@
+{
+  "ours": "pibt2_pibt",
+  "reference": "pibt2_pibt",
+  "map": "random-32-32-10",
+  "scen": "data/sample/random-32-32-10-random-1.scen",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "time_limit_sec": 1,
+  "max_timestep": 1000,
+  "selfcheck": true,
+  "overall": "PASS",
+  "timestamp": "2026-11-13 23:14:09",
+  "configs": [
+    {
+      "map": "random-32-32-10.map",
+      "agents": 10,
+      "ours": {
+        "runs": 3,
+        "success_rate_pct": 100.0,
+        "runtime_ms_median": 0.0,
+        "runtime_ms_iqr": 0.0,
+        "suboptimality_median": 1.00431,
+        "suboptimality_iqr": 0.004,
+        "makespan_median": 53.0
+      },
+      "reference": {
+        "runs": 3,
+        "success_rate_pct": 100.0,
+        "runtime_ms_median": 0.0,
+        "runtime_ms_iqr": 0.0,
+        "suboptimality_median": 1.00431,
+        "suboptimality_iqr": 0.004,
+        "makespan_median": 53.0
+      },
+      "optimality_gap_pct": 0.0,
+      "p_runtime_mannwhitney": 1.0,
+      "p_suboptimality_mannwhitney": 1.0,
+      "verdict": "PASS"
+    }
+  ]
+}

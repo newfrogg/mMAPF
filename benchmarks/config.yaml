@@ -1,0 +1,265 @@
+# =============================================================================
+# Benchmark Configuration — BTL Đề 10 (MAPF quy mô lớn: PIBT, LaCAM, Lifelong)
+# =============================================================================
+# Phạm vi đã chốt (PLAN.md §0, cập nhật 14/11/2026):
+#   * Timeout 10 giây/lượt — hết giờ = thất bại.
+#   * Thuật toán ngẫu nhiên 30 seed/instance; EECBS tất định 1 seed.
+#   * Tuning trên scen random-2, báo cáo trên scen random-1 (tập này dùng random-1).
+#   * Chạy tuần tự (max_workers: 1) — an toàn RAM 8 GB.
+#   * Solver tự cài (tv1/tv2/tv3) dùng backend json_command: binary chưa build
+#     thì run_all.py WARN + bỏ qua, KHÔNG làm hỏng các lượt external.
+# Tổng lượt kế hoạch: E1 1.092 + E2 360 + E3 366 (+180 nếu thêm LaCAM*, câu hỏi
+# mở #2) + bonus 50 own + 100 external ≈ 1.818. Chi tiết: BENCHMARK.md.
+# =============================================================================
+
+hardware:
+  max_workers: 1
+  # Ghi vào báo cáo khi chạy (analyze_and_plot.py tự đọc lại /proc khi vẽ báo cáo):
+  notes: "RAM 8 GB, chạy tuần tự; mỗi lượt đo peak RSS bằng /usr/bin/time"
+
+paths:
+  pibt2_mapf_bin: external/pibt2/build/mapf
+  pibt2_mapd_bin: external/pibt2/build/mapd
+  pibt2_map_dir: external/pibt2/map
+  lacam3_bin: external/lacam3/build/main
+  eecbs_bin: external/EECBS/build/eecbs
+  results_dir: benchmarks/results
+  # Kết quả thăm dò cũ (timeout 1 s, 812 lượt, 14/11/2026) — chỉ tham khảo,
+  # đã dẫn trong BENCHMARK.md phụ lục A:
+  archive_dir: benchmarks/results/archive_probe_1s
+
+# -----------------------------------------------------------------------------
+# Đăng ký solver
+# -----------------------------------------------------------------------------
+solvers:
+  # --- Solver TỰ CÀI (lõi theo paper — quy tắc PLAN.md §1) ---------------------
+  # backend json_command: script ghi instance JSON theo contract (README §5),
+  # chạy lệnh, đọc JSON stdout, tự tính lại SoC/makespan + validate độc lập.
+  # Template hỗ trợ: {instance} {seed} {time_limit_sec} {max_timestep}.
+  tv1_pibt:
+    backend: json_command
+    approach: "1_RuleBased_1Step_own"
+    cmd: "src/tv1/build/pibt {instance} --seed {seed} --time-limit {time_limit_sec} --swap on"
+    description: "Solver tự cài của tv1 (chế độ mặc định)"
+
+  tv1_pibt_swap_off:
+    backend: json_command
+    approach: "1_RuleBased_1Step_own"
+    cmd: "src/tv1/build/pibt {instance} --seed {seed} --time-limit {time_limit_sec} --swap off"
+    description: "Solver tự cài của tv1 (nhánh ablation E2)"
+
+  tv2_lacam:
+    backend: json_command
+    approach: "2_ConfigSearch_LaCAM_own"
+    cmd: "src/tv2/build/lacam {instance} --seed {seed} --time-limit {time_limit_sec}"
+    description: "Solver tự cài của tv2"
+
+  tv3_lifelong:
+    backend: json_command
+    approach: "3_Coupled_and_Lifelong_own"
+    cmd: "src/tv3/build/lifelong {instance} --seed {seed} --time-limit {time_limit_sec}"
+    description: "Solver tự cài của tv3 — dùng trong exp4_lifelong_mapd"
+
+  # --- External: pibt2 (chỉ dùng cho đối chiếu + bonus) -------------------------
+  pibt2_mapd_pibt:
+    backend: pibt2_mapd
+    approach: "3_Coupled_and_Lifelong"
+    args: ["-s", "PIBT", "-d"]
+    description: "PIBT-MAPD bản gốc (đối chiếu TV3)"
+
+  pibt2_mapd_tp:
+    backend: pibt2_mapd
+    approach: "3_Coupled_and_Lifelong"
+    args: ["-s", "TP", "-d"]
+    description: "Token Passing bản gốc (đối chiếu TV3)"
+
+  # --- External: lacam3 ----------------------------------------------------------
+  lacam3_lacam_star_t10:
+    backend: lacam3
+    approach: "2_ConfigSearch_LaCAM"
+    args: ["--no-multi-thread", "--checkpoints-duration", "0.2"]
+    description: "LaCAM* anytime, ngân sách 10 s (đường anytime + đối chiếu)"
+
+  lacam3_lacam_star_t1:
+    backend: lacam3
+    approach: "2_ConfigSearch_LaCAM"
+    args: ["--no-multi-thread", "--checkpoints-duration", "0.2"]
+    description: "LaCAM* anytime, ngân sách 1 s — nhánh độ nhạy E2 (cùng binary, khác exp)"
+
+  # --- External: EECBS ------------------------------------------------------------
+  eecbs:
+    backend: eecbs
+    approach: "3_Coupled_and_Lifelong"
+    args: ["--suboptimality=1.2", "--screen=0"]
+    description: "EECBS w=1.2 — baseline E1"
+
+  eecbs_w10:
+    backend: eecbs
+    approach: "3_Coupled_and_Lifelong"
+    args: ["--suboptimality=1.0", "--screen=0"]
+    description: "EECBS w=1.0 — chuẩn tối ưu gần đúng cho E3 (đã thử 14/11)"
+
+# -----------------------------------------------------------------------------
+# Thí nghiệm (E1 → E4). Mỗi entry có "instances" = MAPF one-shot; có "map" = lifelong.
+# Nhóm solver: key bất kỳ chứa "solvers" + "seeds" (own_/anytime_/deterministic_...)
+# -----------------------------------------------------------------------------
+minimum_req:
+
+  # E1 — Quy mô lớn: 2 bản đồ × 6 mức N × (30+30+30+1) = 1.092 lượt
+  exp1_scalability:
+    time_limit_sec: 10
+    max_timestep: 3000
+    instances:
+      - name: empty-48-48
+        map: data/sample/empty-48-48.map
+        scen: data/sample/empty-48-48-random-1.scen
+        agent_counts: [100, 200, 400, 600, 800, 1000]
+      - name: random-64-64-20
+        map: data/sample/random-64-64-20.map
+        scen: data/sample/random-64-64-20-random-1.scen
+        agent_counts: [100, 200, 400, 600, 800, 1000]
+    own_solvers:            # PIBT + LaCAM tự cài, 30 seed
+      solvers: [tv1_pibt, tv2_lacam]
+      seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+    anytime_solvers:        # LaCAM* external — đường anytime + SoC tham chiếu
+      solvers: [lacam3_lacam_star_t10]
+      seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+    deterministic_solvers:  # EECBS tất định
+      solvers: [eecbs]
+      seeds: [1]
+
+  # E2a — Ablation Swap Trick (PIBT own on/off) + LaCAM* ngân sách 10 s
+  #      = 3 N × (30 + 30 + 30) = 270 lượt
+  exp2_ablation:
+    time_limit_sec: 10
+    max_timestep: 2000
+    instances:
+      - name: random-32-32-20
+        map: data/sample/random-32-32-20.map
+        scen: data/sample/random-32-32-20-random-1.scen
+        agent_counts: [50, 100, 200]
+    own_solvers:
+      solvers: [tv1_pibt, tv1_pibt_swap_off]
+      seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+    anytime_solvers:
+      solvers: [lacam3_lacam_star_t10]
+      seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+
+  # E2b — Độ nhạy ngân sách LaCAM*: cùng binary, ngân sách 1 s = 3 N × 30 = 90 lượt
+  exp2_sensitivity:
+    time_limit_sec: 1
+    max_timestep: 2000
+    instances:
+      - name: random-32-32-20
+        map: data/sample/random-32-32-20.map
+        scen: data/sample/random-32-32-20-random-1.scen
+        agent_counts: [50, 100, 200]
+    anytime_solvers:
+      solvers: [lacam3_lacam_star_t1]
+      seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+
+  # E3 — Optimality gap trên instance nhỏ: 2 bản đồ × 3 N × (30+30+1) = 366 lượt
+  # (câu hỏi mở #2: nếu thêm lacam3_lacam_star_t10 ×30 → +180 lượt)
+  exp3_gap:
+    time_limit_sec: 10
+    max_timestep: 2000
+    instances:
+      - name: random-32-32-10
+        map: data/sample/random-32-32-10.map
+        scen: data/sample/random-32-32-10-random-1.scen
+        agent_counts: [10, 20, 40]
+      - name: room-64-64-8
+        map: data/sample/room-64-64-8.map
+        scen: data/sample/room-64-64-8-random-1.scen
+        agent_counts: [10, 20, 40]   # giữ N=40? — câu hỏi mở #1 (EECBS w=1.0 mất 1,28 s)
+    own_solvers:
+      solvers: [tv1_pibt, tv2_lacam]
+      seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+    deterministic_solvers:
+      solvers: [eecbs_w10]
+      seeds: [1]
+    # anytime_solvers:  # BỎ GHI CHÚ khi chốt câu hỏi mở #2 = có
+    #   solvers: [lacam3_lacam_star_t10]
+    #   seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+
+  # E4 (bonus) — Lifelong MAPD trên warehouse: 5 N × 10 seed × (2 ext + 1 own) = 150 lượt
+  exp4_lifelong_mapd:
+    map: data/sample/warehouse.map
+    agent_counts: [10, 20, 30, 40, 50]
+    seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    task_frequency: 1.0
+    task_num: 500
+    max_timestep: 500
+    time_limit_sec: 5
+    solvers: [pibt2_mapd_pibt, pibt2_mapd_tp, tv3_lifelong]
+
+# -----------------------------------------------------------------------------
+# Bộ suy diễn thống kê + biểu đồ (analyze_and_plot.py đọc mục này — không hardcode)
+# -----------------------------------------------------------------------------
+stats:
+  alpha: 0.05
+  # So sánh cặp cụ thể (Mann–Whitney U hai phía) — chỉ báo khi đủ 30 seed
+  pairwise:
+    - exp: exp2_ablation
+      a: tv1_pibt
+      b: tv1_pibt_swap_off
+      metrics: [sum_of_costs, makespan, runtime_ms]
+    - exp: exp4_lifelong_mapd
+      a: tv3_lifelong
+      b: pibt2_mapd_tp
+      metrics: [throughput, service_time, runtime_ms]
+  # So mỗi solver với 1 solver tham chiếu trong cùng (exp, map, N)
+  vs_reference:
+    - exp: exp1_scalability
+      reference: lacam3_lacam_star_t10
+      metrics: [sum_of_costs]
+    - exp: exp2_ablation
+      reference: lacam3_lacam_star_t10
+      metrics: [sum_of_costs]
+    - exp: exp3_gap
+      reference: eecbs_w10
+      metrics: [sum_of_costs]
+  # Solver tham chiếu cho bảng gap % (mặc định: solver đầu tiên của deterministic_solvers)
+  gap_reference:
+    default: eecbs        # w=1.2 cho E1
+    exp3_gap: eecbs_w10   # w=1.0 cho E3
+
+plots:
+  # Đường anytime: (exp, bản đồ, các N) — 1 hàng cột con mỗi entry
+  anytime_panels:
+    - exp: exp2_ablation
+      map: data/sample/random-32-32-20.map
+      ns: [50, 100, 200]
+      title: "random-32-32-20 (30 seed)"
+    - exp: exp1_scalability
+      map: data/sample/random-64-64-20.map
+      ns: [100, 200, 400, 600]
+      title: "random-64-64-20 (30 seed)"
+  # Alpha log–log chỉ tính khi có >= 2 mức N (mặc định)
+
+# -----------------------------------------------------------------------------
+# Smoke test (chạy thử pipeline sau khi sửa code/build — vài phút)
+# -----------------------------------------------------------------------------
+smoke:
+  time_limit_sec: 3
+  max_timestep: 1000
+  seeds: [1, 2]
+  instances:
+    - name: random-32-32-10
+      map: data/sample/random-32-32-10.map
+      scen: data/sample/random-32-32-10-random-1.scen
+      agent_counts: [10, 30]
+  solvers:
+    - tv1_pibt
+    - tv2_lacam
+    - lacam3_lacam_star_t10
+    - eecbs_w10
+  lifelong:
+    map: data/sample/warehouse.map
+    agent_counts: [10, 30]
+    seeds: [1]
+    task_frequency: 1.0
+    task_num: 200
+    max_timestep: 500
+    time_limit_sec: 3
+    solvers: [pibt2_mapd_pibt, tv3_lifelong]

@@ -1,0 +1,56 @@
+# CMake & compiled artifacts
+build/
+**/build/
+**/build-*/
+**/cmake-build-*/
+src/**/build/
+external/**/build/
+**/CMakeCache.txt
+**/CMakeFiles/
+**/cmake_install.cmake
+**/CTestTestfile.cmake
+**/Testing/
+**/compile_commands.json
+.cache/
+*.o
+*.obj
+*.a
+*.so
+*.out
+*.exe
+
+# Local external dependencies & archives
+external/**/boost_local/
+external/EECBS/boost_local/
+*.deb
+
+# Transient benchmark dumps & media (keep aggregated reports and summary.csv)
+benchmarks/results/raw/
+benchmarks/results/plots/
+benchmarks/results/archive_probe_1s/raw/
+benchmarks/results/archive_probe_1s/plots/
+!benchmarks/results/*.md
+!benchmarks/results/summary.csv
+!benchmarks/results/archive_probe_1s/*.md
+!benchmarks/results/archive_probe_1s/summary.csv
+*.gif
+*.mp4
+*.png
+
+# Python environments & caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+.venv/
+venv/
+
+# IDE / OS / Temp
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+*.tmp
+*.bak
