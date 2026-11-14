@@ -195,21 +195,18 @@ Chi tiết công thức xem tại [METRICS.md](METRICS.md), thiết kế thí ng
 
 ### 3.2. Bộ bản đồ benchmark (`data/sample/`)
 
-Mọi bản đồ đều có **1 thành phần liên thông**:
+Mọi bản đồ đều có **1 thành phần liên thông** (chi tiết cấu trúc hình học, định dạng file và ví dụ minh họa xem tại [BENCHMARK.md §2](BENCHMARK.md#2-dữ-liệu-có-sẵn-biên-giớivật-cản-và-phần-tự-sinh-lúc-chạy)):
 
 | Bản đồ | Kích thước | Ô trống / Cản | Ngõ cụt / Hành lang (`deg 1/2`) | Dải $N$ & `.scen` | $\rho_{\max}$ | Mục đích |
 |---|---|---|---|---|---:|---|
 | `empty-48-48.map` | `48 × 48` | `2.304` / `0` (`0%`) | `0` / `4` | `exp1`: `100..1.000` (`1.000`) | **`43,40%`** | Đối đầu mật độ cực dày |
 | `random-64-64-20.map` | `64 × 64` | `3.270` / `826` (`20,17%`) | `94` / `555` | `exp1`: `100..1.000` (`1.000`) | **`30,58%`** | Quy mô lớn 20% cản (EECBS & PIBT) |
-| `random-32-32-20.map` | `32 × 32` | `819` / `205` (`20,02%`) | `20` / `161` | `exp2`: `20..200` (`409`) | **`24,42%`** | Bẫy ngõ cụt (ablation 30 seed) |
+| `random-32-32-20.map` | `32 × 32` | `819` / `205` (`20,02%`) | `20` / `161` | `exp2`: `50..200` (`409`) | **`24,42%`** | Bẫy ngõ cụt (ablation 30 seed) |
 | `warehouse.map` (+ `.pd`) | `35 × 21` | `635` / `100` (`13,61%`) | `0` / `9` | `exp4`: `10..50` (MAPD) | **`7,87%`** | Kho 5×2 kệ `T`; 50 điểm đỗ `e` ($N \le 50$) |
 
-* **Bản đồ phụ (test / E3):** `empty-8-8.map` (`8×8`, unit test), `random-32-32-10.map` (`32×32`, `10%` cản, `461` cặp `.scen`), `room-64-64-8.map` (`64×64`, `864` cản dạng phòng, `1.000` cặp `.scen`).
-* **Định dạng file:**
-  * `.map` (MovingAI): header 4 dòng (`type octile`, `height`, `width`, `map` — riêng `warehouse.map` bỏ dòng `type`), sau đó là lưới `.`/`G`/`S` (trống) và `@`/`T` (cản).
-  * `.pd` (`warehouse.map.pd`): `35 × 21`, phân vai `.` (283 hành lang), `s` (302 lấy/trả), `e` (50 bãi đỗ), `T` (100 kệ).
-  * `.scen` (`version 1`): 9 cột tab (`bucket map W H start_x start_y goal_x goal_y optimal_len`); chạy $N$ agent lấy $N$ dòng đầu.
-  * **Tọa độ:** `.map`/`.scen`, `pibt2`, `lacam3` dùng `(x, y) = (cột, hàng)` (`grid[y][x]`); riêng `EECBS` dùng `(hàng, cột)` (`run_all.py` tự quy đổi).
+* **Bản đồ phụ (test / E3):** `empty-8-8.map` (`8×8`, unit test), `random-32-32-10.map` (`32×32`, `9,96%` cản, `461` cặp `.scen`), `room-64-64-8.map` (`64×64`, `864` cản dạng phòng, `1.000` cặp `.scen`).
+* **Định dạng file & quy ước tọa độ** (xem giải thích + ví dụ từng dòng tại [BENCHMARK.md §2.2](BENCHMARK.md#22-giải-phẫu-chi-tiết-3-loại-file-dữ-liệu-map-scen-pd-kèm-ví-dụ-thực-tế)): dùng chuẩn lưới `.map` (`(x, y) = (cột, hàng)`, riêng `EECBS` dùng `(hàng, cột)`), đề thi `.scen` (9 cột tab) cho One-Shot, và bản đồ phân vai `.pd` cho kho liên tục (`warehouse.map.pd`).
+* **Cơ chế cấp phát nguồn–đích (`starts`, `goals`) & `seed`** (xem bảng đối chiếu tại [BENCHMARK.md §2.1](BENCHMARK.md#21-cơ-chế-cấp-phát-nguồnđích-startsgoals-và-vai-trò-của-seed)): **One-Shot (`E1–E3`)** cắt cố định $N$ dòng đầu từ `.scen` (`seed` chỉ phá hòa trong thuật toán); **Lifelong (`Bonus`)** random `starts` từ `50` bãi đỗ `e` và luồng đơn hàng từ `302` quầy `s` trong `.pd` theo `seed`.
 
 ---
 
