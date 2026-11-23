@@ -290,3 +290,13 @@ python3 benchmarks/run_all.py --smoke && python3 benchmarks/analyze_and_plot.py
 # Full benchmark (theo benchmarks/config.yaml)
 python3 benchmarks/run_all.py --exp all && python3 benchmarks/analyze_and_plot.py
 ```
+
+## 8. TV3 implementation and verified bonus runs
+
+TV3's C++17 lifelong solver and shared statistics are implemented. Build, test,
+JSON event semantics, and the pending TV1 movement integration are documented in
+[src/tv3/README.md](src/tv3/README.md).
+The warehouse evaluation completed **150/150 validated runs**: 50 own, 50 external
+PIBT-MAPD, and 50 Token Passing, each over 500 steps. Results are isolated from
+historical experiments in [the TV3 report](benchmarks/results/tv3/report_metrics.md)
+and [summary.csv](benchmarks/results/tv3/summary.csv). E1–E3 have not been rerun.

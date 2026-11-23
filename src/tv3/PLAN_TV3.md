@@ -82,3 +82,23 @@ python3 benchmarks/analyze_and_plot.py   # sinh biểu đồ lifelong_throughput
 - **Câu hỏi mở chủ trì:** Câu 3 (E3 thêm makespan hay chỉ SoC?), Câu 4 (chốt PIBT-MAPD step-by-step cùng `tv1` ở tuần 1), Câu 7 (cập nhật tổng lượt & thời gian chạy thật).
 - **Lộ trình:** **P0** chốt câu hỏi 4, khởi tạo mảng B → **P1** hoàn tất mảng B, cài mảng A + unit test → **P2** pilot lifelong, xử lý số liệu E1/E2 cho nhóm → **P3** chạy 50 lượt own, đối chiếu external, chốt bảng E3/README → **P4** hoàn tất PDF & video.
 - **DoD:** ☐ 50 lượt lifelong chạy đủ 500 bước không deadlock (`validated=True`) · ☐ 4 unit test pass · ☐ `stats_eval.py` và `peak_mem_mb` vận hành ổn cho cả nhóm · ☐ Có bảng đối chiếu kèm p-value và phần báo cáo (§7).
+## 9. Implementation decisions (2026-11-14)
+
+Implementation order: (1) core modules and injectable movement API; (2) shared
+statistics and run-time hardware metadata; (3) independent event/metric validation
+and tests; (4) 50 own + 100 external warehouse evaluations and report.
+
+Question 4: use paper Algorithm 3 step-by-step task assignment. TV1's interface
+is not implemented in this checkout, so TV3 supplies an isolated Algorithm 1
+movement adapter through `Stepper`. Replace that adapter when TV1 is available.
+Question 3: retain SoC in the main E3 gap table, with makespan supplementary.
+Question 7: actual counts/timing are recorded separately in
+`benchmarks/results/tv3/summary.csv` and `report_metrics.md`.
+See [README.md](README.md) for commands, contracts, theory and limitations.
+
+Verified outcome: 50/50 own + 100/100 external runs completed all 500 steps and
+validated. Four C++ test areas pass (generation, assignment, metrics, collisions),
+with Python tests covering resource measurement, shared statistics, and rejection
+of tampered task logs. The throughput plot and all pairwise p-value tables are
+produced. Full E1–E3 synthesis and the group's PDF/video remain later project
+milestones; no new E3 measurements are claimed here.

@@ -219,3 +219,19 @@ python3 benchmarks/run_all.py --exp all       # chạy theo benchmarks/config.ya
 python3 benchmarks/analyze_and_plot.py        # sinh summary.csv, report_metrics.md, plots/
 python3 benchmarks/compare_with_reference.py --ref <solver-gốc> --ours-cmd "<lệnh> {instance}" ...
 ```
+## 7. TV3 bonus implementation run (2026-11-14)
+
+Executed the planned **50 own + 100 external** warehouse runs (N=10,20,30,40,50;
+seeds 1–10; frequency 1; 500 tasks; 500-step horizon; 5-second compute budget).
+All **150/150** completed the horizon and passed collision validation. Own runs
+also passed independent task-event and metric validation. Aggregate subprocess
+wall time was **42.189 s**, excluding build, dependency installation and analysis.
+This is a new isolated bonus run; historical E1–E3 data is unchanged.
+
+[Full median/IQR and Mann–Whitney tables](benchmarks/results/tv3/report_metrics.md)
+include all three pairwise solver comparisons, peak RSS, and run-time hardware.
+Raw trajectories and plots remain local generated artifacts; summary and hardware
+metadata are retained. Reproduction commands and interpretation limits are in
+[TV3 README](src/tv3/README.md). Equal own/external seeds do not imply identical
+starts or task streams; p-values compare independent workload samples (10 seeds
+per N, exploratory, without multiple-test correction).

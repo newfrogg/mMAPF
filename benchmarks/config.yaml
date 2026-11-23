@@ -14,8 +14,8 @@
 
 hardware:
   max_workers: 1
-  # Ghi vào báo cáo khi chạy (analyze_and_plot.py tự đọc lại /proc khi vẽ báo cáo):
-  notes: "RAM 8 GB, chạy tuần tự; mỗi lượt đo peak RSS bằng /usr/bin/time"
+  # Phần cứng thực tế được run_all.py ghi vào hardware.json và từng raw record:
+  notes: "Ngân sách RAM dự kiến 8 GB; chạy tuần tự; mỗi lượt đo peak RSS bằng /usr/bin/time"
 
 paths:
   pibt2_mapf_bin: external/pibt2/build/mapf
@@ -206,6 +206,14 @@ stats:
       metrics: [sum_of_costs, makespan, runtime_ms]
     - exp: exp4_lifelong_mapd
       a: tv3_lifelong
+      b: pibt2_mapd_tp
+      metrics: [throughput, service_time, runtime_ms]
+    - exp: exp4_lifelong_mapd
+      a: tv3_lifelong
+      b: pibt2_mapd_pibt
+      metrics: [throughput, service_time, runtime_ms]
+    - exp: exp4_lifelong_mapd
+      a: pibt2_mapd_pibt
       b: pibt2_mapd_tp
       metrics: [throughput, service_time, runtime_ms]
   # So mỗi solver với 1 solver tham chiếu trong cùng (exp, map, N)
