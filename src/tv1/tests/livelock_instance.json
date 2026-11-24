@@ -1,0 +1,15 @@
+{
+  "map": "synthetic_livelock_7x3",
+  "width": 7,
+  "height": 3,
+  "grid": [
+    "#.###.#",
+    ".......",
+    "#######"
+  ],
+  "starts": [[0, 1], [6, 1]],
+  "goals": [[6, 1], [0, 1]],
+  "seed": 1,
+  "time_limit_sec": 5,
+  "max_timestep": 100
+}

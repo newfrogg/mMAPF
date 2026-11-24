@@ -61,6 +61,12 @@ solvers:
     description: "Solver tự cài của tv3 — dùng trong exp4_lifelong_mapd"
 
   # --- External: pibt2 (chỉ dùng cho đối chiếu + bonus) -------------------------
+  pibt2_pibt:
+    backend: pibt2_mapf
+    approach: "1_RuleBased_1Step"
+    args: ["-s", "PIBT"]
+    description: "PIBT (no-swap) bản gốc (external/pibt2)"
+
   pibt2_mapd_pibt:
     backend: pibt2_mapd
     approach: "3_Coupled_and_Lifelong"
@@ -74,6 +80,18 @@ solvers:
     description: "Token Passing bản gốc (đối chiếu TV3)"
 
   # --- External: lacam3 ----------------------------------------------------------
+  lacam3_lacam_swap:
+    backend: lacam3
+    approach: "2_ConfigSearch_LaCAM"
+    args: ["--no-star", "--no-multi-thread"]
+    description: "LaCAM (with swap, non-anytime) bản gốc (external/lacam3)"
+
+  lacam3_lacam_noswap:
+    backend: lacam3
+    approach: "2_ConfigSearch_LaCAM"
+    args: ["--no-star", "--no-swap", "--no-multi-thread"]
+    description: "LaCAM (no-swap, non-anytime) bản gốc (external/lacam3)"
+
   lacam3_lacam_star_t10:
     backend: lacam3
     approach: "2_ConfigSearch_LaCAM"
