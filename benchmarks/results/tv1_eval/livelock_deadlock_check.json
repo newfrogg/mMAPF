@@ -1,0 +1,180 @@
+{
+  "livelock_instance.json": {
+    "instance": {
+      "map": "synthetic_livelock_7x3",
+      "width": 7,
+      "height": 3,
+      "grid": [
+        "#.###.#",
+        ".......",
+        "#######"
+      ],
+      "starts": [
+        [
+          0,
+          1
+        ],
+        [
+          6,
+          1
+        ]
+      ],
+      "goals": [
+        [
+          6,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "seed": 1,
+      "time_limit_sec": 5,
+      "max_timestep": 100
+    },
+    "solvers": {
+      "swap_on": {
+        "solved": true,
+        "runtime_ms": 0.0111,
+        "init_ms": 0.0067,
+        "total_ms": 0.0178,
+        "sum_of_costs": 25,
+        "makespan": 15,
+        "lower_bound": 12,
+        "search_iterations": 15,
+        "ll_nodes": 28,
+        "swap_triggers": 2,
+        "swap_pulls": 2,
+        "backtracks": 0,
+        "profile_ms": {
+          "bfs": 0.0067,
+          "pibt": 0.0111,
+          "hash": 0.0,
+          "rewire": 0.0
+        },
+        "traj_len": 16,
+        "partial_or_full_valid": true
+      },
+      "swap_off": {
+        "solved": false,
+        "runtime_ms": 0.0599,
+        "init_ms": 0.0085,
+        "total_ms": 0.0685,
+        "sum_of_costs": -1,
+        "makespan": -1,
+        "lower_bound": 12,
+        "search_iterations": 100,
+        "ll_nodes": 200,
+        "swap_triggers": 0,
+        "swap_pulls": 0,
+        "backtracks": 95,
+        "profile_ms": {
+          "bfs": 0.0085,
+          "pibt": 0.0599,
+          "hash": 0.0,
+          "rewire": 0.0
+        },
+        "traj_len": 101,
+        "partial_or_full_valid": true
+      }
+    }
+  },
+  "deadlock_instance.json": {
+    "instance": {
+      "map": "synthetic_deadlock_5x3",
+      "width": 5,
+      "height": 3,
+      "grid": [
+        "##.##",
+        ".....",
+        "##.##"
+      ],
+      "starts": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      "goals": [
+        [
+          4,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "seed": 1,
+      "time_limit_sec": 5,
+      "max_timestep": 200
+    },
+    "solvers": {
+      "swap_on": {
+        "solved": false,
+        "runtime_ms": 0.1127,
+        "init_ms": 0.0051,
+        "total_ms": 0.1178,
+        "sum_of_costs": -1,
+        "makespan": -1,
+        "lower_bound": 12,
+        "search_iterations": 200,
+        "ll_nodes": 799,
+        "swap_triggers": 102,
+        "swap_pulls": 1,
+        "backtracks": 102,
+        "profile_ms": {
+          "bfs": 0.0051,
+          "pibt": 0.1127,
+          "hash": 0.0,
+          "rewire": 0.0
+        },
+        "traj_len": 201,
+        "partial_or_full_valid": true
+      },
+      "swap_off": {
+        "solved": false,
+        "runtime_ms": 0.0897,
+        "init_ms": 0.0069,
+        "total_ms": 0.0966,
+        "sum_of_costs": -1,
+        "makespan": -1,
+        "lower_bound": 12,
+        "search_iterations": 200,
+        "ll_nodes": 800,
+        "swap_triggers": 0,
+        "swap_pulls": 0,
+        "backtracks": 399,
+        "profile_ms": {
+          "bfs": 0.0069,
+          "pibt": 0.0897,
+          "hash": 0.0,
+          "rewire": 0.0
+        },
+        "traj_len": 201,
+        "partial_or_full_valid": true
+      }
+    }
+  }
+}
