@@ -16,6 +16,7 @@ import argparse
 import csv
 import json
 import os
+import signal
 import re
 import shlex
 import subprocess
@@ -25,6 +26,9 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
+
+from hardware import capture_hardware
+from lifelong_validation import validate_task_log
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TIME_BIN = Path("/usr/bin/time")
@@ -49,6 +53,23 @@ def parse_movingai_map(map_path: Path) -> Tuple[int, int, List[List[bool]]]:
         row_str = lines[map_start + y].rstrip("\r\n")
         grid.append([c not in (".", "G", "S") for c in row_str[:width]])
     return width, height, grid
+
+
+def parse_mapd_locations(map_path: Path):
+    width, height, blocked = parse_movingai_map(map_path)
+    rows = Path(str(map_path) + ".pd").read_text().splitlines()
+    if len(rows) != height or any(len(row) != width for row in rows):
+        raise ValueError("MAPD .pd dimensions differ from map")
+    pickup, parking = [], []
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            if cell in "se":
+                if blocked[y][x]:
+                    raise ValueError("MAPD endpoint on obstacle")
+                (pickup if cell == "s" else parking).append([x, y])
+    if len(pickup) < 2 or not parking:
+        raise ValueError("MAPD requires task and parking endpoints")
+    return pickup, parking
 
 
 def parse_movingai_scen(scen_path: Path, num_agents: int) -> List[Tuple[int, int, int, int]]:
@@ -100,8 +121,13 @@ def run_with_peak_mem(cmd: List[str], timeout_sec: float) -> Tuple[Optional[subp
         wrapped = cmd
     t0 = time.perf_counter()
     try:
-        proc = subprocess.run(wrapped, capture_output=True, text=True, timeout=timeout_sec)
+        child = subprocess.Popen(wrapped, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                 text=True, start_new_session=True)
+        stdout, stderr = child.communicate(timeout=timeout_sec)
+        proc = subprocess.CompletedProcess(wrapped, child.returncode, stdout, stderr)
     except subprocess.TimeoutExpired:
+        os.killpg(child.pid, signal.SIGKILL)
+        child.communicate()
         wall_ms = (time.perf_counter() - t0) * 1000.0
         if mem_path is not None and mem_path.exists():
             try:
@@ -524,13 +550,13 @@ def run_pibt2_mapd(
         if tasks_finished > 0
         else -1.0
     )
-    solved = (int(parsed.get("solved", "0")) == 1) or (makespan >= max_timestep and tasks_finished > 0)
+    solved = proc.returncode == 0 and makespan >= max_timestep and 0 <= comp_time <= time_limit_sec * 1000
     denom = makespan if makespan > 0 else max_timestep
     throughput = (tasks_finished / denom) if denom > 0 else 0.0
 
     validated = False
     starts = parse_coord_list(parsed.get("starts", ""))
-    if solved and starts and parsed["_trajectory"]:
+    if solved and len(starts) == num_agents and len(parsed["_trajectory"]) == max_timestep + 1:
         validated = validate_trajectory(map_abs, starts, None, parsed["_trajectory"])
 
     return {
@@ -540,7 +566,7 @@ def run_pibt2_mapd(
         "map": Path(map_rel).name,
         "agents": num_agents,
         "seed": seed,
-        "solved": 1 if solved else 0,
+        "solved": 1 if solved and validated else 0,
         "validated": validated,
         "runtime_ms": round(comp_time if comp_time >= 0 else wall_ms, 3),
         "wall_ms": round(wall_ms, 3),
@@ -808,17 +834,21 @@ def run_lifelong_json_command(
     """Lifelong contract for our own MAPD solver (TV3) — may be refined together
     with TV3 (open question #4 in PLAN.md).
 
-    Input JSON: {map, width, height, grid, num_agents, seed, task_frequency,
+    Input JSON: {map, width, height, grid, pickup_locations, parking_locations, num_agents, seed, task_frequency,
     task_num, max_timestep, time_limit_sec} — the solver picks start cells
     itself and reports them in `starts` (warehouse has no .scen).
     Output JSON: {solved, runtime_ms, starts, tasks_finished, throughput,
-    service_time, trajectory}. Trajectory validated with goals=None.
+    service_time, trajectory, tasks}. Trajectory validated with goals=None; task
+    ownership, event positions, horizon and metrics independently checked.
     Returns None when the binary is missing.
     """
     map_abs = REPO_ROOT / map_rel
     width, height, blocked = parse_movingai_map(map_abs)
 
+    pickups, parking = parse_mapd_locations(map_abs)
     instance = {
+        "pickup_locations": pickups,
+        "parking_locations": parking,
         "map": str(map_abs),
         "width": width,
         "height": height,
@@ -863,22 +893,24 @@ def run_lifelong_json_command(
         except json.JSONDecodeError:
             out = {}
 
-    traj: List[List[Tuple[int, int]]] = []
-    for cfg in out.get("trajectory", []):
-        traj.append([(int(p[0]), int(p[1])) for p in cfg])
-    starts = [(int(p[0]), int(p[1])) for p in out.get("starts", [])]
-
-    declared_solved = bool(out.get("solved", False))
-    validated = declared_solved and bool(traj) and bool(starts) and validate_trajectory(map_abs, starts, None, traj)
-    solved = bool(validated)
-
-    tasks_finished = int(out["tasks_finished"]) if "tasks_finished" in out else -1
-    service_time = float(out["service_time"]) if "service_time" in out else None
-    if solved and tasks_finished >= 0 and "throughput" not in out:
-        denom = max(len(traj) - 1, 1)
-        throughput = tasks_finished / denom
-    else:
-        throughput = float(out["throughput"]) if "throughput" in out else None
+    try:
+        if proc.returncode != 0:
+            raise ValueError("solver exited with failure")
+        traj = [[tuple(p) for p in cfg] for cfg in out["trajectory"]]
+        starts = [tuple(p) for p in out["starts"]]
+        runtime = float(out["runtime_ms"])
+        validated = (bool(out.get("solved")) and len(starts) == num_agents
+                     and all(list(p) in parking for p in starts)
+                     and 0 <= runtime <= time_limit_sec * 1000
+                     and validate_trajectory(map_abs, starts, None, traj))
+        if not validated:
+            raise ValueError("invalid or incomplete simulation")
+        tasks_finished, throughput, service_time = validate_task_log(
+            out, traj, num_agents, max_timestep, task_num, task_frequency, pickups)
+        solved = True
+    except (ValueError, TypeError, KeyError, IndexError, OverflowError):
+        return failed_record(solver_name, "json_command", approach, map_rel,
+                             num_agents, seed, wall_ms, peak_mb)
 
     return {
         "solver": solver_name,
@@ -906,6 +938,10 @@ def run_lifelong_json_command(
         "tasks_finished": tasks_finished if tasks_finished >= 0 else None,
         "service_time": round(service_time, 4) if service_time is not None else None,
         "peak_mem_mb": peak_mb,
+        "init_ms": out.get("init_ms"),
+        "tasks": out["tasks"],
+        "trajectory": out["trajectory"],
+        "starts": out["starts"],
     }
 
 
@@ -915,6 +951,7 @@ def raw_result_path(raw_dir: Path, exp_tag: str, solver: str, map_name: str, num
 
 
 def save_result(record: Dict[str, Any], raw_dir: Path, exp_tag: str) -> None:
+    record["hardware"] = capture_hardware()
     record["experiment"] = exp_tag
     path = raw_result_path(raw_dir, exp_tag, record["solver"], record["map"], record["agents"], record["seed"])
     path.write_text(json.dumps(record, indent=2), encoding="utf-8")
@@ -954,6 +991,7 @@ SUMMARY_FIELDS = [
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Topic 10 benchmarks against external paper repos.")
     parser.add_argument("--config", default="benchmarks/config.yaml")
+    parser.add_argument("--results-dir", help="Override results directory without changing shared config")
     parser.add_argument("--smoke", action="store_true", help="Run fast smoke suite.")
     parser.add_argument("--minimum-req", action="store_true", help="Run full minimum-requirement Topic 10 suite.")
     parser.add_argument("--exp", default="all", help="Experiment key inside minimum_req (or 'all').")
@@ -963,9 +1001,11 @@ def main() -> None:
     cfg = yaml.safe_load((REPO_ROOT / args.config).read_text(encoding="utf-8"))
     paths_cfg = cfg["paths"]
     solvers_cfg = cfg["solvers"]
-    results_dir = REPO_ROOT / paths_cfg["results_dir"]
+    results_dir = REPO_ROOT / (args.results_dir or paths_cfg["results_dir"])
     raw_dir = results_dir / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
+    hardware = capture_hardware()
+    (results_dir / "hardware.json").write_text(json.dumps(hardware, indent=2) + "\n")
 
     eecbs_warned = False
     json_missing_warned: set = set()

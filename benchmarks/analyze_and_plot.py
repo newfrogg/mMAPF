@@ -14,7 +14,6 @@ Writes benchmarks/results/report_metrics.md and PNG figures in
 import argparse
 import json
 import math
-import platform
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -25,6 +24,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import yaml
+from stats_eval import median_iqr, mann_whitney_u_pvalue
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -90,59 +90,6 @@ def _ordered_solvers(present: Any, preferred: List[str]) -> List[str]:
 
 # ----------------------------- statistics helpers ----------------------------
 
-def median_iqr(values: pd.Series) -> Tuple[float, float]:
-    clean = values.dropna()
-    if len(clean) == 0:
-        return float("nan"), float("nan")
-    med = float(np.median(clean))
-    q25, q75 = np.percentile(clean, [25, 75])
-    return med, float(q75 - q25)
-
-
-def mann_whitney_u_pvalue(x: np.ndarray, y: np.ndarray) -> Optional[float]:
-    """Two-sided Mann-Whitney U p-value (scipy if available, else numpy tie-corrected normal approx)."""
-    x = np.asarray(x, dtype=float)
-    y = np.asarray(y, dtype=float)
-    x = x[~np.isnan(x)]
-    y = y[~np.isnan(y)]
-    if len(x) < 2 or len(y) < 2:
-        return None
-    try:
-        from scipy.stats import mannwhitneyu  # type: ignore
-
-        _, p = mannwhitneyu(x, y, alternative="two-sided")
-        return float(p)
-    except ImportError:
-        n1, n2 = len(x), len(y)
-        n = n1 + n2
-        combined = np.concatenate([x, y])
-        order = np.argsort(combined, kind="mergesort")
-        sorted_vals = combined[order]
-        ranks = np.empty(n, dtype=float)
-        tie_term = 0.0
-        i = 0
-        while i < n:
-            j = i + 1
-            while j < n and sorted_vals[j] == sorted_vals[i]:
-                j += 1
-            avg_rank = 0.5 * ((i + 1) + j)
-            ranks[order[i:j]] = avg_rank
-            t = j - i
-            if t > 1:
-                tie_term += t**3 - t
-            i = j
-        r1 = float(np.sum(ranks[:n1]))
-        u1 = r1 - n1 * (n1 + 1) / 2.0
-        mean_u = n1 * n2 / 2.0
-        var_u = (n1 * n2 / 12.0) * ((n + 1.0) - tie_term / (n * (n - 1.0))) if n > 1 else 0.0
-        if var_u <= 0:
-            return 1.0
-        z = (abs(u1 - mean_u) - 0.5) / math.sqrt(var_u)
-        z = max(0.0, z)
-        p = math.erfc(z / math.sqrt(2.0))
-        return float(min(1.0, max(0.0, p)))
-
-
 def fmt_med_iqr(med: float, iqr: float, decimals: int = 2) -> str:
     if math.isnan(med):
         return "-"
@@ -188,27 +135,6 @@ def compute_loglog_slopes(df_mapf: pd.DataFrame) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows)
-
-
-def hardware_info() -> List[str]:
-    """CPU / RAM / OS lines for the report (requirement §3.3: record hardware)."""
-    cpu = "unknown"
-    try:
-        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
-            if line.startswith("model name"):
-                cpu = line.split(":", 1)[1].strip()
-                break
-    except OSError:
-        pass
-    ram_gb = "unknown"
-    try:
-        m = re.search(r"MemTotal:\s+(\d+) kB", Path("/proc/meminfo").read_text(encoding="utf-8"))
-        if m:
-            ram_gb = f"{int(m.group(1)) / (1024**2):.1f} GB"
-    except OSError:
-        pass
-    uname = platform.platform()
-    return [f"- CPU: `{cpu}`", f"- RAM: {ram_gb}", f"- OS: `{uname}`"]
 
 
 # ----------------------------- plots -----------------------------------------
@@ -484,7 +410,13 @@ def main() -> None:
         "## 0. Phần cứng & bộ nhớ đỉnh",
         "",
     ]
-    lines += hardware_info()
+    saved_hardware = results_dir / "hardware.json"
+    if saved_hardware.exists():
+        hw = json.loads(saved_hardware.read_text())
+        lines += [f"- CPU: `{hw['cpu']}`", f"- RAM: {hw['ram_gb']:.1f} GB",
+                  f"- OS: `{hw['os']}`", f"- Recorded at run time: {hw['recorded_at']}"]
+    else:
+        lines += ["- Run-time hardware metadata unavailable (legacy results)."]
     lines += ["", f"Cấu hình chạy: `{cfg.get('hardware', {}).get('notes', '')}`", ""]
 
     slope_df = pd.DataFrame()
@@ -516,12 +448,12 @@ def main() -> None:
                     soc_med, soc_iqr = median_iqr(solved_g["sum_of_costs"])
                     mk_med, mk_iqr = median_iqr(solved_g["makespan"])
                     sub_med, sub_iqr = median_iqr(solved_g["suboptimality"])
-                    pm_med, _ = median_iqr(grp["peak_mem_mb"])
+                    pm_med, pm_iqr = median_iqr(grp["peak_mem_mb"])
                     lines.append(
                         f"| {map_name} | {n} | `{solver}` | {len(grp)} | {val_rate:.0f}% | {sr:.1f}% | "
                         f"{fmt_med_iqr(irt_med, irt_iqr, 1)} | {fmt_med_iqr(rt_med, rt_iqr, 1)} | "
                         f"{fmt_med_iqr(soc_med, soc_iqr, 1)} | {fmt_med_iqr(mk_med, mk_iqr, 1)} | "
-                        f"{fmt_med_iqr(sub_med, sub_iqr, 3)} | {fmt_med_iqr(pm_med, 0.0, 1)} |"
+                        f"{fmt_med_iqr(sub_med, sub_iqr, 3)} | {fmt_med_iqr(pm_med, pm_iqr, 1)} |"
                     )
             lines.append("")
 
@@ -615,6 +547,15 @@ def main() -> None:
     # --- Section 5: lifelong ---------------------------------------------------
     if not df_ll.empty:
         lines.append("## 5. Lifelong MAPD (exp4 — warehouse)")
+        lines += ["", f"Actual attempts: {len(df_ll)}; aggregate measured subprocess wall time: "
+                  f"{df_ll['wall_ms'].sum()/1000:.3f} s (excludes build/analysis).", "",
+                  "| Solver | Attempts | Completed and validated |",
+                  "|---|---:|---:|"]
+        for solver, attempts in df_ll.groupby("solver"):
+            good = attempts["solved"].eq(1) & attempts["validated"].eq(True)
+            lines.append(f"| `{solver}` | {len(attempts)} | {int(good.sum())} |")
+        df_ll = df_ll[df_ll["solved"].eq(1) & df_ll["validated"].eq(True)].copy()
+        lines += ["", "Metric summaries below include completed, validated runs only."]
         lines.append("")
         lines.append(
             "| Map | N | Solver | Runs | Validated | Tasks Finished (Med ± IQR) | Service Time (steps/task) "
@@ -627,40 +568,37 @@ def main() -> None:
             st_m, st_i = median_iqr(grp["service_time"])
             tp_m, tp_i = median_iqr(grp["throughput"])
             rt_m, rt_i = median_iqr(grp["runtime_ms"])
-            pm_med, _ = median_iqr(grp["peak_mem_mb"])
+            pm_med, pm_iqr = median_iqr(grp["peak_mem_mb"])
             lines.append(
                 f"| {map_name} | {n} | `{solver}` | {len(grp)} | {val:.0f}% | "
                 f"{fmt_med_iqr(tf_m, tf_i, 1)} | {fmt_med_iqr(st_m, st_i, 2)} | "
-                f"{fmt_med_iqr(tp_m, tp_i, 4)} | {fmt_med_iqr(rt_m, rt_i, 1)} | {fmt_med_iqr(pm_med, 0.0, 1)} |"
+                f"{fmt_med_iqr(tp_m, tp_i, 4)} | {fmt_med_iqr(rt_m, rt_i, 1)} | {fmt_med_iqr(pm_med, pm_iqr, 1)} |"
             )
         lines.append("")
         # pairwise from config (falls back to ext PIBT-MAPD vs TP)
         alpha = float(stats_cfg.get("alpha", 0.05))
-        auto_pair = None
-        for comp in stats_cfg.get("pairwise", []):
-            if comp["exp"] in lifelong_exps:
-                auto_pair = comp
-                break
-        if auto_pair is None:
-            auto_pair = {"exp": lifelong_exps[0], "a": "pibt2_mapd_pibt", "b": "pibt2_mapd_tp",
-                         "metrics": ["throughput", "service_time", "runtime_ms"]}
-        lines.append(f"### 5.1 Statistical Test (two-sided Mann–Whitney U, α = {alpha}: `{auto_pair['a']}` vs `{auto_pair['b']}`)")
-        lines.append("")
-        lines.append("| Map | N | Metric | A Median | B Median | $p$-value | Significant |")
-        lines.append("|---|---:|---|---:|---:|---:|:---:|")
-        sub_ll = df_ll[df_ll["experiment"] == auto_pair["exp"]]
-        for (map_name, n), grp in sub_ll.groupby(["map", "agents"]):
-            for metric in auto_pair.get("metrics", ["throughput", "service_time", "runtime_ms"]):
-                va = grp[grp["solver"] == auto_pair["a"]][metric].to_numpy(dtype=float)
-                vb = grp[grp["solver"] == auto_pair["b"]][metric].to_numpy(dtype=float)
-                p = mann_whitney_u_pvalue(va, vb)
-                if p is not None:
-                    dec = 4 if metric == "throughput" else 2
-                    sig = "Yes" if p < alpha else "No"
-                    lines.append(
-                        f"| {map_name} | {n} | `{metric}` | {np.nanmedian(va):.{dec}f} | {np.nanmedian(vb):.{dec}f} | {p:.4e} | {sig} |"
-                    )
-        lines.append("")
+        comparisons = [comp for comp in stats_cfg.get("pairwise", []) if comp["exp"] in lifelong_exps]
+        if not comparisons:
+            comparisons = [{"exp": lifelong_exps[0], "a": "pibt2_mapd_pibt", "b": "pibt2_mapd_tp",
+                            "metrics": ["throughput", "service_time", "runtime_ms"]}]
+        for auto_pair in comparisons:
+            lines.append(f"### 5.1 Statistical Test (two-sided Mann–Whitney U, α = {alpha}: `{auto_pair['a']}` vs `{auto_pair['b']}`)")
+            lines.append("")
+            lines.append("| Map | N | Metric | A Median | B Median | $p$-value | Significant |")
+            lines.append("|---|---:|---|---:|---:|---:|:---:|")
+            sub_ll = df_ll[df_ll["experiment"] == auto_pair["exp"]]
+            for (map_name, n), grp in sub_ll.groupby(["map", "agents"]):
+                for metric in auto_pair.get("metrics", ["throughput", "service_time", "runtime_ms"]):
+                    va = grp[grp["solver"] == auto_pair["a"]][metric].to_numpy(dtype=float)
+                    vb = grp[grp["solver"] == auto_pair["b"]][metric].to_numpy(dtype=float)
+                    p = mann_whitney_u_pvalue(va, vb)
+                    if p is not None:
+                        dec = 4 if metric == "throughput" else 2
+                        sig = "Yes" if p < alpha else "No"
+                        lines.append(
+                            f"| {map_name} | {n} | `{metric}` | {np.nanmedian(va):.{dec}f} | {np.nanmedian(vb):.{dec}f} | {p:.4e} | {sig} |"
+                        )
+            lines.append("")
 
     # --- Section 6: plots index ------------------------------------------------
     anytime_panels = plots_cfg.get("anytime_panels", [])

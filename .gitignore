@@ -54,3 +54,7 @@ venv/
 *.swo
 *.tmp
 *.bak
+
+# Isolated TV3 evaluation artifacts
+benchmarks/results/tv3/raw/
+benchmarks/results/tv3/plots/
