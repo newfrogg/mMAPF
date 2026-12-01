@@ -82,4 +82,4 @@ python3 benchmarks/compare_with_reference.py \
 
 - **Câu hỏi mở tham gia:** Câu 4 (chốt cơ chế dùng chung PIBT với `tv3`), Câu 5 (`empty-8-8`), Câu 6 (timeline).
 - **Lộ trình:** **P0** việc 1–3 & khung interface (§4) → **P1** việc 4–5, unit test, pilot 3 seed → **P2** đối chiếu 30 seed, chạy E1/E2 ablation, viết lý thuyết → **P3** số liệu E3, rà soát bảng → **P4** hoàn tất PDF & video.
-- **DoD:** ☐ Build sạch `-j2`, `src/tv1/build/pibt` pass JSON contract & `validated=True` · ☐ 4 unit test pass · ☐ Đối chiếu 30 seed PASS/WARN cùng xu hướng · ☐ `tv2`/`tv3` include được header · ☐ Hoàn thành phần báo cáo (§7).
+- **DoD:** ☐ Build sạch `-j2`, `src/tv1/build/pibt` pass JSON contract & `validated=True` · ☐ 4 unit test pass · ☐ Đối chiếu 30 seed PASS/WARN cùng xu hướng · ☑ `tv2`/`tv3` include được header (`tv2` dùng `pibt_step_constrained`, `tv3` dùng `pibt_step_ordered` phục vụ MAPD Algorithm 3 — A1, 2026-11-29) · ☐ Hoàn thành phần báo cáo (§7).

@@ -840,8 +840,8 @@
 | D06 |  |  |  |  |
 | D07 |  |  |  |  |
 | D08 |  |  |  |  |
-| D09 |  |  |  |  |
-| D10 |  |  |  |  |
+| D09 | Dùng chung `DistTableCache` (lazy per-goal BFS) của `tv1` cho movement `tv3` (A1) | tv1/tv3 | 2026-11-29 | `merge.md` §1, §4.3 |
+| D10 | Tách mechanism (`tv1::pibt_step_ordered`) / policy Algorithm 3 (adapter `tv3`) | tv1/tv3 | 2026-11-29 | `merge.md` §1, §4.1, §4.3 |
 | D11 |  |  |  |  |
 | D12 |  |  |  |  |
 | D13 |  |  |  |  |

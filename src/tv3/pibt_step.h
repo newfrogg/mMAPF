@@ -1,7 +1,11 @@
 #pragma once
 #include "model.h"
+#include "pibt.h"
+#include "dist_table.h"
+
 namespace tv3 {
-// Local movement adapter, independently implemented from paper Algorithm 1.
-// Replace/inject via Stepper once TV1 publishes its interface.
-Config pibt_step(const Map&, DistTable&, const Config&, const std::vector<Agent>&, RNG&);
+// Builds the default stepper on top of the TV1 PIBT core (A1).
+// Owns: tv1::Map (built once via make_map_from_grid), DistTableCache
+// (lazy per-goal backward BFS), per-agent DistTable (O(1) swap on new goal).
+Stepper make_core_stepper(const ::Map& core_map);
 }

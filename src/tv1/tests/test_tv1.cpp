@@ -400,6 +400,90 @@ bool test_edge_cases() {
   return true;
 }
 
+bool test_ordered_step() {
+  // 1) External order is respected on classic 3-cell swap-conflict corridor "..."
+  {
+    const Map m = make_map_from_grid(3, 1, {"..."});
+    const std::vector<Cell> starts = {{0, 0}, {2, 0}};
+    const std::vector<Cell> goals = {{2, 0}, {0, 0}};
+    const auto dts = build_dist_tables(m, goals);
+
+    std::mt19937 rng1(42);
+    const Config o01 = pibt_step_ordered(m, dts, starts, {0, 1}, rng1);
+    CHECK(o01.pos[0] == (Cell{1, 0}));
+    CHECK(o01.pos[1] == (Cell{2, 0}));
+    CHECK(validate_trajectory_cpp(m, starts, nullptr, {starts, o01.pos}));
+
+    std::mt19937 rng2(42);
+    const Config o10 = pibt_step_ordered(m, dts, starts, {1, 0}, rng2);
+    CHECK(o10.pos[0] == (Cell{0, 0}));
+    CHECK(o10.pos[1] == (Cell{1, 0}));
+    CHECK(validate_trajectory_cpp(m, starts, nullptr, {starts, o10.pos}));
+
+    // Adjacent priority inheritance: order [0, 1] pushes agent 1 to (2,0); [1, 0] holds both
+    const std::vector<Cell> adj_starts = {{0, 0}, {1, 0}};
+    std::mt19937 rng3(42);
+    const Config adj01 = pibt_step_ordered(m, dts, adj_starts, {0, 1}, rng3);
+    CHECK(adj01.pos[0] == (Cell{1, 0}));
+    CHECK(adj01.pos[1] == (Cell{2, 0}));
+    CHECK(validate_trajectory_cpp(m, adj_starts, nullptr, {adj_starts, adj01.pos}));
+
+    std::mt19937 rng4(42);
+    const Config adj10 = pibt_step_ordered(m, dts, adj_starts, {1, 0}, rng4);
+    CHECK(adj10.pos[0] == (Cell{0, 0}));
+    CHECK(adj10.pos[1] == (Cell{1, 0}));
+    CHECK(validate_trajectory_cpp(m, adj_starts, nullptr, {adj_starts, adj10.pos}));
+  }
+
+  // 2) Validation: invalid order (short, extra, negative, out-of-range, duplicate) throws
+  {
+    const Map m = make_map_from_grid(3, 1, {"..."});
+    const std::vector<Cell> starts = {{0, 0}, {2, 0}};
+    const std::vector<Cell> goals = {{2, 0}, {0, 0}};
+    const auto dts = build_dist_tables(m, goals);
+    std::mt19937 rng(1);
+
+    const std::vector<std::vector<int>> bad_orders = {
+        {0},
+        {0, 1, 2},
+        {-1, 0},
+        {0, 2},
+        {0, 0},
+        {1, 1},
+    };
+    for (const auto& bad : bad_orders) {
+      bool threw = false;
+      try {
+        (void)pibt_step_ordered(m, dts, starts, bad, rng);
+      } catch (const std::invalid_argument&) {
+        threw = true;
+      }
+      CHECK(threw);
+    }
+  }
+
+  // 3) Determinism: identical seed -> identical output & StepStats
+  {
+    const Map m = make_map_from_grid(4, 4, {"....", "....", "....", "...."});
+    const std::vector<Cell> starts = {{0, 0}, {3, 3}, {0, 3}, {3, 0}};
+    const std::vector<Cell> goals = {{3, 3}, {0, 0}, {3, 0}, {0, 3}};
+    const auto dts = build_dist_tables(m, goals);
+    const std::vector<int> order = {2, 0, 3, 1};
+
+    std::mt19937 rng_a(12345);
+    std::mt19937 rng_b(12345);
+    StepStats stats_a, stats_b;
+    const Config out_a = pibt_step_ordered(m, dts, starts, order, rng_a, false, &stats_a);
+    const Config out_b = pibt_step_ordered(m, dts, starts, order, rng_b, false, &stats_b);
+    CHECK(out_a.pos == out_b.pos);
+    CHECK(stats_a.pibt_calls == stats_b.pibt_calls);
+    CHECK(stats_a.backtracks == stats_b.backtracks);
+    CHECK(validate_trajectory_cpp(m, starts, nullptr, {starts, out_a.pos}));
+  }
+
+  return true;
+}
+
 }  // namespace
 
 int main() {
@@ -413,6 +497,7 @@ int main() {
       {"Validity100Seeds", test_validity_100_seeds},
       {"DeadlockAndLivelock", test_deadlock_and_livelock},
       {"EdgeCases", test_edge_cases},
+      {"OrderedStep", test_ordered_step},
   };
 
   int failed = 0;

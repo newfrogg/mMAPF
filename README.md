@@ -253,7 +253,8 @@ python3 benchmarks/compare_with_reference.py \
 ```
 
 **JSON Contract (`{instance}` → stdout):**
-- **Input:** `{"map", "width", "height", "grid", "starts": [[x,y],...], "goals": [[x,y],...], "seed", "time_limit_sec", "max_timestep"}` *(tọa độ `(col, row)`).*
+- **One-Shot Input:** `{"map", "width", "height", "grid", "starts": [[x,y],...], "goals": [[x,y],...], "seed", "time_limit_sec", "max_timestep"}` *(tọa độ `(col, row)`).*
+- **Lifelong Input (`run_lifelong_json_command`):** `{"map", "width", "height", "grid", "pickup_locations": [[x,y],...], "parking_locations": [[x,y],...], "num_agents", "seed", "task_frequency", "task_num", "max_timestep", "time_limit_sec"}` *(đọc `s`/`e` từ `.pd` qua `run_all.py:parse_mapd_locations`).*
 - **Output:** `{"solved": true, "runtime_ms": 12.3, "sum_of_costs": 456, "makespan": 12, "trajectory": [[[x,y],...], ...]}` *(t=0 bằng `starts`; `sum_of_costs`/`makespan` có thể bỏ qua vì script tự tính lại và validate).*
 
 ---
@@ -293,9 +294,9 @@ python3 benchmarks/run_all.py --exp all && python3 benchmarks/analyze_and_plot.p
 
 ## 8. TV3 implementation and verified bonus runs
 
-TV3's C++17 lifelong solver and shared statistics are implemented. Build, test,
-JSON event semantics, and the pending TV1 movement integration are documented in
-[src/tv3/README.md](src/tv3/README.md).
+TV3's C++17 lifelong solver and shared statistics are implemented, using TV1's
+shared PIBT core via `pibt_step_ordered` (A1, `merge.md`). Build, test, and JSON
+event semantics are documented in [src/tv3/README.md](src/tv3/README.md).
 The warehouse evaluation completed **150/150 validated runs**: 50 own, 50 external
 PIBT-MAPD, and 50 Token Passing, each over 500 steps. Results are isolated from
 historical experiments in [the TV3 report](benchmarks/results/tv3/report_metrics.md)

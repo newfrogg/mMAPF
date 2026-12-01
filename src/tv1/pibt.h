@@ -51,3 +51,20 @@ bool pibt_step_constrained(
     Config* out,
     bool use_swap = false,
     StepStats* stats = nullptr);
+
+// Single-step PIBT with an externally supplied processing order (policy
+// injection point, e.g., for MAPD per Okumura et al., AIJ 2022, Alg. 3).
+// `order` must be a permutation of [0, N); agents are served in the given
+// order (order[0] = highest priority). Unlike pibt_step, NO internal priority
+// update happens: the caller fully owns the priority policy.
+// dist_tables[i] must be built for agent i's CURRENT goal.
+// use_swap defaults to false: the MAPD variant (Alg. 3) has no swap step.
+// Only out.pos is meaningful (priority/epsilon are untouched/unused).
+Config pibt_step_ordered(
+    const Map& map,
+    const std::vector<DistTable>& dist_tables,
+    const std::vector<Cell>& cur_pos,
+    const std::vector<int>& order,
+    std::mt19937& rng,
+    bool use_swap = false,
+    StepStats* stats = nullptr);

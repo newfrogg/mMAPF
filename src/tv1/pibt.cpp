@@ -171,6 +171,18 @@ public:
     return out;
   }
 
+  Config run_ordered(const std::vector<int>& order) {
+    for (int i : order) {
+      if (!assigned_[static_cast<std::size_t>(i)]) {
+        pibt_rec(i, -1);
+      }
+    }
+    validate_step_invariants(map_, cur_.pos, next_pos_);
+    Config out;
+    out.pos = std::move(next_pos_);
+    return out;
+  }
+
 private:
   struct Candidate {
     Cell cell;
@@ -341,6 +353,30 @@ void validate_pibt_inputs(
   }
 }
 
+void validate_ordered_inputs(
+    const Map& map,
+    const std::vector<DistTable>& dist_tables,
+    const std::vector<Cell>& cur_pos,
+    const std::vector<int>& order) {
+  if (map.width <= 0 || map.height <= 0 || static_cast<int>(map.grid.size()) != map.height) {
+    throw std::invalid_argument("Invalid Map passed to pibt_step_ordered");
+  }
+  const std::size_t n = cur_pos.size();
+  if (n == 0) {
+    throw std::invalid_argument("pibt_step_ordered requires at least 1 agent");
+  }
+  if (dist_tables.size() != n || order.size() != n) {
+    throw std::invalid_argument("cur_pos, dist_tables, and order sizes must match N");
+  }
+  std::vector<char> seen(n, 0);
+  for (int idx : order) {
+    if (idx < 0 || idx >= static_cast<int>(n) || seen[static_cast<std::size_t>(idx)]) {
+      throw std::invalid_argument("order must be a permutation of [0, N)");
+    }
+    seen[static_cast<std::size_t>(idx)] = 1;
+  }
+}
+
 }  // namespace
 
 Config make_initial_config(
@@ -396,4 +432,19 @@ bool pibt_step_constrained(
     return false;
   }
   return step.run_impl(out, true);
+}
+
+Config pibt_step_ordered(
+    const Map& map,
+    const std::vector<DistTable>& dist_tables,
+    const std::vector<Cell>& cur_pos,
+    const std::vector<int>& order,
+    std::mt19937& rng,
+    bool use_swap,
+    StepStats* stats) {
+  validate_ordered_inputs(map, dist_tables, cur_pos, order);
+  Config cur;
+  cur.pos = cur_pos;
+  PibtSolverStep step(map, dist_tables, cur, rng, use_swap, stats);
+  return step.run_ordered(order);
 }

@@ -11,7 +11,10 @@ Result simulate(const Map& map,const Options& opts,Stepper stepper) {
   if(opts.agents<=0 || opts.agents>static_cast<int>(map.parking.size()) || opts.horizon<=0 ||
      !std::isfinite(opts.seconds) || opts.seconds<=0)
     throw std::invalid_argument("invalid agents, horizon, or time limit");
-  if(!stepper) stepper=pibt_step;
+  if(!stepper) {
+    ::Map core_map=::make_map_from_grid(map.width,map.height,map.grid);
+    stepper=make_core_stepper(core_map);
+  }
   RNG rng(opts.seed);
   Config pos=map.parking; std::shuffle(pos.begin(),pos.end(),rng); pos.resize(opts.agents);
   std::vector<Agent> agents(opts.agents);

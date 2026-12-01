@@ -28,7 +28,7 @@
 | 1 | E3 giữ $N=40$ trên `room-64-64-8` (EECBS w=1.0 mất `1,28 s`)? | Họp chốt sau E3 pilot ([PLAN_TV2.md](src/tv2/PLAN_TV2.md)) |
 | 2 | Thêm LaCAM\* external vào E3 (+~180 lượt)? | Dự kiến: **có**, chốt sau E3 pilot ([PLAN_TV2.md](src/tv2/PLAN_TV2.md)) |
 | 3 | Bảng chính E3 có báo thêm makespan hay chỉ SoC? | Dự kiến: chỉ SoC ([PLAN_TV3.md](src/tv3/PLAN_TV3.md)) |
-| 4 | Phương án cài đặt phần bonus của `tv3`? | Chốt tuần 1 (`tv3` + `tv1`, [PLAN_TV3.md](src/tv3/PLAN_TV3.md)) |
+| 4 | Phương án cài đặt phần bonus của `tv3`? | **Đã chốt (2026-11-29):** `tv3` dùng lõi PIBT `tv1` qua `pibt_step_ordered` (A1, `merge.md`, [PLAN_TV3.md](src/tv3/PLAN_TV3.md)) |
 | 5 | Mở rộng `empty-8-8` hoặc maze nhỏ không? | Làm nếu còn thời gian |
 | 6 | Timeline chi tiết theo tuần (6–8 tuần) | Họp nhóm đầu tiên (khung tại mục 4) |
 | 7 | Số lượt chạy & tổng thời gian thật | Cập nhật sau mỗi đợt chạy ([PLAN_TV3.md](src/tv3/PLAN_TV3.md)) |
