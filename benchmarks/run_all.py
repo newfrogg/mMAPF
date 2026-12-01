@@ -551,7 +551,7 @@ def run_pibt2_mapd(
         else -1.0
     )
     solved = proc.returncode == 0 and makespan >= max_timestep and 0 <= comp_time <= time_limit_sec * 1000
-    denom = makespan if makespan > 0 else max_timestep
+    denom = max_timestep
     throughput = (tasks_finished / denom) if denom > 0 else 0.0
 
     validated = False

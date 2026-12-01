@@ -63,7 +63,7 @@ Khi chạy `python3 benchmarks/run_all.py`, người lập trình (`tv1`, `tv2`,
 
 **Tóm tắt cho code tự cài (`src/tv1/`, `src/tv2/`, `src/tv3/`):**
 - **`tv1`, `tv2` (One-Shot — `run_json_command`):** Tool `run_all.py` đã đọc `.map` + cắt sẵn $N$ dòng đầu `.scen` và ghi thẳng `"width"`, `"height"`, `"grid"`, `"starts"`, `"goals"` vào file `instance.json`. Code C++ của `tv1`, `tv2` **chỉ giải đúng các điểm xuất phát/đích đã giao**, tuyệt đối không tự random lại vị trí; chỉ dùng `"seed"` cho `std::mt19937(seed)` để phá hòa khi chọn nước đi. *(Khi gọi `external/pibt2`, tool cũng khóa `random_problem=0` để dùng đúng đề từ `.scen`.)*
-- **`tv3` (Lifelong — `run_lifelong_json_command`):** File `instance.json` **không có sẵn** `"starts"` và `"goals"`, chỉ truyền `"map"`, `"width"`, `"height"`, `"grid"`, `"num_agents"`, `"seed"`, `"task_frequency"`, `"task_num"`, `"max_timestep"`, `"time_limit_sec"`. Code của `tv3` tự đọc thêm `warehouse.map.pd`, dùng `"seed"` để random `"starts"` (từ `50` bãi đỗ `e`) và random luồng đơn hàng (từ `302` quầy `s`), rồi in kèm mảng `"starts"` đã chọn ra JSON stdout để tool kiểm tra không đâm tường/đụng nhau (`validate_trajectory(..., goals=None)`).
+- **`tv3` (Lifelong — `run_lifelong_json_command`):** File `instance.json` **không có sẵn** `"starts"` và `"goals"`, truyền `"map"`, `"width"`, `"height"`, `"grid"`, `"pickup_locations"`, `"parking_locations"`, `"num_agents"`, `"seed"`, `"task_frequency"`, `"task_num"`, `"max_timestep"`, `"time_limit_sec"` (trong đó `pickup_locations`/`parking_locations` được `run_all.py:parse_mapd_locations` đọc sẵn từ `warehouse.map.pd`). Code của `tv3` dùng `"seed"` để random `"starts"` (từ `50` bãi đỗ `e`) và random luồng đơn hàng (từ `302` quầy `s`), rồi in kèm mảng `"starts"` đã chọn ra JSON stdout để tool kiểm tra không đâm tường/đụng nhau (`validate_trajectory(..., goals=None)`).
 
 ### 2.2. Giải phẫu chi tiết 3 loại file dữ liệu (`.map`, `.scen`, `.pd`) kèm ví dụ thực tế
 
@@ -202,7 +202,7 @@ y=4: .es.se.......................se.se.
 
 ## 5. Kết quả & Phụ lục thăm dò (1 s)
 
-> **Trạng thái:** Chưa chạy theo cấu hình chính thức 10 s / 30 seed. Bảng chính thức sẽ lưu tại `benchmarks/results/`.
+> **Trạng thái (30/11/2026):** Đã chạy hoàn tất bộ thực nghiệm chính thức **1.968 lượt** (1.818 bắt buộc + 150 bonus Lifelong MAPD; 100% lượt giải được đều hợp lệ qua validator). Kết quả chi tiết, kiểm định Mann–Whitney U và 20 biểu đồ lưu tại [report_metrics.md](benchmarks/results/report_metrics.md), [summary.csv](benchmarks/results/summary.csv) và `benchmarks/results/plots/`; bằng chứng đối chiếu bản gốc, tách tập `random-2` và profiling lưu tại [README_phase2.md](benchmarks/results/compare/README_phase2.md).
 
 **Phụ lục A — Dữ liệu thăm dò cũ (812 lượt, timeout 1 s, `archive_probe_1s/`):**
 - **PIBT thuần:** `random-32-32-20` đạt SR 100% ($N=20$) → **3,3%** ($N=50, 100$) → **0%** ($N=200$); `empty-48-48` ($N=1.000$) đạt **60%**; `random-64-64-20` đạt 40% ($N=400$) → **0%** ($N \ge 600$).

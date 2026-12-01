@@ -1,0 +1,45 @@
+=== TV1 BUILD & CTEST ===
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/giahinh/MMAPF/src/tv1/build
+[ 38%] Built target tv1_core
+[ 53%] Built target tv_header_smoke
+[100%] Built target pibt
+[100%] Built target tv1_tests
+Test project /home/giahinh/MMAPF/src/tv1/build
+    Start 1: tv1_unit_tests
+1/2 Test #1: tv1_unit_tests ...................   Passed    0.09 sec
+    Start 2: tv1_header_smoke
+2/2 Test #2: tv1_header_smoke .................   Passed    0.00 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.10 sec
+=== TV2 BUILD & TESTS ===
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/giahinh/MMAPF/src/tv2/build
+[ 27%] Built target tv1_core
+[ 66%] Built target tv2_core
+[100%] Built target lacam
+[100%] Built target tv2_tests
+[PASS] test_zobrist_and_hashers
+[PASS] test_validator_5_rules
+[PASS] test_lacam_validity
+[PASS] test_lacam_completeness_deadlock
+All 4 tv2 unit tests passed.
+=== TV3 BUILD & TESTS ===
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/giahinh/MMAPF/src/tv3/build
+[ 35%] Built target tv1_core
+[ 71%] Built target tv3_core
+[ 85%] Built target tv3_tests
+[100%] Built target lifelong
+TaskGenerator, Assignment, Metrics, Collision-free passed
+=== TV3 PYTHON INTEGRATION TESTS ===
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.129s
+
+OK

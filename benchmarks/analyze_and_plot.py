@@ -433,9 +433,9 @@ def main() -> None:
             lines.append("")
             lines.append(
                 "| Map | N | Solver | Runs | Validated | Success Rate | Init Time (ms) | Total Time (ms) "
-                "| SoC (Med ± IQR) | Makespan (Med ± IQR) | SoC/LB | Peak Mem (MB) |"
+                "| SoC (Med ± IQR) | Makespan (Med ± IQR) | SoC/LB | Peak Mem (MB) | Median Iter/HL Nodes |"
             )
-            lines.append("|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+            lines.append("|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
             for (map_name, n), mgrp in edf.groupby(["map", "agents"]):
                 for solver in _ordered_solvers(mgrp["solver"].unique(), SOLVER_ORDER):
                     grp = mgrp[mgrp["solver"] == solver]
@@ -449,11 +449,17 @@ def main() -> None:
                     mk_med, mk_iqr = median_iqr(solved_g["makespan"])
                     sub_med, sub_iqr = median_iqr(solved_g["suboptimality"])
                     pm_med, pm_iqr = median_iqr(grp["peak_mem_mb"])
+                    s_iter = pd.to_numeric(solved_g["search_iterations"], errors="coerce") if "search_iterations" in solved_g else pd.Series(dtype=float, index=solved_g.index)
+                    s_hl = pd.to_numeric(solved_g["hl_nodes"], errors="coerce") if "hl_nodes" in solved_g else pd.Series(dtype=float, index=solved_g.index)
+                    nodes_s = s_iter.where(s_iter >= 0, s_hl)
+                    nodes_s = nodes_s.where(nodes_s >= 0)
+                    nd_med, _ = median_iqr(nodes_s)
+                    nd_str = "-" if math.isnan(nd_med) else f"{nd_med:.0f}"
                     lines.append(
                         f"| {map_name} | {n} | `{solver}` | {len(grp)} | {val_rate:.0f}% | {sr:.1f}% | "
                         f"{fmt_med_iqr(irt_med, irt_iqr, 1)} | {fmt_med_iqr(rt_med, rt_iqr, 1)} | "
                         f"{fmt_med_iqr(soc_med, soc_iqr, 1)} | {fmt_med_iqr(mk_med, mk_iqr, 1)} | "
-                        f"{fmt_med_iqr(sub_med, sub_iqr, 3)} | {fmt_med_iqr(pm_med, pm_iqr, 1)} |"
+                        f"{fmt_med_iqr(sub_med, sub_iqr, 3)} | {fmt_med_iqr(pm_med, pm_iqr, 1)} | {nd_str} |"
                     )
             lines.append("")
 

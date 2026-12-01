@@ -285,7 +285,7 @@ smoke:
     agent_counts: [10, 30]
     seeds: [1]
     task_frequency: 1.0
-    task_num: 200
+    task_num: 500
     max_timestep: 500
     time_limit_sec: 3
     solvers: [pibt2_mapd_pibt, tv3_lifelong]

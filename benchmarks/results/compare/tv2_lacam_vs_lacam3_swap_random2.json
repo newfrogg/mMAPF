@@ -1,0 +1,72 @@
+{
+  "ours": "tv2_lacam",
+  "reference": "lacam3_lacam_swap",
+  "map": "random-32-32-20",
+  "scen": "data/sample/random-32-32-20-random-2.scen",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "time_limit_sec": 10,
+  "max_timestep": 1000,
+  "selfcheck": false,
+  "overall": "PASS",
+  "timestamp": "2026-11-30 21:31:14",
+  "configs": [
+    {
+      "map": "random-32-32-20.map",
+      "agents": 50,
+      "ours": {
+        "runs": 5,
+        "success_rate_pct": 100.0,
+        "runtime_ms_median": 1.326,
+        "runtime_ms_iqr": 3.296,
+        "suboptimality_median": 1.130118,
+        "suboptimality_iqr": 0.022,
+        "makespan_median": 51.0
+      },
+      "reference": {
+        "runs": 5,
+        "success_rate_pct": 100.0,
+        "runtime_ms_median": 16.0,
+        "runtime_ms_iqr": 7.0,
+        "suboptimality_median": 1.043676,
+        "suboptimality_iqr": 0.0,
+        "makespan_median": 53.0
+      },
+      "optimality_gap_pct": 8.282,
+      "p_runtime_mannwhitney": 0.007936507936507936,
+      "p_suboptimality_mannwhitney": 0.007494957516935239,
+      "verdict": "PASS"
+    },
+    {
+      "map": "random-32-32-20.map",
+      "agents": 100,
+      "ours": {
+        "runs": 5,
+        "success_rate_pct": 100.0,
+        "runtime_ms_median": 5.337,
+        "runtime_ms_iqr": 23.904,
+        "suboptimality_median": 1.521505,
+        "suboptimality_iqr": 2.34,
+        "makespan_median": 106.0
+      },
+      "reference": {
+        "runs": 5,
+        "success_rate_pct": 100.0,
+        "runtime_ms_median": 28.0,
+        "runtime_ms_iqr": 9.0,
+        "suboptimality_median": 1.162186,
+        "suboptimality_iqr": 0.03,
+        "makespan_median": 64.0
+      },
+      "optimality_gap_pct": 30.918,
+      "p_runtime_mannwhitney": 0.15079365079365079,
+      "p_suboptimality_mannwhitney": 0.0119252335930176,
+      "verdict": "PASS"
+    }
+  ]
+}

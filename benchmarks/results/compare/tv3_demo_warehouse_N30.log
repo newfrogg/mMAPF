@@ -1,0 +1,4 @@
+TV3 Demo warehouse.map N=30 seed=1 task_freq=1.0 tasks=500 max_timestep=500
+solved=1 validated=True makespan=500 runtime_ms=57.076 peak_mem_mb=8.09
+tasks_finished=467 throughput=0.934000 service_time=31.6424
+validate_task_log: PASS

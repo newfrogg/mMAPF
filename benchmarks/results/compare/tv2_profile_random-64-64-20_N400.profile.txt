@@ -1,0 +1,8 @@
+=== LaCAM Profiler Summary ===
+Total time : 175.333 ms
+  BFS/Init :    85.402 ms (48.708%)
+  PIBT     :    35.484 ms (20.238%)
+  Hash/Set :    49.708 ms (28.350%)
+  Alloc    :     2.994 ms ( 1.708%)
+  Other    :     1.745 ms ( 0.995%)
+Counters   : HNodes=123, LNodes=675, iterations=130, pibt_calls=51992, backtracks=90, swap_triggers=11, swap_pulls=0
