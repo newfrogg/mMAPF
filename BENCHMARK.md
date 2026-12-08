@@ -8,7 +8,7 @@
 
 | Tham số | Quy chuẩn đã chốt |
 |---|---|
-| Solver tự cài / Không cài | Tự cài lõi **C++17** (`tv1`, `tv2`, bonus `tv3`); **không cài** LaCAM\* (`external/lacam3`) và LNS. |
+| Solver tự cài / Phạm vi | Tự cài lõi **C++17** (`tv1`, `tv2`, bonus `tv3`); dùng LaCAM\* từ `external/lacam3` để đo anytime. Không có nội dung nghiên cứu LNS/LNS2 độc lập; giữ các mô tả refiner gắn với LaCAM3. |
 | Đối chiếu `external/` | `external/pibt2`, `external/lacam3`, `external/EECBS`. |
 | Timeout & Seed | **10 s/lượt** (quá giờ = thất bại, không tính vào median thời gian chạy); `seed` cố định, thuật toán ngẫu nhiên chạy **≥ 30 seed/instance**. |
 | Tập chỉnh vs báo cáo | Chỉnh tham số trên tập `*-random-2.scen`; **chỉ báo cáo** số liệu trên tập `*-random-1.scen`. |

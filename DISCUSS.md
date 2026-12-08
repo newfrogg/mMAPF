@@ -40,7 +40,7 @@
 | # | Quyết định | Ghi chú |
 |---|---|---|
 | P1 | 3 thành viên, C++17; `tv1` PIBT, `tv2` LaCAM, `tv3` Lifelong + thống kê | Đã có tên và nhánh |
-| P2 | **Không cài lại LaCAM\*/LNS**; anytime lấy từ `external/lacam3` | Giữ nguyên |
+| P2 | Không tự cài LaCAM\*; anytime lấy từ `external/lacam3`. Không nghiên cứu LNS/LNS2 độc lập; giữ refiner trong ngữ cảnh LaCAM3. | Giữ nguyên |
 | P3 | Timeout **10 s/lượt**; thuật toán ngẫu nhiên **30 seed**; EECBS **1 seed** | Giữ nguyên |
 | P4 | Tuning trên `random-2`, báo cáo trên `random-1` | Cần ghi bằng chứng tuning (xem D14) |
 | P5 | Thống kê: **median ± IQR**, **Mann–Whitney U** hai phía \(\alpha=0{,}05\), **log–log \(\alpha,R^2\)** | Giữ nguyên |

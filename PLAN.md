@@ -17,7 +17,7 @@
 | Hạng mục | Quyết định |
 |---|---|
 | Nhóm & ngôn ngữ | 3 thành viên (`tv1`, `tv2`, `tv3`); tự cài lõi bằng **C++17** (cùng ngôn ngữ với `external/`). |
-| Không cài lại | **LaCAM\*** (lấy anytime/độ nhạy từ `external/lacam3`) và **LNS**. |
+| Phạm vi ngoài nội dung tìm hiểu riêng | Không tự cài LaCAM\*; lấy anytime/độ nhạy từ `external/lacam3`. Không nghiên cứu LNS/LNS2 độc lập; các nhắc đến refiner trong LaCAM3 được giữ theo ngữ cảnh. |
 | Timeout / Seed | **10 s/lượt**; ngẫu nhiên **≥ 30 seed/instance**; EECBS **1 seed** (tất định). |
 | Bộ thí nghiệm | **E1** (1.092 lượt), **E2** (360 lượt), **E3** (≈ 366 lượt), **Bonus** (50 lượt + 100 ext) → **≈ 1.818 lượt bắt buộc**. |
 | Tách tập & Thống kê | `random-2` = chỉnh tham số; `random-1` = báo cáo. **Median ± IQR**, **Mann–Whitney U** ($\alpha=0{,}05$), **log–log $\alpha, R^2$**. |

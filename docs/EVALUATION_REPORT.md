@@ -129,4 +129,4 @@ Trên **150 lượt E4** (`warehouse.map` + `.pd`, 50 bãi đỗ `e` thỏa đi�
 2. **Giá trị kiến trúc dùng chung lõi:** Một hàm lõi `PIBT` (`tv1`) khi được bọc thêm `DFS + LNode + Zobrist` (`tv2`) giải quyết được incompleteness, và khi ghép gán đơn hàng 1-bước (`tv3`) đạt throughput ngang chuẩn tác giả trong Lifelong MAPD.
 3. **Swap Trick là thành phần thiết kế quyết định của PIBT:** Cứu SR từ `3.3–13.3% → 100%` trên lưới nhiều ngõ cụt với chi phí `~0.1 ms`.
 4. **Nút thắt hiệu năng thực tế:** `Backward BFS DistTable` chiếm tới `48.7%` thời gian khởi tạo của LaCAM ở $N=400$, gợi mở hướng tối ưu lazy BFS theo nhu cầu.
-5. **Hạn chế trung thực:** Nhóm chỉ tự cài `PIBT`, `LaCAM`, `Lifelong MAPD` (không tự cài `LaCAM*`/`LNS`; đường anytime lấy từ `external/lacam3`), chạy `EECBS` 1 seed trong giới hạn `10 s` tuần tự trên máy `5.8 GB` RAM.
+5. **Hạn chế trung thực:** Nhóm chỉ tự cài `PIBT`, `LaCAM`, `Lifelong MAPD`; không có nghiên cứu LNS/LNS2 độc lập. Đường anytime lấy từ `external/lacam3`, nơi có thể bật refiner; vì vậy không quy chênh lệch chất lượng riêng cho lõi LaCAM. EECBS chạy 1 seed trong giới hạn `10 s` tuần tự trên máy `5.8 GB` RAM.

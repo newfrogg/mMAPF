@@ -226,17 +226,12 @@ Với instance và seed này, LaCAM hoàn tất sau $4$ bước, có makespan $4
 \subsection{Minh họa EECBS}
 EECBS~\cite{li2021eecbs} chạy trên cùng đầu vào với hệ số suboptimality $w=1{,}2$. Các đường đi ngắn nhất độc lập có $\text{SoC}=25$ nhưng tạo $3$ xung đột, đều liên quan tới $a_8$. Theo mã giả tìm kiếm xung đột, EECBS lần lượt phân nhánh để loại các va chạm; nhánh nghiệm ở Bảng~\ref{tab:walkthrough-configs} loại hết xung đột với $\text{SoC}=26$ và $\text{Makespan}=4$. Do cận dưới là $25$ và không có nghiệm hợp lệ đạt cận đó trên cấu hình này, nghiệm thu được cũng tối ưu.
 
-\subsection{Minh họa một vòng destroy--repair của LNS2}
-MAPF-LNS2~\cite{li2022lns2} bắt đầu từ các đường đi có $3$ xung đột. Heuristic chọn nhóm theo xung đột lấy $a_8$ và $a_6$ làm neighborhood cần sửa; đường đi của $8$ agent còn lại được giữ cố định.
-
-Trong pha repair, lần lượt lập lại đường cho $a_8$ rồi $a_6$, tránh các đường cố định và đường vừa sửa. Sau một vòng, số xung đột giảm từ $3$ xuống $0$. Quỹ đạo thu được là chuỗi cấu hình ở Bảng~\ref{tab:walkthrough-configs}, với $\text{SoC}=26$ và $\text{Makespan}=4$.
-
 \subsection{Bảng cấu hình theo bước và tổng hợp chỉ số}
-Trên ví dụ $8\times8$ này, vết của LaCAM, EECBS ($w=1{,}2$) và LNS2 (sau một vòng sửa với $\mathcal{N}=\{a_8,a_6\}$) đều cho cùng chuỗi cấu hình không va chạm gồm bốn bước chuyển ở Bảng~\ref{tab:walkthrough-configs} và tổng hợp chỉ số ở Bảng~\ref{tab:walkthrough-summary}.
+Trên ví dụ $8\times8$ này, vết của LaCAM và EECBS ($w=1{,}2$) cho cùng chuỗi cấu hình không va chạm gồm bốn bước chuyển ở Bảng~\ref{tab:walkthrough-configs} và các chỉ số tổng hợp ở Bảng~\ref{tab:walkthrough-summary}.
 
 \begin{table}[htbp]
 \centering
-\caption{Chuỗi cấu hình hợp lệ $Q_0 \to Q_4$ của 10 agent trên lưới $8\times8$ (áp dụng chung cho vết LaCAM, EECBS và LNS2).}
+\caption{Chuỗi cấu hình hợp lệ $Q_0 \to Q_4$ của 10 agent trên lưới $8\times8$ (áp dụng chung cho vết LaCAM và EECBS).}
 \label{tab:walkthrough-configs}
 \scriptsize
 \renewcommand{\arraystretch}{1.15}
@@ -263,7 +258,6 @@ $C_i$ & $1$ & $4$ & $2$ & $3$ & $1$ & $4$ & $2$ & $4$ & $1$ & $4$ \\ \hline
 PIBT & $26$ & $4$ & $1{,}04$ & Không cần đệ quy đẩy hay quay lui; $a_8$ chờ $a_6$ tại $(5,1)$ ở $t=1$. \\ \hline
 LaCAM & $26$ & $4$ & $1{,}04$ & Không cần quay lui tầng cao; $a_8$ nhường $a_6$ ở $t=1$. \\ \hline
 EECBS ($w=1{,}2$) & $26$ & $4$ & $1{,}04$ & Mở 4 nút CT (\textit{CT\#0,1,2,5}), dừng ở \textit{CT\#8}; đồng thời đạt tối ưu ($w=1{,}0$). \\ \hline
-LNS2 (1 vòng) & $26$ & $4$ & $1{,}04$ & Phá $\mathcal{N}=\{a_8,a_6\}$, sửa PP giảm xung đột $3\to 0$. \\ \hline
 \end{tabularx}
 \end{table}
 

@@ -34,7 +34,7 @@ Trang bìa, lời cam đoan, mục lục tự động, danh mục hình/bảng, 
 
 ### Chương 1 — Mở đầu *(viết: `tv1` tổng hợp)* — ~2 trang
 - 1.1. Bối cảnh & lý do chọn đề tài: từ 1 robot → 1.000 robot trên sàn kho; MAPF là nền tảng điều phối đa robot.
-- 1.2. Mục tiêu & phạm vi: tự cài 3 lõi (PIBT, LaCAM, Lifelong MAPD) từ paper; đối chiếu 3 bản gốc (`external/`); benchmark quy mô 100–1.000 robot vs EECBS; không cài lại LaCAM\*/LNS.
+- 1.2. Mục tiêu & phạm vi: tự cài 3 lõi (PIBT, LaCAM, Lifelong MAPD) từ paper; đối chiếu 3 bản gốc (`external/`); benchmark quy mô 100–1.000 robot vs EECBS; dùng LaCAM\* tham chiếu cho anytime, không nghiên cứu LNS/LNS2 độc lập.
 - 1.3. Phương pháp nghiên cứu: lý thuyết (chứng minh từ paper) + hiện thực (C++17, unit test) + thực nghiệm (~1.800 lượt, thống kê median ± IQR, Mann–Whitney).
 - 1.4. Đóng góp chính (3–5 gạch đầu dòng định lượng, điền số sau E1).
 - 1.5. Bố cục báo cáo.
@@ -79,8 +79,8 @@ Trang bìa, lời cam đoan, mục lục tự động, danh mục hình/bảng, 
 
 ### Chương 6 — Kết luận và hướng phát triển *(viết: `tv1` tổng hợp)* — ~1–2 trang
 - 6.1. Kết quả chính (3–5 gạch đầu dòng định lượng, khớp §1.4).
-- 6.2. Hạn chế: không cài LaCAM\*/LNS (anytime lấy external), EECBS 1 seed, timeout 10 s, RAM 8 GB chạy tuần tự.
-- 6.3. Hướng phát triển: tự cài LaCAM\* + LNS, mở rộng maze/`empty-8-8` (câu hỏi mở 5), biến thể continuous time.
+- 6.2. Hạn chế: không tự cài LaCAM\* (anytime lấy external), không có nghiên cứu LNS/LNS2 độc lập; EECBS 1 seed, timeout 10 s, RAM 8 GB chạy tuần tự.
+- 6.3. Hướng phát triển: tự cài LaCAM\*, mở rộng maze/`empty-8-8` (câu hỏi mở 5), biến thể continuous time.
 
 ### Tài liệu tham khảo (IEEE style)
 Okumura et al. AIJ 2022 (PIBT) · Okumura AAAI 2023 (LaCAM) · Okumura AAMAS 2024 (LaCAM\*) · Li et al. AAAI 2021 (EECBS) · Ma et al. AAMAS 2017 (TP/MAPD) · Stern et al. SoCS 2019 · Zobrist 1970 — theo đúng phân công `PLAN_TV*.md` §2; không trích code gốc làm nguồn lý thuyết.

@@ -9,7 +9,7 @@
 |---|---|
 | Nhóm | 3 thành viên (`tv1`, `tv2`, `tv3`) — kế hoạch chung tại [PLAN.md](PLAN.md), chi tiết từng thành viên trong `src/tv1/`, `src/tv2/`, `src/tv3/`. |
 | Tự cài | PIBT, LaCAM (bắt buộc); Lifelong MAPD (bonus). C++17 |
-| Không cài | LaCAM\* và LNS. Đường anytime lấy từ `external/lacam3` |
+| Phạm vi ngoài nội dung tìm hiểu riêng | Không tự cài LaCAM\*; dùng LaCAM3 tham chiếu để khảo sát anytime. Không nghiên cứu LNS/LNS2 độc lập; vẫn giữ các cơ chế refiner khi mô tả LaCAM3. |
 | Thí nghiệm | E1 mở rộng quy mô, E2 ablation + độ nhạy, E3 optimality gap; ≈ 1.800 lượt bắt buộc (kế hoạch, cập nhật sau khi chạy) |
 | Timeout / seed | 10 giây/lượt; 30 seed cho thuật toán ngẫu nhiên |
 

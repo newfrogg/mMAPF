@@ -1,7 +1,7 @@
 \chapter{Phân tích thuật toán và kiểm thử}
 \label{chap:analysis}
 
-\section{Tính chất lý thuyết của PIBT, LaCAM và LNS}
+\section{Tính chất lý thuyết của PIBT và LaCAM}
 
 \subsection{Bất biến an toàn, reachability và tính không đầy đủ của PIBT}
 \label{sec:analysis-pibt}
@@ -45,24 +45,6 @@ Trong LaCAM$^*$~\cite{okumura2023lacamstar}, hàm mục tiêu chuẩn là tổng
 
 Khi không bị giới hạn thời gian, không gian trạng thái vẫn hữu hạn và cây tầng thấp của mỗi \texttt{HNode} vẫn bao phủ đủ mọi cạnh hợp lệ $(Q, Q')$. Khác với LaCAM chuẩn, LaCAM$^*$ không loại bỏ cấu hình đã có trong \texttt{explored} mà lưu lại đồ thị cạnh kế và thực hiện \textit{rewiring} (cập nhật con trỏ cha và lan truyền giá trị $g$ theo kiểu Dijkstra) mỗi khi phát hiện đường đi tới cấu hình cũ với chi phí $g$ thấp hơn. Do $h$ chấp nhận được, điều kiện cắt tỉa $g(H)+h(H)\ge g(H_{\text{goal}})$ không cắt nhầm đường nào ngắn hơn $g(H_{\text{goal}})$. Khi danh sách mở rỗng, mọi cạnh trên một đường đi tối ưu từ $S$ tới $G_{\text{goal}}$ đều đã được nới lỏng, nên nghiệm lưu tại $H_{\text{goal}}$ đạt tối ưu theo \text{SoL}. Trong thực nghiệm có giới hạn 1~s hay 10~s, thuật toán dừng sớm hơn và hoạt động như một bộ giải anytime.
 
-\subsection{Phân tích Large Neighborhood Search (LNS và LNS2)}
-\label{sec:analysis-lns}
-
-Họ thuật toán \textit{Large Neighborhood Search} cho MAPF gồm MAPF-LNS (tối ưu dần nghiệm hợp lệ có sẵn)~\cite{li2021lns} và MAPF-LNS2 (sửa dần một tập đường còn va chạm về không va chạm)~\cite{li2022lns2}. Ở mỗi vòng, thuật toán chọn ra một nhóm $k$ agent (\textit{destroy}), giữ cố định $N-k$ đường còn lại làm vật cản động, rồi lập lại đường cho $k$ agent đó (\textit{repair}).
-
-Kích thước nhóm $k$ quyết định trực tiếp đánh đổi giữa chi phí mỗi vòng và mức độ phối hợp. Nếu $k$ quá nhỏ (ví dụ $k=1$ hay $k=2$), bài toán con giải rất nhanh nhưng khó gỡ các nút thắt nhiều agent: khi $k=1$, chỉ một agent được đổi đường trong khi toàn đội giữ nguyên lịch cũ, nên dễ kẹt cục bộ ở hành lang hẹp. Ngược lại, khi $k$ lớn hơn, nhiều agent có thể cùng nhường và đổi lộ trình nên khả năng tháo gỡ xung đột phức tạp hoặc giảm chi phí trong một vòng cao hơn; tuy vậy chi phí gọi bộ sửa (thường là Prioritized Planning với Space-Time A$^*$ hoặc SIPP) tăng mạnh theo $k$, khiến số vòng lặp chạy được trong cùng ngân sách thời gian giảm đi. Trong thực tế, $k$ thường giữ ở mức vừa phải (khoảng $4$--$16$) để mỗi vòng chỉ tốn vài mili-giây nhưng vẫn bao trọn cụm agent đang trực tiếp vướng nhau.
-
-Vì mỗi dạng bản đồ có kiểu tắc nghẽn khác nhau (khoảng trống rộng khác bản đồ nhiều phòng hẹp), MAPF-LNS và LNS2 không cố định một quy tắc chọn nhóm phá hủy mà duy trì tập nhiều destroy heuristic $H=\{h_1,\ldots,h_m\}$ --- chẳng hạn chọn agent bị trễ nhiều nhất (\textit{agent-based}), chọn quanh giao lộ tắc (\textit{map-based}), chọn theo cụm xung đột (\textit{conflict-based}), theo thất bại trước đó (\textit{failure-based}) và chọn ngẫu nhiên (\textit{random}). Mỗi heuristic $h_j$ được gán trọng số khởi tạo $w_j=1$ và chọn theo xác suất tỷ lệ thuận:
-\begin{equation}
-P(h_j) = \frac{w_j}{\sum_{l=1}^{m} w_l}.
-\end{equation}
-Sau pha repair, gọi $\Delta \ge 0$ là mức cải thiện thu được (giảm SoC ở MAPF-LNS hoặc giảm số cặp va chạm ở LNS2). Trọng số $w_j$ được cập nhật bằng trung bình trượt mũ với hệ số $\gamma \in (0,1)$:
-\begin{equation}
-w_j \leftarrow \gamma \cdot \Delta + (1 - \gamma)\, w_j \quad (\Delta > 0),\qquad
-w_j \leftarrow (1 - \gamma)\, w_j \quad (\Delta = 0).
-\end{equation}
-Cách cập nhật này giúp hệ thống tự tăng tỷ lệ gọi các heuristic đang hoạt động hiệu quả trên bản đồ hiện tại mà không cần chọn tay cho từng trường hợp.
-
 \section{Phân tích độ phức tạp thời gian và bộ nhớ}
 \label{sec:complexity}
 
@@ -94,7 +76,7 @@ PIBT + Swap (\texttt{--swap on}) & $O(WH + N \log N)$ trên lưới mở ($\deg 
 \end{tabularx}
 \end{table}
 
-\subsection{Độ phức tạp của LaCAM và LNS}
+\subsection{Độ phức tạp của LaCAM}
 Ký hiệu $W, H$ là chiều rộng và chiều cao lưới, $|V|\le WH$ là số đỉnh đi được của $G=(V,E)$, $N=|A|$ là số agent, $\Delta = \Delta(G)+1$ là số hành động tối đa tại một đỉnh ($\Delta \le 5$ trên lưới bốn hướng), và $T$ là độ dài đường đi (makespan).
 
 \paragraph{LaCAM (bản cài đặt \texttt{src/tv2/}).}
@@ -111,14 +93,11 @@ Vậy mỗi vòng lặp tốn trung bình $O(N\log N)$.
 
 Trong trường hợp xấu nhất lý thuyết (bản đồ quá chật hoặc vô nghiệm buộc phải vét cạn không gian trạng thái), tầng cao có tối đa $O(|V|^N)$ cấu hình khớp và tầng thấp của mỗi cấu hình có tối đa $O(\Delta^N)$ cấu hình kế~\cite{okumura2023lacam}, nên thời gian xấu nhất là $O(|V|^N \cdot \Delta^N \cdot N\log N)$. Về bộ nhớ, nếu quá trình chạy tạo ra $M_H$ nút tầng cao trên \texttt{std::deque} (mỗi nút giữ vector vị trí và ưu tiên cỡ $O(N)$) và có $M_L$ nút tầng thấp đang nằm trên các nút chưa rút khỏi \texttt{open} (được giải phóng qua \texttt{release\_lowlevel\_tree} khi quay lui hết nhánh), bộ nhớ tổng là $O(NWH + M_H N + M_L)$, với cận xấu nhất lý thuyết $O(|V|^N N + \Delta^N)$.
 
-\paragraph{LNS / LNS2.}
-Với kích thước neighborhood $k$ và chân trời thời gian $T$, bước chọn nhóm theo đồ thị xung đột hoặc độ trễ tốn $O(N + kT)$, còn cập nhật bảng đặt chỗ không gian--thời gian tốn $O((N-k)T)$ nếu dựng mới hoặc $O(kT)$ nếu cập nhật tăng dần. Pha repair lập lại đường cho $k$ agent bằng Space-Time A$^*$ tốn $O(|V|T\log(|V|T))$ cho mỗi agent ở trường hợp xấu nhất (thực tế thường dùng SIPP để giảm theo số khoảng thời gian an toàn thay vì từng bước $T$), đưa chi phí mỗi vòng lên $O(k|V|T\log(|V|T) + NT)$. Bộ nhớ lưu $N$ quỹ đạo và bảng đặt chỗ có bậc $O(NT + |V|T)$. Vì LNS2 là tìm kiếm cục bộ không đầy đủ, số vòng lặp không có cận trên đóng và dừng khi hết xung đột hoặc chạm $t_{\max}$.
-
-Bảng~\ref{tab:complexity-tv2} tóm tắt các cận lý thuyết cho LaCAM và LNS2.
+Bảng~\ref{tab:complexity-tv2} tóm tắt các cận lý thuyết cho LaCAM.
 
 \begin{table}[htbp]
 \centering
-\caption{Tóm tắt độ phức tạp thời gian và bộ nhớ của LaCAM và LNS2.}
+\caption{Tóm tắt độ phức tạp thời gian và bộ nhớ của LaCAM.}
 \label{tab:complexity-tv2}
 \small
 \renewcommand{\arraystretch}{1.15}
@@ -126,7 +105,6 @@ Bảng~\ref{tab:complexity-tv2} tóm tắt các cận lý thuyết cho LaCAM và
 \hline
 \textbf{Thuật toán} & \textbf{Chi phí mỗi vòng lặp} & \textbf{Trường hợp xấu nhất (thời gian)} & \textbf{Bộ nhớ} \\ \hline
 LaCAM & $O(N\log N)$ (rút \texttt{LNode}, gọi PIBT có ràng buộc, băm Zobrist, sắp xếp \texttt{order}) & $O(|V|^N \cdot \Delta^N \cdot N\log N)$ khi vét cạn không gian cấu hình & $O(NWH + M_H N + M_L)$; xấu nhất $O(|V|^N N + \Delta^N)$ \\ \hline
-LNS2 & $O(k|V|T\log(|V|T) + NT)$ với neighborhood kích thước $k$ & Không đầy đủ; lặp tới khi hết va chạm hoặc chạm $t_{\max}$ & $O(NT + |V|T)$ cho quỹ đạo và bảng đặt chỗ \\ \hline
 \end{tabularx}
 \end{table}
 
