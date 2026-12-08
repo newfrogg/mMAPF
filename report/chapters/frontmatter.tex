@@ -1,0 +1,34 @@
+\chapter*{Danh mục ký hiệu toán học và từ viết tắt}
+\addcontentsline{toc}{chapter}{Danh mục ký hiệu toán học và từ viết tắt}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\label{tab:notations}
+\renewcommand{\arraystretch}{1}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Ký hiệu} & \textbf{Quy ước} \\ \hline
+$G = (V, E)$ & Đồ thị đơn vô hướng liên thông biểu diễn môi trường với tập đỉnh $V$ và tập cạnh $E$. \\ \hline
+$A = \{a_1, \dots, a_n\}$ & Tập hợp $n = |A|$ tác tử (agent) hoạt động trên đồ thị $G$ ($|A| \le |V|$). \\ \hline
+$S, G_{\text{goal}}$ & Cấu hình xuất phát $S = (s_1, \dots, s_n)$ và cấu hình đích $G_{\text{goal}} = (g_1, \dots, g_n)$. \\ \hline
+$Q_t \in V^n$ & Cấu hình khớp (joint configuration) của toàn bộ hệ thống tại bước thời gian rời rạc $t$. \\ \hline
+$\pi_i = (\pi_i[0], \dots, \pi_i[T])$ & Đường đi của tác tử $a_i$ từ trạng thái đầu $\pi_i[0]=s_i$ đến trạng thái đích $\pi_i[T]=g_i$. \\ \hline
+$\text{neigh}(v)$ & Tập các đỉnh kề với đỉnh $v$ trong đồ thị $G$. \\ \hline
+$\text{dist}_G(u, v)$ & Độ dài đường đi ngắn nhất giữa hai đỉnh $u, v \in V$ trên đồ thị $G$ (bỏ qua va chạm). \\ \hline
+$\Delta(G), \text{diam}(G)$ & Bậc lớn nhất của đỉnh và đường kính của đồ thị $G$. \\ \hline
+$p_i, \epsilon_i$ & Độ ưu tiên động của tác tử $a_i$ trong PIBT và giá trị phá vỡ đồng hạng $\epsilon_i \in [0, 1)$. \\ \hline
+$\text{SoC}, \text{Makespan}$ & Tổng chi phí (Sum-of-Costs), thời gian hoàn thành muộn nhất và cận dưới $\text{LB}=\sum_{i=1}^n \text{dist}_G(s_i, g_i)$. \\ \hline
+$\text{SoL}$ & Tổng mất mát (Sum-of-Loss) theo cơ chế đo nội bộ của \texttt{LaCAM$^*$}. \\ \hline
+$w$ & Hệ số cận chất lượng (suboptimality factor) trong tìm kiếm giới hạn sai số EECBS ($w \in \{1.0, 1.2\}$). \\ \hline
+$\alpha, R^2$ & Hệ số bậc mở rộng thực nghiệm ($T \propto N^\alpha$) và hệ số xác định hồi quy log--log. \\ \hline
+$\Gamma, \tau_j$ & Dòng tác vụ đến liên tục trong Lifelong MAPD với mỗi tác vụ $\tau_j = (v_{\text{pickup}}, v_{\text{delivery}})$. \\ \hline
+MAPF & Multi-Agent Path Finding (Tìm đường đa tác tử One-shot). \\ \hline
+MAPD & Multi-Agent Pickup and Delivery (Lấy và giao hàng đa tác tử -- Lifelong). \\ \hline
+PIBT & Priority Inheritance with Backtracking. \\ \hline
+LaCAM / LaCAM$^*$ & Lazy Constraints Addition Search for MAPF và biến thể hội tụ tối ưu Anytime. \\ \hline
+CBS / EECBS & Conflict-Based Search / Explicit Estimation CBS. \\ \hline
+TP & Token Passing (giải thuật điều phối MAPD dùng chuẩn đối chiếu). \\ \hline
+SR / IQR / Peak RSS & Success Rate (tỷ lệ thành công) / Interquartile Range (khoảng tứ phân vị) / Bộ nhớ đỉnh (MB). \\ \hline
+\end{tabularx}
+\end{table}

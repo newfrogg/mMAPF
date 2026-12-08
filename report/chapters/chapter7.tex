@@ -1,0 +1,20 @@
+\chapter{Kết luận và hướng phát triển}
+\label{chap:conclusion}
+
+\section{Kết luận}
+Báo cáo khảo sát bài toán tìm đường đa tác tử trên lưới và xây dựng ba thành phần C++17. PIBT điều phối từng bước bằng kế thừa ưu tiên và quay lui. LaCAM dùng bước PIBT có ràng buộc trong quá trình tìm kiếm cấu hình. Phân hệ Lifelong MAPD kết hợp bộ sinh và gán tác vụ với bước PIBT dùng chung. Các solver được kết nối với pipeline benchmark và validator quỹ đạo để đo hiệu năng và kiểm tra nghiệm.
+
+Dữ liệu benchmark hiện lưu 1.968 lượt, trong đó 1.818 lượt thuộc các thí nghiệm one-shot và 150 lượt thuộc Lifelong MAPD. Theo bảng tổng hợp, 1.721 lượt được báo giải thành công đều qua kiểm định độc lập. Các kết quả sau đây là kết quả của bộ dữ liệu hiện có và cần được cập nhật khi các thí nghiệm bổ sung ở Chương~\ref{chap:experiments} và Chương~\ref{chap:lifelong} hoàn thành.
+
+Trong E1, LaCAM tự cài giải hợp lệ 360 trên 360 lượt trên hai bản đồ, với số tác tử từ 100 đến 1.000. PIBT giải hợp lệ 233 trên 360 lượt cùng nhóm cấu hình. Kết quả cho thấy tìm kiếm cấu hình giúp LaCAM giải các trường hợp mà điều phối PIBT từng bước chưa hoàn thành trong giới hạn thử nghiệm. Kết quả này mô tả bộ instance đã chạy, trong khi các bảo đảm lý thuyết cần được phân tích với giả thiết tương ứng.
+
+Trong E2 trên \texttt{random-32-32-20}, bật Swap Trick nâng tỷ lệ thành công của PIBT từ 1/30 lên 30/30 ở $N=50$ và từ 4/30 lên 30/30 ở $N=100$. Ở $N=200$, cả hai cấu hình đều không hoàn thành trong bộ thử nghiệm. Việc so chất lượng đường đi cần đi kèm số lượt giải được vì các tập nghiệm thành công có thể khác nhau. Một lần profiling LaCAM với 400 robot ghi nhận BFS và khởi tạo chiếm khoảng 48,7\% tổng thời gian của lần đo, cho thấy tiền xử lý khoảng cách là một thành phần đáng khảo sát thêm.
+
+Trong E3, PIBT và LaCAM đạt tỷ lệ thành công 100\% trên các instance nhỏ đã chạy. So với EECBS cấu hình $w=1.0$, các giá trị gap SoC tổng hợp đều dưới 10\% trên \texttt{random-32-32-10} và dưới 5\% trên \texttt{room-64-64-8}. Các con số này áp dụng cho các instance và seed trong E3. LaCAM$^*$ tham chiếu cung cấp đường chất lượng theo thời gian để khảo sát quá trình cải thiện nghiệm.
+
+Với Lifelong MAPD, 50 lượt của solver tự cài trên bản đồ kho đều được validator chấp nhận. Tại $N=50$, bảng tổng hợp hiện có ghi trung vị thông lượng 0,954 đơn/bước và thời gian phục vụ 24,93 bước/đơn. Các solver sử dụng bộ sinh ngẫu nhiên riêng, do đó cùng seed không bảo đảm cùng luồng tác vụ hoặc vị trí đầu. So sánh E4 hiện phản ánh các workload có cùng tham số tổng quát và cần được diễn giải theo thiết kế mẫu độc lập.
+
+\section{Hạn chế và hướng phát triển}
+Bộ thực nghiệm one-shot sử dụng một số bản đồ và kịch bản cố định, còn EECBS có một lượt cho mỗi cấu hình. Giới hạn thời gian và số bước ảnh hưởng tới tỷ lệ thành công. Các số đo thời gian và bộ nhớ cũng phụ thuộc môi trường chạy. Phép đo độ nhạy tham số thuật toán và phân tích quality--time cần được hoàn thiện cùng thông tin về các lượt đã có nghiệm tại từng mốc.
+
+Bộ Lifelong hiện có 10 seed cho mỗi cấu hình, ít hơn mức 30 lượt cho thuật toán ngẫu nhiên trong quy chuẩn thực nghiệm. Hướng tiếp theo là mở rộng số seed, lưu hoặc chia sẻ cùng luồng tác vụ giữa các solver để khảo sát ghép cặp, và bổ sung bản đồ, mật độ robot và tốc độ phát sinh đơn. Một hướng kỹ thuật khác là khảo sát chi phí tạo và lưu bảng khoảng cách theo nhu cầu. Việc tự cài LaCAM$^*$ hoặc LNS2, cùng các thí nghiệm trên môi trường liên tục và ràng buộc động học, có thể mở rộng phạm vi nghiên cứu.

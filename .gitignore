@@ -58,3 +58,21 @@ venv/
 # Isolated TV3 evaluation artifacts
 benchmarks/results/tv3/raw/
 benchmarks/results/tv3/plots/
+
+# LaTeX report (keep report images and compiled main.pdf; ignore build intermediates)
+!report/images/*.png
+!report/images/plots/*.png
+!report/images/maps/*.png
+!report/images/**/*.png
+report/build/
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.bbl
+report/*.blg
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz

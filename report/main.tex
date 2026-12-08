@@ -1,0 +1,128 @@
+% !TeX program = xelatex
+\documentclass[a4paper,11pt]{report}
+\usepackage[fontsize=12pt]{scrextend}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{fancyhdr,lastpage}
+\usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+\usepackage{xcolor,graphicx}
+\usepackage{array,tabularx,booktabs,multirow,makecell,float,longtable}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\graphicspath{{images/}{images/plots/}}
+
+\definecolor{todocolor}{HTML}{E07A1F}
+\newcommand{\todo}[1]{\textcolor{todocolor}{\textbf{[TODO: #1]}}}
+\emergencystretch=3em
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\AtBeginDocument{\renewcommand*\contentsname{Mục lục}}
+\AtBeginDocument{\renewcommand*\listfigurename{Danh sách hình}}
+\AtBeginDocument{\renewcommand*\listtablename{Danh sách bảng}}
+\AtBeginDocument{\renewcommand*\bibname{Tài liệu tham khảo}}
+\AtBeginDocument{\renewcommand*\refname{Tài liệu tham khảo}}
+
+\setlength{\headheight}{40pt}
+\pagestyle{fancy}
+\fancyhead{}
+\fancyhead[L]{
+  \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+      \put(0,-8){\includegraphics[width=8mm,height=8mm]{HCMUT.png}}
+    \end{picture}&
+    \begin{tabular}{l}
+      \textbf{\ttfamily Trường Đại học Bách khoa TP. Hồ Chí Minh}\\
+      \textbf{\ttfamily Khoa Khoa học và Kỹ thuật Máy tính}
+    \end{tabular}
+  \end{tabular}
+}
+\fancyhead[R]{
+  \begin{tabular}{r}
+     \textbf{\ttfamily Giải thuật Nâng cao}
+  \end{tabular}
+}
+\fancyfoot{}
+\fancyfoot[L]{\scriptsize\ttfamily Báo cáo Bài tập lớn Giải thuật Nâng cao - CO5115 - HK261}
+\fancyfoot[R]{\scriptsize\ttfamily Trang \thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\begin{document}
+\def\theHpage{cover.\arabic{page}}
+\pagenumbering{alph}
+
+\begin{titlepage}
+\begin{center}
+  \Large{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH \\
+  TRƯỜNG ĐẠI HỌC BÁCH KHOA \\
+  KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}
+\end{center}
+
+\vspace{1cm}
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=5cm]{HCMUT.png}
+\end{figure}
+
+\vspace{0.5cm}
+\begin{center}
+  \begin{tabular}{c}
+    \multicolumn{1}{l}{\textbf{\Large GIẢI THUẬT NÂNG CAO -- CO5115}}\\
+    ~~\\
+    \hline
+    \\
+    \textbf{\LARGE CHỦ ĐỀ 10: MAPF quy mô lớn:}\\[4pt]
+    \textbf{\LARGE PIBT, LaCAM$^*$ và Lifelong MAPD}\\[6pt]
+    {\large Báo cáo Bài tập lớn môn học}\\
+    \\
+    \hline
+  \end{tabular}
+\end{center}
+
+\vspace{2.5cm}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{rl}
+    Giáo viên hướng dẫn: & PGS.TS. Lê Hồng Trang\\[6pt]
+    Thành viên: & Nguyễn Lê Gia Hinh -- 2570781\\
+                  & Đinh Vũ Minh Nhật -- 2670345\\
+                  & Nguyễn Duy Hòa -- 2570782
+  \end{tabular}
+\end{table}
+
+\vfill
+\begin{center}
+  {\footnotesize TP. Hồ Chí Minh, 12/2026}
+\end{center}
+\end{titlepage}
+
+\def\theHpage{front.\arabic{page}}
+\pagenumbering{roman}
+\input{chapters/contribution}
+\input{chapters/appendix}
+\input{chapters/frontmatter}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+\def\theHpage{body.\arabic{page}}
+\pagenumbering{arabic}
+\input{chapters/chapter1}
+\input{chapters/chapter2}
+\input{chapters/chapter3}
+\input{chapters/chapter4}
+\input{chapters/chapter5.1}
+\input{chapters/chapter5}
+% \input{chapters/chapter6} % stub cũ đã được thay bằng chapters/chapter5.tex
+\input{chapters/chapter7}
+\input{chapters/references}
+
+\end{document}

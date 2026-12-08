@@ -1,0 +1,380 @@
+\chapter{Thiết kế giải thuật}
+\label{chap:algorithms}
+Chương này lần lượt trình bày PIBT, LaCAM, ví dụ giải tay dùng chung và LaCAM$^*$.
+
+\section{PIBT và Swap Trick}
+PIBT (Priority Inheritance with Backtracking) lập kế hoạch theo từng bước đồng bộ. Ở mỗi bước, thuật toán gán vị trí kế tiếp cho từng tác tử theo thứ tự ưu tiên; khi một tác tử muốn đi vào ô đang có tác tử chưa được gán nước đi, nó tạm giữ ô đó rồi đệ quy yêu cầu tác tử đang chiếm ô tìm vị trí khác. Nếu yêu cầu đệ quy thất bại, thuật toán hoàn tác đặt chỗ và thử ứng viên tiếp theo~\cite{okumura2022pibt}. Phần mô tả dưới đây dùng mô hình MAPF và các quy tắc va chạm ở Mục~\ref{chap:formulation}.
+
+\subsection{Giả thiết và dữ liệu sử dụng}
+Gọi $G=(V,E)$ là đồ thị vị trí, $A=\{a_1,\ldots,a_N\}$ là tập tác tử, $\pi_i[t]$ là vị trí hiện tại của $a_i$ và $g_i$ là đích cố định của tác tử đó. PIBT trong hiện thực \texttt{tv1} sử dụng các dữ liệu và quy ước sau:
+\begin{itemize}[leftmargin=*]
+\item Mỗi bước là đồng bộ; một tác tử có thể đi sang đỉnh kề hoặc đứng yên. Vị trí hiện tại của các tác tử là phân biệt.
+\item Với mỗi tác tử $a_i$, bảng khoảng cách $D_i(v)$ lưu khoảng cách ngắn nhất từ đỉnh $v$ đến đích $g_i$. Bảng được tính bằng BFS ngược từ đích; nếu không có đường đi thì khoảng cách là vô cùng.
+\item Mỗi tác tử mang độ ưu tiên $p_i$ qua các bước và một giá trị phá hòa cố định $\epsilon_i$. Tại bước mới, độ ưu tiên tạm thời là
+\begin{equation}
+ p_i' =
+ \begin{cases}
+ \epsilon_i, & \pi_i[t]=g_i,\\
+ p_i+1, & \pi_i[t]\ne g_i.
+ \end{cases}
+\end{equation}
+Tác tử được xử lý theo $p_i'$ giảm dần; nếu bằng nhau, mã định danh nhỏ hơn được xử lý trước. Giá trị $\epsilon_i$ được mang theo cấu hình để tái lập thứ tự giữa các bước.
+\item Trong lúc xây dựng cấu hình kế tiếp, thuật toán duy trì bảng vị trí hiện tại (để biết ô đang bị tác tử nào chiếm) và bảng đặt chỗ cho bước kế tiếp. Một ô đã được đặt chỗ chỉ có thể được gán cho một tác tử.
+\item Với mỗi tác tử, các ứng viên gồm các ô trống kề với vị trí hiện tại và chính ô hiện tại (hành động chờ). Ứng viên được sắp theo khoảng cách đến đích tăng dần; nếu bằng khoảng cách thì ưu tiên ô không bị tác tử khác chiếm ở cấu hình hiện tại, rồi phá hòa bằng giá trị ngẫu nhiên lấy từ bộ sinh số có seed.
+\end{itemize}
+
+\subsection{Ý tưởng PIBT và Swap Trick}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Kế thừa ưu tiên và quay lui:} nếu $a_i$ chọn ô đang bị tác tử chưa gán $a_j$ chiếm, thuật toán tạm đặt chỗ rồi đệ quy yêu cầu $a_j$ nhường ô. Nếu không thể nhường, đặt chỗ của $a_i$ được hoàn tác và thử ứng viên kế tiếp.
+\item \textbf{Swap Trick:} heuristic tùy chọn nhận diện nhu cầu đổi chỗ trong hành lang hẹp; khi khả thi, đảo thứ tự ứng viên và có thể kéo tác tử đối tác vào ô vừa được giải phóng~\cite{okumura2023lacamstar}. Phần này được hiện thực trong \texttt{src/tv1/swap\_trick.cpp} và \texttt{src/tv1/pibt.cpp}; không bảo đảm tính đầy đủ.
+\item \textbf{Phân biệt xung đột:} Swap Trick không cho phép hai tác tử đổi chỗ trực tiếp trên cùng một cạnh trong một bước. Xung đột đó vẫn bị cấm theo Mục~\ref{chap:formulation}; mọi bước đổi chỗ đều phải tuân thủ kiểm tra va chạm thông thường.
+\end{itemize}
+
+
+
+\subsection{Mã giả}
+Mã giả sau tóm lược một bước PIBT và thủ tục gán đệ quy theo hiện thực trong \path{src/tv1/pibt.cpp}. Bộ nhận diện Swap Trick được gọi như một heuristic trước vòng thử ứng viên; chi tiết kiểm tra hành lang nằm trong \path{src/tv1/swap_trick.cpp}.
+
+\begin{algorithm}[H]
+\caption{PIBT Step with Optional Swap Trick}
+\KwIn{Current configuration $Q_t$, priorities $p_i$, fixed tie-break values $\epsilon_i$, distance tables $D_i$, swap flag}
+\KwOut{Next configuration $Q_{t+1}$ and updated priorities $p_i'$}
+\ForEach{agent $a_i$}{
+    $p_i'\leftarrow\epsilon_i$ if $\pi_i[t]=g_i$, otherwise $p_i'\leftarrow p_i+1$\;
+}
+Sort agents by decreasing $p_i'$, then by increasing agent ID\;
+Mark all agents unassigned; initialize the next-step reservation table as empty\;
+\ForEach{agent $a_i$ in sorted order}{
+    \If{$a_i$ is unassigned}{Call \textsc{Assign}$(i,\bot)$\;}
+}
+Validate positions, moves, vertex conflicts, and edge-swap conflicts\;
+\Return{$Q_{t+1}$ and $p_i'$}\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{\textsc{Assign}$(i,\textit{parent})$: choose a move for agent $a_i$}
+\KwIn{Agent $a_i$ and its parent agent, if any}
+Generate legal neighboring cells and the wait action; sort by $(D_i(v),\text{occupied},\text{random tie-break key})$ in ascending order\;
+\If{Swap Trick is enabled and the detector reports a required, feasible swap}{
+    Store partner agent $j$; reverse the candidate order\;
+}
+\ForEach{candidate $v$ in order}{
+    \If{$v$ is already reserved or causes an edge-swap conflict with the parent or an assigned agent}{Continue to the next candidate\;}
+    Tentatively reserve $v$ for $a_i$; mark $a_i$ assigned\;
+    \If{$v$ is occupied by an unassigned agent $a_k\ne a_i$}{
+        \If{\textsc{Assign}$(k,i)$ fails}{
+            Release $a_i$'s reservation of $v$; mark $a_i$ unassigned; clear its tentative move; preserve any wait reservation made by $a_k$\;
+            Continue to the next candidate\;
+        }
+    }
+    \If{partner $j$ exists, $a_i$ selected the first reversed candidate, $a_i$ left its current cell, and that cell is unreserved}{Reserve $a_i$'s former cell for $a_j$ if $a_j$ is unassigned\;}
+    \Return{success}\;
+}
+\If{$a_i$'s current cell is unreserved}{
+    Assign the wait action to $a_i$\;
+    \If{$\textit{parent}\ne\bot$}{\Return{displacement failed; keep $a_i$'s wait reservation}\;}
+}
+\Return{failure if the current cell is reserved; otherwise the top-level agent has a valid wait action}\;
+\end{algorithm}
+
+Trong mã giả, nếu tác tử bị đẩy không tìm được nước đi khác, nó có thể tự đặt chỗ đứng yên rồi báo rằng yêu cầu đẩy thất bại. Tác tử gọi quay lui chỉ gỡ đặt chỗ của chính mình, không xóa đặt chỗ chờ vừa tạo. PIBT tạo một cấu hình kế tiếp không va chạm cho mỗi bước, nhưng riêng việc lặp các bước PIBT không bảo đảm tìm được nghiệm cho mọi instance MAPF.
+
+
+\section{LaCAM}
+\label{sec:lacam}
+LaCAM (\textit{Lazy Constraints Addition Search for MAPF})~\cite{okumura2023lacam} tìm kiếm trực tiếp trên không gian cấu hình khớp theo hai tầng: tầng cao duyệt theo chiều sâu (DFS) trên các cấu hình đã đạt tới, còn tầng thấp sinh ràng buộc lười (\textit{lazy constraint generation}) kết hợp với PIBT có ràng buộc để đề xuất cấu hình kế tiếp không va chạm mà không cần liệt kê đồng thời mọi tổ hợp hành động.
+
+\subsection{Giả thiết và dữ liệu sử dụng}
+LaCAM nhận đồ thị vị trí $G=(V,E)$, cấu hình đầu $S=(s_1,\ldots,s_N)$ và đích $G_{\text{goal}}=(g_1,\ldots,g_N)$, sử dụng mô hình chuyển động đồng bộ cùng năm quy tắc hợp lệ ở Chương~\ref{chap:formulation}. Trước khi tìm kiếm, thuật toán kiểm tra từng agent có đường đi riêng tới đích ($\text{dist}_G(s_i, g_i) < \infty$). Đầu ra là quỹ đạo hợp lệ từ $S$ tới $G_{\text{goal}}$ hoặc thất bại khi hết nhánh hay hết thời gian:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Tầng cao (\texttt{HNode}):} lưu cấu hình đã tới, nút cha để truy vết và hàng đợi các ràng buộc tầng thấp cần thử.
+\item \textbf{Tầng thấp (\texttt{LNode}):} biểu diễn ràng buộc $(a_i,u)$, yêu cầu agent $a_i$ đi tới $u$ ở bước kế tiếp; chuỗi nút từ gốc xác định các agent đã bị ràng buộc.
+\item \textbf{Cấu hình đã thăm (\texttt{explored}):} tập loại cấu hình lặp dùng Zobrist hashing và so sánh trực tiếp khi mã băm trùng~\cite{zobrist1970}.
+\end{itemize}
+
+\subsection{Ý tưởng LaCAM}
+LaCAM tránh bùng nổ hệ số nhánh $(\Delta(G)+1)^N$ của tìm kiếm cấu hình thông qua ba cơ chế phối hợp:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Tìm kiếm tầng cao:} dùng ngăn xếp DFS trên các cấu hình; PIBT đề xuất nhanh cấu hình kế tiếp để ưu tiên nhánh hứa hẹn.
+\item \textbf{Mở rộng ràng buộc lười:} mỗi cấu hình bắt đầu với ràng buộc rỗng. Khi cần quay lui, LaCAM lần lượt ép thêm agent theo thứ tự ưu tiên vào một nước đi khả dĩ; các ràng buộc mâu thuẫn về đỉnh hoặc đổi chỗ cạnh bị loại ngay.
+\item \textbf{Sinh và kiểm tra bước đi:} gọi PIBT có ràng buộc để hoàn thiện nước đi cho cả đội. Bỏ cấu hình không hợp lệ hoặc đã thăm; nếu hợp lệ thì đẩy vào DFS.
+\end{itemize}
+
+Hình~\ref{fig:lacam-overview} minh họa quá trình phối hợp hai tầng này trên ví dụ hai agent của tác giả trên đồ thị bốn đỉnh $a,b,c,d$: ở bước 2--3 cấu hình trùng với tập đã thăm, ở bước 4 ràng buộc \textit{1c} không hoàn thiện được ($\times$), và tới bước 5 ràng buộc \textit{1d} cho cấu hình mới để đi sâu tiếp.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{lacam_fig1.png}
+\caption{Ví dụ chạy LaCAM với hai agent. Mũi tên cam là thứ tự tìm kiếm; \texttt{LNode} đã chọn tô đen, đã duyệt tô xám; mũi tên xanh là ràng buộc. Nguồn: Okumura~\cite{okumura2023lacam}, Hình~1.}
+\label{fig:lacam-overview}
+\end{figure}
+
+\subsection{Mã giả}
+Thuật toán~\ref{alg:lacam} và Thuật toán~\ref{alg:lacam-lnode} tóm lược vòng lặp tìm kiếm chính và thủ tục mở rộng ràng buộc lười theo bài báo gốc~\cite{okumura2023lacam}, giữ tên hàm tương ứng trong \path{src/tv2/lacam.cpp} và \path{src/tv2/hnode.cpp}.
+
+\begin{algorithm}[H]
+\small
+\caption{LaCAM high-level DFS search (\texttt{solve\_lacam})}
+\label{alg:lacam}
+\KwIn{$G$, $\{\text{dist}_G(\cdot,g_i)\}$, $S$, $G_{\text{goal}}$, time limit $t_{\max}$, RNG}
+\KwOut{Valid trajectory $\Pi$ or \texttt{Failure}}
+\If{$\exists i : \text{dist}_G(s_i, g_i) = \infty$}{\Return \texttt{Failure}\;}
+$C_0 \leftarrow \text{\texttt{make\_initial\_config}}(S, \{\text{dist}_G\})$;\quad $H_0 \leftarrow \text{\texttt{HNode}}(C_0, G_{\text{goal}}, \emptyset)$\;
+$\text{open} \leftarrow \text{Stack}(H_0)$;\quad $\text{explored} \leftarrow \{S\}$\;
+\While{$\text{open} \neq \emptyset$ \textbf{and} $\text{elapsed} < t_{\max}$}{
+  $H \leftarrow \text{open.top}()$\;
+  \If{$H.C.\text{pos} = G_{\text{goal}}$}{\Return \texttt{backtrack\_trajectory}($H$)\;}
+  \If{$H.\text{\texttt{tree\_empty}}()$}{$H.\text{\texttt{release\_lowlevel\_tree}}()$;\quad $\text{open.pop}()$;\quad \textbf{continue}\;}
+  $L \leftarrow H.\text{\texttt{get\_next\_lowlevel\_node}}(G, \text{RNG})$ \tcp*{Alg.~\ref{alg:lacam-lnode}}
+  \texttt{extract\_constraints}($L, N, C_{\text{next}}$)\;
+  $ok \leftarrow \text{\texttt{pibt\_step\_constrained}}(G, \{\text{dist}_G\}, H.C, C_{\text{next}}, \text{RNG}, C_{\text{child}})$\;
+  \If{\textbf{not} $ok$ \textbf{or} $C_{\text{child}}.\text{pos} \in \text{explored}$}{\textbf{continue}\;}
+  $H_{\text{child}} \leftarrow \text{\texttt{HNode}}(C_{\text{child}}, G_{\text{goal}}, H)$;\quad $\text{explored.insert}(C_{\text{child}}.\text{pos})$;\quad $\text{open.push}(H_{\text{child}})$\;
+}
+\Return \texttt{Failure}\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+\small
+\caption{Lazy low-level constraint expansion (\texttt{HNode::get\_next\_lowlevel\_node})}
+\label{alg:lacam-lnode}
+\KwIn{High-level node $H$, graph $G$, RNG}
+\KwOut{Next low-level node $L$, or $\emptyset$ if $H.\text{tree}$ is empty}
+\If{$H.\text{tree} = \emptyset$}{\Return $\emptyset$\;}
+$L \leftarrow H.\text{tree.front}()$;\quad $H.\text{tree.pop}()$\;
+\If{$L.\text{depth} < N$}{
+  $a \leftarrow H.\text{order}[L.\text{depth}]$;\quad $U \leftarrow \text{neigh}(H.C.\text{pos}[a]) \cup \{H.C.\text{pos}[a]\}$\;
+  \texttt{shuffle}($U, \text{RNG}$)\;
+  \ForEach{$u \in U$}{
+    \If{\textbf{not} \texttt{conflicts\_with\_ancestors}($L, H.C.\text{pos}, a, u$)}{
+      $H.\text{tree.push}\bigl(\text{\texttt{LNode}}(L, a, u, L.\text{depth}+1)\bigr)$\;
+    }
+  }
+}
+\Return $L$\;
+\end{algorithm}
+
+
+
+\section{Ví dụ giải tay trên lưới \texorpdfstring{$8\times8$}{8x8}}
+\label{sec:example-walkthrough}
+
+Phần này minh họa cách từng giải thuật xử lý cùng một đầu vào 10 agent trên lưới $8\times8$ ở Hình~\ref{fig:example-grid} và Bảng~\ref{tab:example-start} ($\text{LB}=25$). Toàn bộ các vết nghiệm dưới đây đều đã được kiểm định độc lập theo đủ năm quy tắc hợp lệ ở Chương~\ref{chap:formulation}.
+
+\subsection{Giải tay PIBT}
+Ví dụ dùng bản đồ và cấu hình ở Hình~\ref{fig:pibt-example-grid}, Bảng~\ref{tab:example-start}; tọa độ theo quy ước $(x,y)$ của Mục~2.3. Để vết có thể tái lập, dùng \texttt{tv1} với \texttt{dist-init=on}, \texttt{swap=off}, seed $1$ và $\epsilon_i=i/11$. Ban đầu $p_i=d_G(s_i,g_i)+\epsilon_i$; thứ tự xử lý ở bước đầu là $a_{10},a_6,a_2,a_8,a_4,a_7,a_3,a_9,a_5,a_1$. Khi có cùng khoảng cách, giá trị $\epsilon_i$ lớn hơn được xử lý trước; seed điều khiển phá hòa giữa các ứng viên có cùng khoảng cách và mức chiếm chỗ.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.7]
+\foreach \x in {0,...,7}{\foreach \y in {0,...,7}{\draw[gray] (\x,-\y) rectangle ++(1,-1);}}
+\foreach \x/\y in {1/1,2/1,3/1,4/1,2/3,3/3,6/3,7/3,6/4,7/4,1/5,1/6,2/6,4/6,5/6,6/6}{\fill[black!55] (\x,-\y) rectangle ++(1,-1);}
+\foreach \x/\y/\lab in {4/5/1,2/4/2,1/0/3,4/4/4,0/1/5,5/3/6,1/2/7,5/1/8,3/6/9,6/7/10}{\node[draw,circle,fill=blue!15,inner sep=1pt] at (\x+0.5,-\y-0.5) {\scriptsize \lab};}
+\foreach \x/\y/\lab in {5/5/1,4/2/2,3/0/3,3/2/4,0/0/5,6/0/6,1/4/7,4/3/8,3/5/9,6/5/10}{\node[draw,rectangle,fill=green!15,inner sep=1pt] at (\x+0.5,-\y-0.5) {\scriptsize \lab};}
+\foreach \i in {0,...,7}{\node[above] at (\i+0.5,0) {\scriptsize \i}; \node[left] at (0,-\i-0.5) {\scriptsize \i};}
+\end{tikzpicture}
+\caption{Bản đồ PIBT dùng trong ví dụ: ô xám là vật cản, hình tròn đánh dấu vị trí đầu và hình vuông đánh dấu đích của từng tác tử.}
+\label{fig:pibt-example-grid}
+\end{figure}
+
+Ở bước $t=0\to1$, $a_6$ được xử lý trước $a_8$ và đặt chỗ ô $(5,2)$. Ô này là ứng viên gần đích nhất của $a_8$, nhưng đã được giữ trong bảng đặt chỗ bước kế tiếp, nên $a_8$ bỏ ứng viên đó và chờ tại $(5,1)$. Sang bước kế, $a_6$ rời $(5,2)$ đến $(6,2)$, vì vậy $a_8$ có thể đi vào ô vừa được giải phóng. Đây là ví dụ về loại ứng viên do đặt chỗ; bước đi nối đuôi vẫn hợp lệ. Các tác tử còn lại lần lượt tiến theo bảng khoảng cách, và tất cả đến đích ở cấu hình $Q_4$.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3.5pt}
+\caption{Vị trí các tác tử theo trạng thái PIBT; dấu \texttt{-} nghĩa là vị trí không đổi so với trạng thái ngay trước đó.}
+\label{tab:pibt-trace-example}
+\begin{tabular}{|c|*{10}{c|}}\hline
+Trạng thái & $a_1$ & $a_2$ & $a_3$ & $a_4$ & $a_5$ & $a_6$ & $a_7$ & $a_8$ & $a_9$ & $a_{10}$ \\ \hline
+$Q_0$ & $(4,5)$ & $(2,4)$ & $(1,0)$ & $(4,4)$ & $(0,1)$ & $(5,3)$ & $(1,2)$ & $(5,1)$ & $(3,6)$ & $(6,7)$ \\ \hline
+$Q_1$ & $(5,5)$ & $(3,4)$ & $(2,0)$ & $(4,3)$ & $(0,0)$ & $(5,2)$ & $(1,3)$ & \texttt{-} & $(3,5)$ & $(7,7)$ \\ \hline
+$Q_2$ & \texttt{-} & $(4,4)$ & $(3,0)$ & $(4,2)$ & \texttt{-} & $(6,2)$ & $(1,4)$ & $(5,2)$ & \texttt{-} & $(7,6)$ \\ \hline
+$Q_3$ & \texttt{-} & $(4,3)$ & \texttt{-} & $(3,2)$ & \texttt{-} & $(6,1)$ & \texttt{-} & $(5,3)$ & \texttt{-} & $(7,5)$ \\ \hline
+$Q_4$ & \texttt{-} & $(4,2)$ & \texttt{-} & \texttt{-} & \texttt{-} & $(6,0)$ & \texttt{-} & $(4,3)$ & \texttt{-} & $(6,5)$ \\ \hline
+\end{tabular}
+\end{table}
+
+Với instance và seed này, PIBT hoàn tất sau $4$ bước, có makespan $4$ và $\mathrm{SoC}=26$ (cận dưới $\mathrm{LB}=25$). Bộ đếm của lần chạy cho thấy không có lời gọi đệ quy đẩy, quay lui hay kích hoạt Swap Trick. Cụ thể, $a_1$ đi thẳng từ $(4,5)$ đến đích $(5,5)$ nên chuỗi $a_1\to a_2\to a_3$ không xuất hiện trên instance hiện tại; vết trên giữ nguyên cấu hình chung và minh họa đúng tình huống đặt chỗ xảy ra trong mã thực thi.
+
+
+\subsection{Giải tay LaCAM}
+Ví dụ dùng cùng bản đồ và cấu hình đầu vào ở Hình~\ref{fig:pibt-example-grid}, Bảng~\ref{tab:example-start}; tọa độ theo quy ước $(x,y)$ của Mục~2.3. Để vết có thể tái lập, chạy \texttt{tv2} (\path{src/tv2/build/lacam}) với \texttt{--seed 1}, $\epsilon_i=i/11$ và độ ưu tiên ban đầu $p_i=d_G(s_i,g_i)+\epsilon_i$. Khi tạo nút gốc $H_0$, thứ tự xử lý ban đầu là $H_0.\text{order}=[a_{10},a_6,a_2,a_8,a_4,a_7,a_3,a_9,a_5,a_1]$; sau đó $H_0$ được đẩy vào ngăn xếp \texttt{open} và $Q_0$ được chèn vào tập \texttt{explored}.
+
+Ở bước $t=0\to1$, LaCAM rút nút gốc tầng thấp $L_0$ ($\text{depth}=0$) từ $H_0.\text{tree}$, đồng thời sinh lười $3$ nút con cho $a_{10}$ và gọi \texttt{pibt\_step\_constrained} không ràng buộc: $a_6$ tiến vào $(5,2)$ nên $a_8$ chờ tại $(5,1)$, còn các tác tử khác tiến về đích để tạo cấu hình mới $Q_1\notin\text{explored}$ và đẩy $H_1$ lên đỉnh \texttt{open}. Sang bước $t=1\to2$, $a_6$ ưu tiên rẽ sang ô trống $(6,2)$ thay vì $(5,1)$, mở đường cho $a_8$ đi vào $(5,2)$. Nhánh DFS đầu tiên đạt $Q_4=G_{\text{goal}}$ tại $H_4$ sau $4$ bước mà không cần quay lui tầng cao.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3.5pt}
+\caption{Vị trí các tác tử theo các nút tầng cao $H_0 \to H_4$ của LaCAM; dấu \texttt{-} nghĩa là vị trí không đổi so với bước ngay trước đó.}
+\label{tab:lacam-trace-example}
+\begin{tabular}{|c|*{10}{c|}}\hline
+Trạng thái & $a_1$ & $a_2$ & $a_3$ & $a_4$ & $a_5$ & $a_6$ & $a_7$ & $a_8$ & $a_9$ & $a_{10}$ \\ \hline
+$Q_0$ & $(4,5)$ & $(2,4)$ & $(1,0)$ & $(4,4)$ & $(0,1)$ & $(5,3)$ & $(1,2)$ & $(5,1)$ & $(3,6)$ & $(6,7)$ \\ \hline
+$Q_1$ & $(5,5)$ & $(3,4)$ & $(2,0)$ & $(4,3)$ & $(0,0)$ & $(5,2)$ & $(1,3)$ & \texttt{-} & $(3,5)$ & $(7,7)$ \\ \hline
+$Q_2$ & \texttt{-} & $(4,4)$ & $(3,0)$ & $(4,2)$ & \texttt{-} & $(6,2)$ & $(1,4)$ & $(5,2)$ & \texttt{-} & $(7,6)$ \\ \hline
+$Q_3$ & \texttt{-} & $(4,3)$ & \texttt{-} & $(3,2)$ & \texttt{-} & $(6,1)$ & \texttt{-} & $(5,3)$ & \texttt{-} & $(7,5)$ \\ \hline
+$Q_4$ & \texttt{-} & $(4,2)$ & \texttt{-} & \texttt{-} & \texttt{-} & $(6,0)$ & \texttt{-} & $(4,3)$ & \texttt{-} & $(6,5)$ \\ \hline
+\end{tabular}
+\end{table}
+
+Với instance và seed này, LaCAM hoàn tất sau $4$ bước, có makespan $4$ và $\mathrm{SoC}=26$ (cận dưới $\mathrm{LB}=25$). Bộ đếm thực thi khớp với vết giải tay: $5$ \texttt{HNode}, $17$ \texttt{LNode}, $40$ lời gọi \texttt{pibt\_rec} và $0$ lần quay lui tầng cao; hàm \texttt{backtrack\_trajectory} lần ngược từ $H_4$ về $H_0$ thu được đúng chuỗi cấu hình trong Bảng~\ref{tab:walkthrough-configs}.
+
+\subsection{Minh họa EECBS}
+EECBS~\cite{li2021eecbs} chạy trên cùng đầu vào với hệ số suboptimality $w=1{,}2$. Các đường đi ngắn nhất độc lập có $\text{SoC}=25$ nhưng tạo $3$ xung đột, đều liên quan tới $a_8$. Theo mã giả tìm kiếm xung đột, EECBS lần lượt phân nhánh để loại các va chạm; nhánh nghiệm ở Bảng~\ref{tab:walkthrough-configs} loại hết xung đột với $\text{SoC}=26$ và $\text{Makespan}=4$. Do cận dưới là $25$ và không có nghiệm hợp lệ đạt cận đó trên cấu hình này, nghiệm thu được cũng tối ưu.
+
+\subsection{Minh họa một vòng destroy--repair của LNS2}
+MAPF-LNS2~\cite{li2022lns2} bắt đầu từ các đường đi có $3$ xung đột. Heuristic chọn nhóm theo xung đột lấy $a_8$ và $a_6$ làm neighborhood cần sửa; đường đi của $8$ agent còn lại được giữ cố định.
+
+Trong pha repair, lần lượt lập lại đường cho $a_8$ rồi $a_6$, tránh các đường cố định và đường vừa sửa. Sau một vòng, số xung đột giảm từ $3$ xuống $0$. Quỹ đạo thu được là chuỗi cấu hình ở Bảng~\ref{tab:walkthrough-configs}, với $\text{SoC}=26$ và $\text{Makespan}=4$.
+
+\subsection{Bảng cấu hình theo bước và tổng hợp chỉ số}
+Trên ví dụ $8\times8$ này, vết của LaCAM, EECBS ($w=1{,}2$) và LNS2 (sau một vòng sửa với $\mathcal{N}=\{a_8,a_6\}$) đều cho cùng chuỗi cấu hình không va chạm gồm bốn bước chuyển ở Bảng~\ref{tab:walkthrough-configs} và tổng hợp chỉ số ở Bảng~\ref{tab:walkthrough-summary}.
+
+\begin{table}[htbp]
+\centering
+\caption{Chuỗi cấu hình hợp lệ $Q_0 \to Q_4$ của 10 agent trên lưới $8\times8$ (áp dụng chung cho vết LaCAM, EECBS và LNS2).}
+\label{tab:walkthrough-configs}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|}\hline
+\textbf{Bước} & $a_1$ & $a_2$ & $a_3$ & $a_4$ & $a_5$ & $a_6$ & $a_7$ & $a_8$ & $a_9$ & $a_{10}$ \\ \hline
+$Q_0$ & $(4,5)$ & $(2,4)$ & $(1,0)$ & $(4,4)$ & $(0,1)$ & $(5,3)$ & $(1,2)$ & $(5,1)$ & $(3,6)$ & $(6,7)$ \\ \hline
+$Q_1$ & $(5,5)$ & $(3,4)$ & $(2,0)$ & $(4,3)$ & $(0,0)$ & $(5,2)$ & $(1,3)$ & $(5,1)$ & $(3,5)$ & $(7,7)$ \\ \hline
+$Q_2$ & $(5,5)$ & $(4,4)$ & $(3,0)$ & $(4,2)$ & $(0,0)$ & $(6,2)$ & $(1,4)$ & $(5,2)$ & $(3,5)$ & $(7,6)$ \\ \hline
+$Q_3$ & $(5,5)$ & $(4,3)$ & $(3,0)$ & $(3,2)$ & $(0,0)$ & $(6,1)$ & $(1,4)$ & $(5,3)$ & $(3,5)$ & $(7,5)$ \\ \hline
+$Q_4$ & $(5,5)$ & $(4,2)$ & $(3,0)$ & $(3,2)$ & $(0,0)$ & $(6,0)$ & $(1,4)$ & $(4,3)$ & $(3,5)$ & $(6,5)$ \\ \hline
+$C_i$ & $1$ & $4$ & $2$ & $3$ & $1$ & $4$ & $2$ & $4$ & $1$ & $4$ \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Tổng hợp chỉ số SoC và Makespan trên ví dụ lưới $8\times8$ ($\text{LB}=25$).}
+\label{tab:walkthrough-summary}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|l|c|c|c|Y|}\hline
+\textbf{Giải thuật} & \textbf{SoC} & \textbf{Makespan} & \textbf{SoC/LB} & \textbf{Ghi chú vết nghiệm} \\ \hline
+PIBT & $26$ & $4$ & $1{,}04$ & Không cần đệ quy đẩy hay quay lui; $a_8$ chờ $a_6$ tại $(5,1)$ ở $t=1$. \\ \hline
+LaCAM & $26$ & $4$ & $1{,}04$ & Không cần quay lui tầng cao; $a_8$ nhường $a_6$ ở $t=1$. \\ \hline
+EECBS ($w=1{,}2$) & $26$ & $4$ & $1{,}04$ & Mở 4 nút CT (\textit{CT\#0,1,2,5}), dừng ở \textit{CT\#8}; đồng thời đạt tối ưu ($w=1{,}0$). \\ \hline
+LNS2 (1 vòng) & $26$ & $4$ & $1{,}04$ & Phá $\mathcal{N}=\{a_8,a_6\}$, sửa PP giảm xung đột $3\to 0$. \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{\texorpdfstring{LaCAM$^*$}{LaCAM*} và kiến trúc hiện thực}
+\label{sec:lacamstar}
+
+\subsection{Cải thiện nghiệm theo thời gian trong \texorpdfstring{LaCAM$^*$}{LaCAM*}}
+LaCAM chuẩn dừng ngay khi gặp chuỗi cấu hình hợp lệ đầu tiên tới $G_{\text{goal}}$, nên không có bảo đảm về chất lượng đường đi. LaCAM$^*$~\cite{okumura2023lacamstar} giữ nguyên khung tìm kiếm hai tầng này để sinh nghiệm hợp lệ ban đầu, nhưng chuyển sang mô hình \textit{anytime}: lưu lại nghiệm tốt nhất hiện có rồi tiếp tục chạy trong phần thời gian còn lại để giảm dần chi phí (chênh lệch tốc độ ra nghiệm đầu giữa bản tự cài và bản tham chiếu sẽ được phân tích ở Chương~\ref{chap:experiments}).
+
+Để làm được điều đó, LaCAM$^*$ bổ sung thêm chi phí đã đi $g(H)$ và ước lượng khoảng cách còn lại $h(H)=\sum_{i=1}^{N}\text{dist}_G(H.Q[i], g_i)$ cho mỗi \texttt{HNode}. Khi chạm $G_{\text{goal}}$, thuật toán ghi nhận nút đích tốt nhất $H_{\text{goal}}$ và tiếp tục duyệt thay vì dừng lại; các nhánh thỏa $g(H)+h(H)\ge g(H_{\text{goal}})$ được cắt tỉa vì không thể cho chi phí thấp hơn. Khác với LaCAM chuẩn vốn bỏ qua ngay mọi cấu hình đã có trong \texttt{explored}, LaCAM$^*$ lưu đồ thị các cạnh kế đã phát hiện: nếu đi tới một cấu hình cũ $Q_{\text{next}}\in\text{explored}$ với chi phí $g$ nhỏ hơn trước đó, thuật toán nối lại con trỏ cha (\textit{rewiring}) về nút hiện tại và lan truyền chi phí $g$ mới xuống các nút con cháu theo kiểu Dijkstra (Hình~\ref{fig:lacamstar-rewire}). Nhờ vậy, chi phí đường đi giảm dần (tức chất lượng nghiệm được cải thiện dần) theo thời gian mà không cần mở rộng cạn kiệt mọi nhánh ngay từ đầu.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{lacamstar_fig4.png}
+\caption{Cập nhật con trỏ cha và chi phí trong LaCAM$^*$. Mỗi vòng tròn là một cấu hình kèm giá trị $g$ (ví dụ gốc dùng makespan); mũi tên liền là con trỏ cha, mũi tên đứt là quan hệ kề đã biết. Trái: phát hiện cạnh mới (đứt, màu đỏ). Phải: cây tìm kiếm được nối lại và $g$ giảm ở các nút màu đỏ. Nguồn: Okumura~\cite{okumura2023lacamstar}, Hình~4.}
+\label{fig:lacamstar-rewire}
+\end{figure}
+
+Về hàm mục tiêu, LaCAM$^*$ tối ưu nội bộ theo tổng mất mát (\text{SoL}), tính chi phí bằng $0$ khi agent đã ở đích và đứng yên tại đích, bằng $1$ trong các trường hợp còn lại~\cite{okumura2023lacamstar}. Trong phiên bản kỹ thuật hóa LaCAM3~\cite{okumura2024lacam3}, tác giả tích hợp thêm các cơ chế tăng tốc thực nghiệm như phân tán đường đi ban đầu (\textit{scatter}), hậu xử lý bằng LNS (\textit{refiner}) và chèn ngẫu nhiên nút đã thăm trở lại danh sách mở (qua tham số \texttt{random-insert-prob1}).
+
+Trong đề tài này, nhóm không tự cài đặt lại LaCAM$^*$ mà dùng mã nguồn tham chiếu \texttt{lacam3} của tác giả Okumura~\cite{okumura2024lacam3} tại \texttt{external/lacam3}. Ở Chương~\ref{chap:experiments}, solver này được chạy đơn luồng (\texttt{--no-multi-thread}) với chu kỳ ghi checkpoint $0{,}2$~s (\texttt{--checkpoints-duration 0.2}) cho hai cấu hình ngân sách 10~s (\texttt{lacam3\_lacam\_star\_t10}) và 1~s (\texttt{lacam3\_lacam\_star\_t1}).
+
+\subsection{Kiến trúc hiện thực và quy trình thực nghiệm}
+\label{sec:impl-arch}
+
+Hệ thống phần mềm được tổ chức theo nguyên tắc tách biệt hoàn toàn giữa phần mã nguồn C++17 tự cài đặt từ các bài báo gốc (\texttt{src/tv1/}, \texttt{src/tv2/}, \texttt{src/tv3/}) với các tệp thực thi đối chiếu biên dịch sẵn trong \texttt{external/}. Hình~\ref{fig:system-arch} minh họa sơ đồ các mô-đun C++17, thư viện lõi PIBT dùng chung, giao tiếp JSON, pipeline thực nghiệm Python và các solver đối chiếu.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=5mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, minimum height=9mm},
+  data/.style={box, fill=gray!12, minimum width=30mm},
+  pipe/.style={box, fill=blue!8, minimum width=32mm},
+  core/.style={box, fill=green!10, minimum width=30mm},
+  ext/.style={box, fill=orange!10, minimum width=30mm},
+  grp/.style={draw, dashed, rounded corners=3pt, inner sep=6pt, thick},
+  arr/.style={-{Stealth[length=2.2mm]}, semithick}
+]
+
+% --- Layer 1: Data & Config ---
+\node[data] (mapscen) {\textbf{MovingAI one-shot}\\ \texttt{.map}, \texttt{.scen} (\texttt{r1}/\texttt{r2})};
+\node[data, right=of mapscen] (whpd) {\textbf{Kho Lifelong MAPD}\\ \texttt{warehouse.map} + \texttt{.pd}};
+\node[data, right=of whpd] (cfg) {\textbf{Cấu hình thí nghiệm}\\ \texttt{benchmarks/config.yaml}};
+
+\begin{scope}[on background layer]
+  \node[grp, fill=gray!4, fit=(mapscen)(whpd)(cfg), label={[anchor=north west, font=\scriptsize\bfseries]north west:Tầng dữ liệu và cấu hình (\texttt{data/sample/}, \texttt{benchmarks/})}] (gdata) {};
+\end{scope}
+
+% --- Layer 2: Python Benchmark Pipeline ---
+\node[pipe, below=12mm of mapscen] (runall) {\textbf{\texttt{run\_all.py}}\\ Đóng gói JSON, chạy tuần tự\\ \texttt{hardware.py} + \texttt{/usr/bin/time}};
+\node[pipe, below=12mm of whpd] (valid) {\textbf{Kiểm định độc lập}\\ \texttt{validate\_trajectory} (5 luật)\\ \texttt{lifelong\_validation.py}};
+\node[pipe, below=12mm of cfg] (stats) {\textbf{Thống kê \& vẽ biểu đồ}\\ \texttt{stats\_eval.py} (Med$\pm$IQR, MWU)\\ \texttt{analyze\_and\_plot.py}};
+
+\begin{scope}[on background layer]
+  \node[grp, fill=blue!3, fit=(runall)(valid)(stats), label={[anchor=north west, font=\scriptsize\bfseries]north west:Tầng điều phối, kiểm định và thống kê Python (\texttt{benchmarks/})}] (gpipe) {};
+\end{scope}
+
+% --- Layer 3: Own C++17 Solvers ---
+\node[core, below=20mm of runall, minimum width=34mm] (tv1bin) {\textbf{\texttt{tv1} -- \texttt{pibt}}\\ \texttt{main.cpp}, \texttt{json\_io}\\ (\texttt{--swap on/off})};
+\node[core, below=20mm of valid, minimum width=34mm] (tv2bin) {\textbf{\texttt{tv2} -- \texttt{lacam}}\\ \texttt{tv2\_core}: \texttt{hasher}, \texttt{hnode},\\ \texttt{lnode}, \texttt{lacam}, \texttt{validator}, \texttt{profiler}};
+\node[core, below=20mm of stats, minimum width=34mm] (tv3bin) {\textbf{\texttt{tv3} -- \texttt{lifelong}}\\ \texttt{tv3\_core}: \texttt{task\_generator},\\ \texttt{assignment}, \texttt{lifelong\_loop}};
+
+\node[core, fill=green!20, below=9mm of tv2bin, minimum width=108mm] (tv1core) {\textbf{Thư viện lõi tĩnh dùng chung \texttt{tv1\_core} (\texttt{src/tv1/})}\\ \texttt{map\_loader} $\cdot$ \texttt{dist\_table} (\texttt{DistTable}, \texttt{DistTableCache}) $\cdot$ \texttt{swap\_trick} $\cdot$ \texttt{pibt}\\ Điểm vào: \texttt{pibt\_step} (one-shot) $\mid$ \texttt{pibt\_step\_constrained} (\texttt{tv2}) $\mid$ \texttt{pibt\_step\_ordered} (\texttt{tv3})};
+
+\begin{scope}[on background layer]
+  \node[grp, fill=green!3, fit=(tv1bin)(tv2bin)(tv3bin)(tv1core), label={[anchor=north west, font=\scriptsize\bfseries]north west:Các solver C++17 tự cài (\texttt{src/}) -- giao tiếp qua JSON (\texttt{instance.json} $\leftrightarrow$ \texttt{stdout})}] (gsrc) {};
+\end{scope}
+
+% --- Layer 4: External Reference Solvers ---
+\node[ext, below=14mm of tv1core.south west, anchor=north west, xshift=2mm] (extpibt) {\textbf{\texttt{external/pibt2}}\\ \texttt{mapf} (PIBT)\\ \texttt{mapd} (PIBT-MAPD, TP)};
+\node[ext, below=14mm of tv1core.south, anchor=north] (extlacam) {\textbf{\texttt{external/lacam3}}\\ \texttt{main} (LaCAM, LaCAM$^*$\\ anytime 1~s / 10~s)};
+\node[ext, below=14mm of tv1core.south east, anchor=north east, xshift=-2mm] (exteecbs) {\textbf{\texttt{external/EECBS}}\\ \texttt{eecbs}\\ ($w=1{,}2$ và $w=1{,}0$)};
+
+\begin{scope}[on background layer]
+  \node[grp, fill=orange!3, fit=(extpibt)(extlacam)(exteecbs), label={[anchor=north west, font=\scriptsize\bfseries]north west:Các solver đối chiếu độc lập (\texttt{external/}) -- chỉ gọi tệp thực thi biên dịch sẵn}] (gext) {};
+\end{scope}
+
+% --- Arrows ---
+\draw[arr] (mapscen.south) -- (runall.north);
+\draw[arr] (whpd.south) -- (runall.north east);
+\draw[arr] (cfg.south) -- (runall.north east);
+\draw[arr] (cfg.south) -- (stats.north);
+
+\draw[arr] (runall.east) -- (valid.west);
+\draw[arr] (valid.east) -- (stats.west);
+
+% Pipeline <-> Own solvers (JSON)
+\draw[arr, <->] (runall.south) -- node[left, font=\scriptsize] {JSON} (tv1bin.north);
+\draw[arr, <->] ($(runall.south)+(6mm,0)$) |- ($(tv2bin.north)+(0,4mm)$) -- (tv2bin.north);
+\draw[arr, <->] ($(runall.south)+(10mm,0)$) |- ($(tv3bin.north)+(0,6mm)$) -- (tv3bin.north);
+
+% Own solvers -> tv1_core
+\draw[arr] (tv1bin.south) -- node[left, font=\scriptsize] {\texttt{pibt\_step}} (tv1bin.south |- tv1core.north);
+\draw[arr] (tv2bin.south) -- node[right, font=\scriptsize] {\texttt{pibt\_step\_constrained}} (tv2bin.south |- tv1core.north);
+\draw[arr] (tv3bin.south) -- node[right, font=\scriptsize] {\texttt{pibt\_step\_ordered}} (tv3bin.south |- tv1core.north);
+
+% Pipeline -> External solvers (route along left side)
+\draw[arr, <->] (runall.west) -- ++(-6mm,0) |- node[pos=0.25, left, font=\scriptsize, align=right] {CLI\\ đối chiếu} (gext.west);
+
+\end{tikzpicture}%
+}
+\caption{Kiến trúc tổng thể gồm thư viện lõi C++17 dùng chung \texttt{tv1\_core}, các solver tự cài, quy trình kiểm định--thống kê Python và các solver đối chiếu.}
+\label{fig:system-arch}
+\end{figure}
+
+Cốt lõi của kiến trúc tự cài đặt là việc tách rời \textit{cơ chế điều phối một bước} (mechanism) khỏi \textit{chính sách ưu tiên} (policy) trong thư viện tĩnh \texttt{tv1\_core} (\texttt{src/tv1/}). Thư viện này cung cấp bộ đọc bản đồ (\texttt{map\_loader}), bảng khoảng cách kèm bộ nhớ đệm tính BFS ngược theo từng đích (\texttt{DistTable}, \texttt{DistTableCache}), thủ tục hoán đổi cục bộ (\texttt{swap\_trick}) và lớp xử lý một bước \texttt{PibtSolverStep} (\texttt{pibt.cpp}). Thay vì nhân bản mã đệ quy PIBT ở nhiều nơi, cả ba phân hệ đều liên kết trực tiếp với \texttt{tv1\_core} thông qua ba điểm vào chuyên biệt:
+\begin{itemize}[leftmargin=*]
+\item \textbf{PIBT one-shot (\texttt{tv1}):} tệp thực thi \texttt{src/tv1/build/pibt} gọi \texttt{pibt\_step}, tự cập nhật độ ưu tiên động theo bước và hỗ trợ cờ \texttt{--swap on/off} cho thí nghiệm ablation.
+\item \textbf{LaCAM (\texttt{tv2}):} thư viện \texttt{tv2\_core} dựng cây tìm kiếm cấu hình (\texttt{HNode}, \texttt{LNode}) cùng bảng băm Zobrist và gọi \texttt{pibt\_step\_constrained} để truyền các ràng buộc vị trí đã gán trước vào bước sinh cấu hình kế tiếp.
+\item \textbf{Lifelong MAPD (\texttt{tv3}):} thư viện \texttt{tv3\_core} quản lý bộ sinh đơn (\texttt{task\_generator}), quy tắc nhận--giao đơn (\texttt{assignment}) và vòng lặp mô phỏng (\texttt{lifelong\_loop}). Tầng nối tiếp \texttt{make\_core\_stepper} (\texttt{src/tv3/pibt\_step.cpp}) tự sắp xếp thứ tự ưu tiên theo trạng thái mang hàng, tuổi chờ và thứ tự phá hòa, đồng bộ bảng khoảng cách của từng robot trong $O(1)$ qua \texttt{DistTableCache}, rồi truyền hoán vị ưu tiên đó vào \texttt{pibt\_step\_ordered}.
+\end{itemize}
