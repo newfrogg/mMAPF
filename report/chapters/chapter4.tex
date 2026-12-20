@@ -1,243 +1,109 @@
 \chapter{Phân tích thuật toán và kiểm thử}
 \label{chap:analysis}
 
-\section{Tính chất lý thuyết của PIBT và LaCAM}
+\section{Tính chất của PIBT, LaCAM và \texorpdfstring{LaCAM$^*$}{LaCAM*}}
 
-\subsection{Bất biến an toàn, reachability và tính không đầy đủ của PIBT}
+\subsection{Khả năng đến đích và giới hạn của PIBT}
 \label{sec:analysis-pibt}
 
-\paragraph{Bất biến an toàn một bước và điều kiện dừng.}
-Giả sử cấu hình hiện tại $Q_t = (\pi_1[t], \dots, \pi_N[t])$ hợp lệ trên đồ thị $G=(V,E)$, tức mọi $\pi_i[t] \in V$ là các ô trống phân biệt. Trong mỗi lời gọi \texttt{pibt\_step} (\texttt{src/tv1/pibt.cpp}), lớp \texttt{PibtSolverStep} bảo toàn đồng thời cả năm quy tắc hợp lệ của Chương~\ref{chap:formulation} ở bước chuyển $Q_t \to Q_{t+1}$ thông qua năm cơ chế:
-\begin{enumerate}[leftmargin=*]
-\item \textbf{Tiền kiểm cấu hình đầu vào (\texttt{occupied\_cur\_}):} hàm dựng quét $N$ vị trí hiện tại để đánh dấu mảng phẳng \texttt{occupied\_cur\_[idx] = i}, bác bỏ ngay các tọa độ rơi vào vật cản, ra ngoài biên hoặc trùng nhau.
-\item \textbf{Đặt chỗ tạm tức thời trước đệ quy:} trong \texttt{pibt\_rec(i, parent)}, tập ứng viên $C_i$ chỉ sinh từ các ô trống bốn hướng kề $\pi_i[t]$ cùng chính $\pi_i[t]$ (khoảng cách Manhattan $\le 1$). Ngay trước khi gọi đệ quy kế thừa ưu tiên cho tác tử $a_k$ đang đứng tại ô ứng viên $v$, thuật toán khóa tạm \texttt{occupied\_next\_[v] = i} và đặt cờ \texttt{assigned\_[i] = 1}. Nhờ đó, không có hai tác tử nào nhận cùng đỉnh ở $t+1$ (loại trừ va chạm đỉnh), đồng thời phá mọi chu trình gọi đệ quy vô hạn: mỗi tác tử đi vào \texttt{pibt\_rec} tối đa một lần trong một bước thời gian, nên độ sâu ngăn xếp bị chặn bởi $N$ và bước tính toán luôn dừng hữu hạn.
-\item \textbf{Chốt chặn hai lớp chống hoán đổi cạnh:} ứng viên $v$ bị loại nếu trùng vị trí hiện tại của tác tử gọi đệ quy (\texttt{parent != -1 \&\& v == cur\_.pos[parent]}), hoặc nếu tác tử $a_k$ hiện chiếm $v$ (\texttt{occ\_cur = occupied\_cur\_[v]}) đã được gán trước đó --- bởi ràng buộc tầng cao của LaCAM hay thao tác kéo đối tác \textit{pull} của Swap Trick --- với bước đi ngược về đúng $\pi_i[t]$ (\texttt{assigned\_[occ\_cur] \&\& next\_pos\_[occ\_cur] == cur\_i}).
-\item \textbf{Quay lui an toàn (\textit{Safe Backtrack}):} khi lời gọi con \texttt{pibt\_rec(k, i)} thất bại, $a_k$ chốt hành động chờ dự phòng tại chỗ của chính nó ($\pi_k[t] = v$) bằng \texttt{occupied\_next\_[v] = k} và \texttt{assigned\_[k] = 1} trước khi trả \texttt{false}. Lúc hoàn tác, tác tử cha $a_i$ chỉ giải phóng ô $v$ nếu chính nó vẫn đang giữ khóa (\texttt{if (occupied\_next\_[v\_idx] == i)}), tuyệt đối không ghi đè đặt chỗ đứng yên của $a_k$.
-\item \textbf{Hậu kiểm độc lập (\texttt{validate\_step\_invariants}):} trước khi xuất $Q_{t+1}$, hàm hậu kiểm quét lại toàn bộ $N$ vị trí mới để xác nhận mọi ô đều trống, bước dịch chuyển có khoảng cách Manhattan $\le 1$, không trùng đỉnh và không hoán đổi cạnh. Bằng quy nạp theo $t$, mọi quỹ đạo (kể cả quỹ đạo bộ phận khi dừng sớm) đều hoàn toàn không va chạm.
-\end{enumerate}
+\paragraph{Bất biến an toàn một bước.}
+Giả sử cấu hình $Q_t$ hợp lệ. Trên lưới bốn hướng, mỗi tác tử chỉ có thể chờ hoặc đi tới một ô kề không có vật cản. Trước khi gọi đệ quy để yêu cầu tác tử khác nhường ô, PIBT tạm giữ ô đó cho bước $t+1$ và đánh dấu tác tử đã được gán nước đi. Nhờ vậy, hai tác tử không thể cùng nhận một ô và độ sâu đệ quy không vượt quá $N$.
 
-Ở vòng lặp one-shot bên ngoài (\texttt{src/tv1/main.cpp}), bộ giải kết thúc thành công với \texttt{solved = true} ngay khi đạt đồng thời $\pi_i[t] = g_i$ với mọi $i$ (\texttt{all\_at\_goal}); ngược lại, vòng lặp dừng với \texttt{solved = false} khi chạm trần bước $t \ge T_{\max}$ (\texttt{max\_timestep}) hoặc vượt ngân sách thời gian $\text{elapsed} \ge t_{\max}$ (\texttt{time\_limit\_sec}). Cần lưu ý rằng việc dừng do cạn ngân sách bước hay thời gian không đồng nghĩa với chứng minh bài toán vô nghiệm.
+PIBT loại mọi lựa chọn khiến hai tác tử đổi chỗ trực tiếp qua một cạnh. Khi tác tử con không thể nhường đường, nó giữ ô hiện tại để chờ. Tác tử cha hủy yêu cầu đó và thử ô khác. Như vậy, mỗi bước chuyển tuân thủ các quy tắc về vị trí, chuyển động và tránh va chạm. Điều kiện kết thúc ở cấu hình đích cần được xét riêng.
 
-\paragraph{Tính Reachability và giả thiết đồ thị.}
-Theo Bổ đề~1 và Định lý~1 của Okumura và cộng sự~\cite{okumura2022pibt}, PIBT sử dụng quy tắc cập nhật ưu tiên động $p_i \leftarrow \epsilon_i \in (0,1)$ khi $\pi_i[t] = g_i$ và $p_i \leftarrow p_i + 1$ khi $\pi_i[t] \ne g_i$, với các phần lẻ phá hòa đôi một phân biệt $\epsilon_i = \frac{i+1}{N+1}$ (\texttt{make\_initial\_config}). Do các $\epsilon_i$ phân biệt và phần nguyên chỉ tăng giảm theo số bước chưa chạm đích, thứ tự ưu tiên giữa toàn bộ $N$ tác tử tại mọi thời điểm là thứ tự toàn phần nghiêm ngặt.
+\paragraph{Khả năng đến đích và điều kiện trên đồ thị.}
+Theo cơ chế ưu tiên động của PIBT~\cite{okumura2022pibt}, tác tử ở đích được đặt lại ưu tiên về $\epsilon_i\in(0,1)$, còn tác tử chưa đến đích được tăng ưu tiên thêm 1. Với cách đánh số từ $1$ đến $N$ trong báo cáo, nhóm chọn $\epsilon_i=i/(N+1)$. Các phần lẻ đôi một khác nhau nên thứ tự ưu tiên luôn xác định.
 
-Giả sử $G=(V,E)$ là đồ thị đơn, hữu hạn, liên thông và thỏa điều kiện \textbf{mọi cặp đỉnh kề nhau đều cùng thuộc ít nhất một chu trình đơn} (trên đồ thị vô hướng, điều kiện đủ điển hình là đồ thị hai-liên-thông không có cạnh cầu và không có đỉnh ngõ cụt bậc~$1$). Khi đó, theo Bổ đề~1~\cite{okumura2022pibt}, tác tử có độ ưu tiên cao nhất toàn cục $a^*$ luôn tiến được sang một đỉnh lân cận $v^*$ nằm trên đường đi ngắn nhất tới $g_{a^*}$: nếu $v^*$ đang bị chiếm, chuỗi kế thừa ưu tiên đẩy nối tiếp dọc theo một chu trình đơn chứa cạnh $\{\pi_{a^*}[t], v^*\}$ sẽ luân chuyển các tác tử cản đường quanh chu trình về phía ô $\pi_{a^*}[t]$ vừa bỏ trống mà không bị kẹt. Hệ quả là $a^*$ giữ quyền ưu tiên cao nhất liên tục cho tới lúc chạm $g_{a^*}$ sau không quá $\operatorname{diam}(G)$ bước, rồi hạ ưu tiên về $\epsilon_{a^*} < 1$ để nhường quyền cho tác tử kế tiếp. Định lý~1~\cite{okumura2022pibt} suy ra mọi tác tử đều ghé thăm đích của mình ít nhất một lần trong không quá $\operatorname{diam}(G)\cdot N$ bước thời gian. Ngược lại, các bản đồ lưới thực tế có ngõ cụt bậc~$1$ (chẳng hạn \texttt{random-32-32-20} hay \texttt{random-64-64-20}) vi phạm trực tiếp giả thiết chu trình đơn này.
+Giả sử $G$ là đồ thị đơn, hữu hạn, liên thông và \textbf{mỗi cạnh thuộc ít nhất một chu trình đơn}. Khi đó, tác tử có độ ưu tiên cao nhất $a^*$ có thể tiến một bước trên đường ngắn nhất tới đích. Nếu có tác tử cản đường, các tác tử trên chu trình có thể lần lượt đi vào ô mà tác tử phía trước vừa rời khỏi.
 
-\paragraph{Tính không đầy đủ (incompleteness) cho MAPF one-shot và phản ví dụ.}
-Bảo đảm \textit{reachability} chỉ khẳng định từng tác tử \emph{lần lượt} ghé $g_i$ tại một thời điểm riêng lẻ, hoàn toàn không suy ra sự tồn tại của thời điểm $T$ để cả đội \emph{đồng thời} chiếm giữ cấu hình đích $Q_T = G_{\text{goal}}$. Ngay khi $a_i$ vừa tới $g_i$, độ ưu tiên của nó bị đặt lại về $\epsilon_i < 1$, cho phép các tác tử chưa về đích có $p_j \ge 1$ đẩy bật $a_i$ ra khỏi $g_i$ lặp đi lặp lại, tạo thành dao động vô hạn (\textit{livelock}) hoặc kẹt cứng (\textit{deadlock}). Hai phản ví dụ kiểm thử cụ thể trong \texttt{src/tv1/tests/} minh họa rõ hai cơ chế thất bại này:
+Tác tử $a^*$ giữ ưu tiên cao nhất trong tối đa $\operatorname{diam}(G)$ bước trước khi đến đích và nhường ưu tiên cho tác tử tiếp theo. Theo Bổ đề~1 và Định lý~1 của Okumura và cộng sự~\cite{okumura2022pibt}, mỗi tác tử đến đích ít nhất một lần trong không quá $N\operatorname{diam}(G)$ bước. Bảo đảm này không áp dụng cho các bản đồ có ngõ cụt bậc~1 như \texttt{random-32-32-20} và \texttt{random-64-64-20}.
+
+\paragraph{Giới hạn trong MAPF với đích cố định.}
+Khả năng đến đích của từng tác tử (\textit{reachability}) chưa đủ để bảo đảm cả đội cùng ở đích tại một thời điểm. Khi $a_i$ đến đích, độ ưu tiên của nó giảm xuống dưới 1. Các tác tử khác có thể yêu cầu $a_i$ rời đích nhiều lần, dẫn đến dao động (\textit{livelock}) hoặc bế tắc (\textit{deadlock}). Hai trường hợp kiểm thử sau minh họa giới hạn này.
 \begin{itemize}[leftmargin=*]
-\item \textbf{Dao động hành lang hẹp (\texttt{livelock\_instance.json}, lưới $7 \times 3$, $N=2$):} mô phỏng cấu trúc Hình~5 của Okumura~\cite{okumura2023lacamstar}, gồm một hành lang một làn $y=1$ dài $7$ ô có hai hốc tránh bậc~$3$ tại hai đầu $(1,1)$--$(1,0)$ và $(5,1)$--$(5,0)$, với hai tác tử đổi đầu $s_1=(0,1) \leftrightarrow g_1=(6,1)$ và $s_2=(6,1) \leftrightarrow g_2=(0,1)$. Khi tắt Swap Trick (\texttt{--swap off}), PIBT thuần luôn ưu tiên ứng viên giảm khoảng cách đến đích nên không tác tử nào chịu rẽ vào hốc tránh $(1,0)$ hay $(5,0)$: một tác tử đẩy đối phương lùi dọc hành lang tới sát đích, bị hạ ưu tiên về $\epsilon_i < 1$, rồi lập tức bị đối phương đẩy ngược trở lại cho tới khi chạm trần $T_{\max}=100$ (\texttt{solved = false}, $95$ lần quay lui). Khi bật Swap Trick (\texttt{--swap on})~\cite{okumura2023lacamstar}, bộ dò phát hiện nhu cầu đổi chỗ trong hành lang bậc $\le 2$, đảo thứ tự ứng viên để lùi về đỉnh bậc~$3$ và thực hiện thao tác kéo (\textit{pull}), giải thành công trong $T=15$ bước ($\text{SoC}=25$, $2$ lần \texttt{swap\_pulls}, $0$ lần quay lui).
-\item \textbf{Tắc nghẽn đa tác tử vượt tầm Swap Trick (\texttt{deadlock\_instance.json}, lưới $5 \times 3$, $N=4$):} hành lang ngang $y=1$ dài $5$ ô chỉ có duy nhất một trục nhánh hai ô tránh tại cột giữa $(2,0)$ và $(2,2)$, trong khi hai cặp tác tử đối đầu từ hai phía ($s_1=(0,1), s_2=(1,1)$ cần sang $(4,1), (3,1)$ và $s_3=(3,1), s_4=(4,1)$ cần sang $(1,1), (0,1)$). Mặc dù bài toán có nghiệm hợp lệ (LaCAM giải được ở Mục~\ref{sec:testing}), \textbf{cả hai chế độ} \texttt{--swap off} ($399$ lần quay lui) lẫn \texttt{--swap on} ($102$ lần kích hoạt \texttt{swap\_triggers}, chỉ $1$ lần kéo thành công) đều kẹt tuần hoàn quanh giao lộ giữa và thất bại sau $T_{\max}=200$ bước. Phản ví dụ này chứng tỏ Swap Trick chỉ là heuristic cục bộ cho cặp hai tác tử trong hành lang đơn và không khôi phục được tính đầy đủ, qua đó tạo động lực trực tiếp cho tầng tìm kiếm không gian cấu hình của LaCAM ở mục kế tiếp.
+\item \textbf{Dao động trong hành lang hẹp.} Trên lưới $7\times3$, hai tác tử cần đi qua nhau trong hành lang một làn có hốc tránh ở hai đầu~\cite{okumura2023lacamstar}. Khi tắt Swap Trick, hai tác tử đẩy nhau qua lại đến hết 100 bước, với 95 lần quay lui. Khi bật Swap Trick, chúng đi qua nhau nhờ hốc tránh và hoàn tất sau 15 bước với $\mathrm{SoC}=25$.
+\item \textbf{Tắc nghẽn giữa nhiều tác tử.} Trên lưới $5\times3$, hai cặp tác tử đi ngược chiều trong hành lang chỉ có một nhánh phụ ở giữa. PIBT không tìm thấy nghiệm trong 200 bước ở cả hai chế độ. Khi tắt Swap Trick, thuật toán quay lui 399 lần. Khi bật, thuật toán phát hiện 102 tình huống cần đổi chỗ nhưng chỉ kéo được tác tử đối tác một lần. LaCAM giải được bài toán này (Mục~\ref{sec:testing}).
 \end{itemize}
 
 \subsection{Tính đầy đủ của LaCAM và hội tụ tối ưu của \texorpdfstring{LaCAM$^*$}{LaCAM*}}
 \label{sec:analysis-lacam}
 
 \paragraph{Tính đầy đủ (completeness) của LaCAM.}
-Trên đồ thị hữu hạn $G=(V,E)$ với $N=|A|$ agent và không bị ngắt bởi giới hạn thời gian, LaCAM đảm bảo tính đầy đủ: nếu tồn tại chuỗi cấu hình hợp lệ từ $S$ tới $G_{\text{goal}}$ thì thuật toán sẽ tìm thấy nghiệm; nếu vô nghiệm thì dừng sau hữu hạn bước và báo thất bại~\cite{okumura2023lacam}.
+Trên đồ thị hữu hạn $G=(V,E)$ và không bị ngắt bởi giới hạn thời gian, LaCAM bảo đảm tính đầy đủ: luôn tìm thấy nghiệm nếu bài toán có nghiệm và dừng báo thất bại sau hữu hạn bước nếu vô nghiệm~\cite{okumura2023lacam}. Đầu tiên, mọi bước chuyển $Q \to Q_{\text{next}}$ do PIBT có ràng buộc sinh ra đều hợp lệ, nên đường truy vết tới cấu hình $G_{\text{goal}}$ luôn là nghiệm hợp lệ. Tiếp theo, không gian cấu hình là hữu hạn với tối đa $\frac{|V|!}{(|V|-N)!} \le |V|^N$ trạng thái; tại mỗi nút tầng cao (\texttt{HNode}), cây ràng buộc tầng thấp có độ sâu tối đa $N$ và hệ số nhánh tối đa $\Delta(G)+1$ nên cũng hữu hạn. Vì mỗi cấu hình chỉ được đưa vào tập đã thăm (\texttt{explored}) đúng một lần, tìm kiếm theo chiều sâu luôn dừng.
 
-Trước hết, mọi bước chuyển $Q \to Q_{\text{next}}$ sinh từ \texttt{pibt\_step\_constrained} đều thỏa năm quy tắc hợp lệ ở Chương~\ref{chap:formulation}, nên nếu truy vết được từ một \texttt{HNode} có $Q=G_{\text{goal}}$ về gốc $S$ thì quỹ đạo thu được chắc chắn hợp lệ. Tiếp theo, không gian cấu hình khớp là hữu hạn vì số cách đặt $N$ agent lên $|V|$ đỉnh phân biệt bị chặn trên bởi $\frac{|V|!}{(|V|-N)!} \le |V|^N$. Tại mỗi \texttt{HNode}, cây tầng thấp \texttt{tree} có độ sâu tối đa $N$ và hệ số nhánh mỗi mức tối đa $\Delta(G)+1$, nên số \texttt{LNode} cũng hữu hạn. Vì \texttt{explored} chỉ cho phép mỗi cấu hình được tạo \texttt{HNode} đúng một lần, vòng lặp DFS không thể chạy vô hạn và luôn dừng.
+Tính đầy đủ của LaCAM không đòi hỏi PIBT phải đầy đủ. Ở độ sâu $N$, mỗi lá của cây tầng thấp ấn định vị trí kế tiếp cho cả $N$ tác tử. Thuật toán chỉ loại những lựa chọn gây va chạm đỉnh hoặc hoán đổi cạnh. Vì vậy, khi duyệt hết cây tầng thấp, LaCAM đã xét mọi cấu hình kế tiếp hợp lệ.
 
-Điểm đáng lưu ý là tính đầy đủ của LaCAM không phụ thuộc vào việc PIBT có đầy đủ hay không. Khi một nút tầng cao $H$ bị quay lui nhiều lần cho tới lúc cây tầng thấp cạn kiệt, các \texttt{LNode} ở mức $\text{depth}=N$ sẽ ấn định vị trí kế tiếp cho toàn bộ $N$ agent. Hàm \texttt{conflicts\_with\_ancestors} chỉ loại các tổ hợp có va chạm đỉnh hoặc hoán đổi cạnh, nên mọi cấu hình kế hợp lệ $Q'$ nối trực tiếp từ $H.Q$ đều xuất hiện ở nút lá của $H.\text{tree}$ (khi cả $N$ agent đã có ràng buộc hợp lệ, PIBT chỉ việc xác nhận đúng $Q'$). Xét một đường đi hợp lệ bất kỳ $Q_0=S \to Q_1 \to \dots \to Q_T=G_{\text{goal}}$ và giả sử phản chứng thuật toán dừng mà không gặp đích: khi đó mọi cấu hình từng được đưa vào \texttt{explored} đều đã được đẩy vào \texttt{open} và cuối cùng đều bị rút ra sau khi duyệt cạn cây tầng thấp của nó. Bằng quy nạp dọc theo đường đi, $Q_0$ chắc chắn thuộc \texttt{explored}; nếu $Q_k \in \text{explored}$ và thuật toán chưa dừng ở đích thì trước khi $Q_k$ bị rút khỏi \texttt{open}, cây tầng thấp của nó phải xét qua cạnh $Q_k \to Q_{k+1}$, do đó $Q_{k+1}$ hoặc đã có mặt sẵn trong \texttt{explored} từ một nhánh khác, hoặc sẽ được tạo mới và chèn vào \texttt{explored}. Suy ra $Q_T = G_{\text{goal}}$ bắt buộc phải được thăm, mâu thuẫn với giả sử phản chứng.
+Giả sử tồn tại đường đi $Q_0=S\to Q_1\to\cdots\to Q_T=G_{\mathrm{goal}}$ nhưng thuật toán kết thúc mà chưa gặp đích. Khi đó, LaCAM đã duyệt hết cây tầng thấp của mỗi cấu hình đã thăm. Nếu $Q_k$ đã được thăm thì $Q_{k+1}$ cũng phải được thăm. Từ $Q_0=S$, suy ra LaCAM đã thăm $Q_T$, trái với giả thiết.
 
 \paragraph{Tính hội tụ tối ưu (eventual optimality) của \texorpdfstring{LaCAM$^*$}{LaCAM*}.}
-Trong LaCAM$^*$~\cite{okumura2023lacamstar}, hàm mục tiêu chuẩn là tổng mất mát (\text{SoL}), với chi phí cạnh $c(Q, Q') \ge 0$ bằng số agent không đồng thời đứng yên tại đích ở cả $Q$ và $Q'$. Hàm ước lượng $h(Q)=\sum_{i=1}^{N}\text{dist}_G(Q[i], g_i)$ là chấp nhận được (\textit{admissible}, tức $h(Q)\le h^*(Q)$) vì mỗi bước di chuyển hoặc chờ khi chưa ở hẳn đích đều góp ít nhất $1$ vào chi phí thực còn lại.
+Trong LaCAM$^*$~\cite{okumura2023lacamstar}, chi phí một bước bằng số tác tử di chuyển hoặc chờ ngoài đích. Mỗi tác tử còn phải đi ít nhất $d_G(Q[i],g_i)$ bước, nên $h(Q)=\sum_i d_G(Q[i],g_i)$ là cận dưới của chi phí còn lại theo SoL.
 
-Khi không bị giới hạn thời gian, không gian trạng thái vẫn hữu hạn và cây tầng thấp của mỗi \texttt{HNode} vẫn bao phủ đủ mọi cạnh hợp lệ $(Q, Q')$. Khác với LaCAM chuẩn, LaCAM$^*$ không loại bỏ cấu hình đã có trong \texttt{explored} mà lưu lại đồ thị cạnh kế và thực hiện \textit{rewiring} (cập nhật con trỏ cha và lan truyền giá trị $g$ theo kiểu Dijkstra) mỗi khi phát hiện đường đi tới cấu hình cũ với chi phí $g$ thấp hơn. Do $h$ chấp nhận được, điều kiện cắt tỉa $g(H)+h(H)\ge g(H_{\text{goal}})$ không cắt nhầm đường nào ngắn hơn $g(H_{\text{goal}})$. Khi danh sách mở rỗng, mọi cạnh trên một đường đi tối ưu từ $S$ tới $G_{\text{goal}}$ đều đã được nới lỏng, nên nghiệm lưu tại $H_{\text{goal}}$ đạt tối ưu theo \text{SoL}. Trong thực nghiệm có giới hạn 1~s hay 10~s, thuật toán dừng sớm hơn và hoạt động như một bộ giải anytime.
+Khi tìm được đường đi có chi phí thấp hơn tới một cấu hình đã thăm, LaCAM$^*$ cập nhật con trỏ cha và lan truyền chi phí mới theo nguyên tắc của Dijkstra. Điều kiện cắt tỉa $g(H)+h(H)\ge g(H_{\mathrm{goal}})$ chỉ loại các nhánh không thể cải thiện nghiệm. Vì cây tầng thấp bao quát mọi bước chuyển hợp lệ, nghiệm tốt nhất khi danh sách mở đã cạn là nghiệm tối ưu theo SoL. Nếu dừng sớm do giới hạn thời gian, thuật toán trả về nghiệm tốt nhất đã tìm được, nếu có.
 
 \section{Phân tích độ phức tạp thời gian và bộ nhớ}
 \label{sec:complexity}
 
-\subsection{Độ phức tạp của PIBT}
-\label{sec:complexity-pibt}
+Xét lưới rộng $W$, cao $H$ với $M=WH$ ô, trong đó $|V|\le M$ ô có thể đi được. Gọi $\Delta=\Delta(G)\le4$ là bậc lớn nhất và $N$ là số tác tử. Ký hiệu $U$ là số đích phân biệt cần tính bảng khoảng cách. Trong MAPF one-shot, $U\le N$. Trong Lifelong MAPD, đích có thể thay đổi theo từng đơn nên $U$ có thể lớn hơn $N$. Gọi $K_t$ là số đơn đã phát sinh tính đến bước $t$ và $K$ là tổng số đơn trong $T_h$ bước mô phỏng.
 
-Ký hiệu $W, H$ là chiều rộng và chiều cao lưới bốn hướng, $M = WH$ là tổng số ô trên lưới, $|V| \le WH$ là số đỉnh đi được của $G=(V,E)$ (bậc tối đa $\Delta(G) \le 4$, số cạnh $|E| \le 2|V|$), $N = |A|$ là số tác tử, $U \le N$ là số đích phân biệt trong instance, và $T \le T_{\max}$ là số bước thực thi cho tới khi dừng.
-
-\paragraph{Pha khởi tạo (\texttt{init\_ms}).}
-Trong \texttt{src/tv1/main.cpp}, hàm \texttt{make\_map\_from\_grid} dựng bản đồ lưới kích thước $W \times H$ trong $O(WH)$. Tiếp theo, \texttt{build\_dist\_tables} truy vấn \texttt{DistTableCache} (\texttt{src/tv1/dist\_table.cpp}): mỗi đích mới kích hoạt đúng một lượt BFS ngược trên mảng phẳng kích thước $M = WH$ tốn $O(|V| + |E|) = O(WH)$ thời gian và $O(WH)$ bộ nhớ; các tác tử trùng đích tái sử dụng chung vùng nhớ qua con trỏ \texttt{std::shared\_ptr<const std::vector<int>>} với chi phí sao chép $O(1)$. Với $U \le N$ đích phân biệt, bước dựng bảng khoảng cách tốn $O(U \cdot WH)$ thời gian và $O(U \cdot WH)$ bộ nhớ. Cuối cùng, \texttt{make\_initial\_config} khởi tạo vị trí, $\epsilon_i$ và độ ưu tiên ban đầu trong $O(N)$. Tổng chi phí khởi tạo là $O(U \cdot WH + N) = O(U \cdot WH)$.
-
-\paragraph{Mỗi bước thời gian khi tắt Swap Trick (\texttt{pibt\_step}, \texttt{--swap off}).}
-Một lời gọi \texttt{pibt\_step} thực hiện tuần tự: (i) cập nhật độ ưu tiên $p_i$ cho $N$ tác tử trong $O(N)$; (ii) sắp xếp mảng chỉ số \texttt{order} theo độ ưu tiên giảm dần bằng \texttt{std::sort} trong $O(N \log N)$; (iii) cấp phát và điền hai bảng đánh dấu phẳng \texttt{occupied\_cur\_}, \texttt{occupied\_next\_} kích thước $WH$ cùng bước hậu kiểm \texttt{validate\_step\_invariants} ở cuối hàm, tốn $O(WH + N)$; và (iv) duyệt đệ quy \texttt{pibt\_rec}. Nhờ cờ \texttt{assigned\_[i]} được gán ngay trước khi đệ quy, mỗi tác tử đi vào \texttt{pibt\_rec} tối đa một lần trong mỗi bước (khớp thực nghiệm $\texttt{ll\_nodes} / (N \cdot \texttt{search\_iterations}) = 1{,}0000$ trên mọi quy mô $N \le 1.000$). Bên trong mỗi lời gọi \texttt{pibt\_rec}, thuật toán sinh tối đa $\Delta(G)+1 \le 5$ ứng viên trên mảng tĩnh \texttt{std::array<Candidate, 5>}, tra khoảng cách $O(1)$ từ \texttt{DistTable} và sắp xếp bằng insertion sort trong $O\bigl((\Delta(G)+1)^2\bigr) = O(1)$, nên tổng công việc đệ quy trên cả $N$ tác tử chỉ là $O(N)$. Do đó, một bước PIBT thuần trong cài đặt mảng phẳng của \texttt{tv1} tốn $O(WH + N \log N)$; nếu các mảng đánh dấu kích thước $WH$ được cấp phát trước và xóa tăng dần theo danh sách $N$ tác tử, cận mỗi bước rút về đúng $O(N \log N)$, khớp với Mệnh đề~1 của Okumura và cộng sự~\cite{okumura2022pibt}.
-
-\paragraph{Khi bật Swap Trick (\texttt{--swap on}) và trường hợp xấu nhất.}
-Khi \texttt{use\_swap = true}, hàm \texttt{swap\_required\_and\_possible} (\texttt{src/tv1/swap\_trick.cpp}) kiểm tra sớm bậc của ô ứng viên tốt nhất: trên vùng lưới thoáng có $\deg(\texttt{best\_cand}) \ge 3$, hàm thoát ngay trong $O(1)$. Chỉ khi ứng viên rơi vào hành lang hẹp hoặc ngõ cụt ($\deg \le 2$) đang có tác tử khác chiếm giữ, hai thủ tục \texttt{is\_swap\_required} và \texttt{is\_swap\_possible} mới cấp phát mảng đánh dấu \texttt{visited} kích thước $WH$ và dò dọc hành lang độ dài $L \le |V| \le WH$, tốn $O(WH)$ cho mỗi lần kích hoạt (trường hợp xấu nhất trong một bước tốn $O(N \cdot WH)$ nếu $O(N)$ tác tử đồng thời kích hoạt dò hành lang). Vì PIBT đứng độc lập không đầy đủ và chạy tối đa $T_{\max}$ bước, tổng thời gian trường hợp xấu nhất trên toàn lượt chạy là $O\bigl(U \cdot WH + T_{\max}(WH + N \log N)\bigr)$ khi tắt Swap Trick và $O\bigl(U \cdot WH + T_{\max}(N \log N + N \cdot WH)\bigr)$ khi bật Swap Trick. Về bộ nhớ, hợp nhất bộ nhớ đệm \texttt{DistTableCache} cỡ $O(U \cdot WH)$, bảng đánh dấu bước cùng ngăn xếp đệ quy sâu tối đa $N$ cỡ $O(WH + N)$, và vector đầu ra \texttt{trajectory} lưu tối đa $T_{\max}+1$ cấu hình cỡ $O(T_{\max} N)$, tổng bộ nhớ của chương trình là $O(U \cdot WH + T_{\max} N)$ (vì $WH \le U \cdot WH$ khi $U \ge 1$). Bảng~\ref{tab:complexity-tv1} tóm tắt các cận độ phức tạp của hai cấu hình PIBT trong \texttt{src/tv1/}.
-
-\begin{table}[htbp]
-\centering
-\caption{Tóm tắt độ phức tạp thời gian và bộ nhớ của PIBT trong bản cài đặt \texttt{src/tv1/}.}
-\label{tab:complexity-tv1}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
-\hline
-\textbf{Cấu hình} & \textbf{Chi phí mỗi bước (\texttt{pibt\_step})} & \textbf{Trường hợp xấu nhất ($T_{\max}$ bước)} & \textbf{Bộ nhớ} \\ \hline
-PIBT thuần (\texttt{--swap off}) & $O(WH + N \log N)$ với mảng phẳng; $O(N \log N)$ nếu tái sử dụng đệm~\cite{okumura2022pibt} & $O\bigl(U \cdot WH + T_{\max}(WH + N \log N)\bigr)$ & $O(U \cdot WH + T_{\max} N)$ (\texttt{DistTableCache} + quỹ đạo) \\ \hline
-PIBT + Swap (\texttt{--swap on}) & $O(WH + N \log N)$ trên lưới mở ($\deg \ge 3$); xấu nhất $O(N \log N + N \cdot WH)$ & $O\bigl(U \cdot WH + T_{\max}(N \log N + N \cdot WH)\bigr)$ & $O(U \cdot WH + T_{\max} N)$ (thêm mảng \texttt{visited} cỡ $O(WH)$) \\ \hline
-\end{tabularx}
-\end{table}
-
-\subsection{Độ phức tạp của LaCAM}
-Ký hiệu $W, H$ là chiều rộng và chiều cao lưới, $|V|\le WH$ là số đỉnh đi được của $G=(V,E)$, $N=|A|$ là số agent, $\Delta = \Delta(G)+1$ là số hành động tối đa tại một đỉnh ($\Delta \le 5$ trên lưới bốn hướng), và $T$ là độ dài đường đi (makespan).
-
-\paragraph{LaCAM (bản cài đặt \texttt{src/tv2/}).}
-Ở pha khởi tạo, dựng bảng khoảng cách bằng BFS ngược cho $N$ đích (có bộ nhớ đệm theo đích) tốn $O(N(|V|+|E|))$ thời gian và $O(NWH)$ bộ nhớ (mỗi \texttt{DistTable} cấp phát mảng phẳng kích thước $WH$). Sang pha tìm kiếm, \texttt{Hasher} trong \texttt{hasher.cpp} khởi tạo bảng Zobrist 64-bit kích thước $N \times W \times H$ (tính trên toàn lưới gồm cả ô cản), tốn $O(NWH)$ thời gian và $8NWH$ byte bộ nhớ.
-
-Nhờ sinh ràng buộc lười, mỗi vòng lặp của Thuật toán~\ref{alg:lacam} chỉ gồm vài bước nhẹ:
 \begin{itemize}[leftmargin=*]
-\item \texttt{get\_next\_lowlevel\_node} rút một nút khỏi \texttt{std::queue}, sinh tối đa $\Delta$ nút con và kiểm tra xung đột với tổ tiên dọc chiều sâu $\text{depth}\le N$, tốn $O(\Delta \cdot N) = O(N)$ vì $\Delta \le 5$. \texttt{extract\_constraints} tốn thêm $O(N)$.
-\item \texttt{pibt\_step\_constrained} sắp xếp $N$ agent theo độ ưu tiên mất $O(N\log N)$, phần đệ quy trung bình $O(N)$. Profiling ở Mục~\ref{sec:exp1} cho khoảng $400$ lời gọi \texttt{pibt\_rec} mỗi vòng lặp với $N=400$, khớp với ước lượng này.
-\item Tính mã băm Zobrist và tra \texttt{std::unordered\_set} tốn $O(N)$ trung bình.
-\item Khi tạo \texttt{HNode} mới, \texttt{compute\_agent\_order} sắp xếp lại thứ tự mất $O(N\log N)$.
+\item \textbf{PIBT one-shot.} Pha khởi tạo dựng lưới và chạy $U$ lượt BFS ngược trên bảng khoảng cách dùng chung tốn $O(U \cdot M)$ thời gian và bộ nhớ. Ở mỗi bước thời gian, thuật toán cập nhật và sắp xếp $N$ độ ưu tiên tốn $O(N \log N)$, đánh dấu chiếm chỗ và hậu kiểm tốn $O(M + N)$, còn phần đệ quy kế thừa ưu tiên chỉ đi qua mỗi tác tử tối đa một lần (mỗi đỉnh xét tối đa $5$ ứng viên) nên tổng chi phí đệ quy là $O(N)$. Nếu tái sử dụng mảng đánh dấu theo $N$ tác tử, mỗi bước đạt $O(N \log N)$~\cite{okumura2022pibt}; cài đặt mảng phẳng cố định tốn $O(M + N \log N)$. Khi bật Swap Trick, bước kiểm tra sớm bậc đỉnh trên lưới mở tốn $O(1)$, nhưng trường hợp xấu nhất khi $O(N)$ tác tử cùng kẹt trong hành lang hẹp bậc $\le 2$ sẽ tốn $O(N \cdot M)$ cho bước dò chuỗi. Bộ nhớ tổng hợp gồm bộ đệm khoảng cách và quỹ đạo là $O(U \cdot M + T_{\max} N)$.
+\item \textbf{LaCAM và LaCAM$^*$.} Khởi tạo bảng khoảng cách và bảng khóa Zobrist 64 bit cần $O(NM)$ thời gian và bộ nhớ. Trong mỗi vòng lặp, kiểm tra ràng buộc với các nút tổ tiên và tính mã băm đều tốn $O(N)$. Chi phí sắp xếp ưu tiên là $O(N\log N)$. Khi bỏ qua chi phí quét lưới và dò hành lang, chi phí trung bình mỗi vòng là $O(N\log N)$. LaCAM$^*$ còn phải lan truyền các thay đổi chi phí khi cập nhật con trỏ cha.
+
+Có tối đa $|V|^N$ cấu hình và mỗi cây tầng thấp có tối đa $(\Delta+1)^N$ lá, kể cả lựa chọn đứng yên. Gọi $M_H$ và $M_L$ lần lượt là số nút tầng cao và tầng thấp đang lưu. Bộ nhớ của LaCAM là $O(NM+M_H N+M_L)$.
+\item \textbf{Lifelong MAPD.} Dựng bản đồ và khởi tạo bộ sinh đơn cần $O(M)$ thời gian. Mỗi đơn mới cần $O(1)$ thời gian để tạo. Ở bước $t$, chọn đơn cho các tác tử rảnh tốn tối đa $O(NK_t)$ nếu đã có bảng khoảng cách. Với mỗi đích mới, hệ thống tính bảng một lần với chi phí $O(M)$. Sắp xếp ưu tiên và thực hiện một bước PIBT cần $O(M+N\log N)$. Bộ nhớ gồm các bảng khoảng cách, quỹ đạo của $N$ tác tử trong $T_h+1$ cấu hình và nhật ký của $K$ đơn.
 \end{itemize}
-Vậy mỗi vòng lặp tốn trung bình $O(N\log N)$.
 
-Trong trường hợp xấu nhất lý thuyết (bản đồ quá chật hoặc vô nghiệm buộc phải vét cạn không gian trạng thái), tầng cao có tối đa $O(|V|^N)$ cấu hình khớp và tầng thấp của mỗi cấu hình có tối đa $O(\Delta^N)$ cấu hình kế~\cite{okumura2023lacam}, nên thời gian xấu nhất là $O(|V|^N \cdot \Delta^N \cdot N\log N)$. Về bộ nhớ, nếu quá trình chạy tạo ra $M_H$ nút tầng cao trên \texttt{std::deque} (mỗi nút giữ vector vị trí và ưu tiên cỡ $O(N)$) và có $M_L$ nút tầng thấp đang nằm trên các nút chưa rút khỏi \texttt{open} (được giải phóng qua \texttt{release\_lowlevel\_tree} khi quay lui hết nhánh), bộ nhớ tổng là $O(NWH + M_H N + M_L)$, với cận xấu nhất lý thuyết $O(|V|^N N + \Delta^N)$.
+Bảng~\ref{tab:complexity-summary} tổng hợp chi phí của ba phân hệ theo các giả thiết trên.
 
-Bảng~\ref{tab:complexity-tv2} tóm tắt các cận lý thuyết cho LaCAM.
-
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
-\caption{Tóm tắt độ phức tạp thời gian và bộ nhớ của LaCAM.}
-\label{tab:complexity-tv2}
+\caption[Tổng hợp độ phức tạp thời gian và bộ nhớ của các bộ giải]{Tóm tắt độ phức tạp thời gian và bộ nhớ của PIBT, LaCAM và Lifelong MAPD.}
+\label{tab:complexity-summary}
 \small
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{1.8cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|l|l|}
 \hline
-\textbf{Thuật toán} & \textbf{Chi phí mỗi vòng lặp} & \textbf{Trường hợp xấu nhất (thời gian)} & \textbf{Bộ nhớ} \\ \hline
-LaCAM & $O(N\log N)$ (rút \texttt{LNode}, gọi PIBT có ràng buộc, băm Zobrist, sắp xếp \texttt{order}) & $O(|V|^N \cdot \Delta^N \cdot N\log N)$ khi vét cạn không gian cấu hình & $O(NWH + M_H N + M_L)$; xấu nhất $O(|V|^N N + \Delta^N)$ \\ \hline
-\end{tabularx}
+\textbf{Bộ giải} & \textbf{Mỗi bước hoặc vòng lặp} & \textbf{Tổng thời gian} & \textbf{Bộ nhớ} \\ \hline
+PIBT (tắt Swap) & $O(M + N \log N)$ (mảng phẳng) & $O\bigl(U \cdot M + T_{\max}(M + N \log N)\bigr)$ & $O(U \cdot M + T_{\max} N)$ \\ \hline
+PIBT (bật Swap) & $O(N\log N+NM)$ khi tắc nghẽn & $O\bigl(UM + T_{\max}(N \log N + NM)\bigr)$ & $O(UM + T_{\max} N)$ \\ \hline
+LaCAM & $O(N \log N)$ trung bình & $O(|V|^N \cdot (\Delta+1)^N \cdot N \log N)$ & $O(N \cdot M + M_H N + M_L)$ \\ \hline
+Lifelong MAPD & $O(M + N \log N + N \cdot K_t)$ & $O\bigl(U \cdot M + T_h(M + N \log N + N \cdot K)\bigr)$ & $O(U \cdot M + T_h N + K)$ \\ \hline
+\end{tabular}%
+}
 \end{table}
 
-\subsection{Độ phức tạp của phân hệ Lifelong MAPD}
-\label{sec:complexity-lifelong}
+Như vậy, Bảng~\ref{tab:complexity-summary} cho thấy PIBT khi tắt Swap Trick có chi phí mỗi bước là $O(M + N\log N)$, nhưng có thể tăng lên $O(N\log N + NM)$ khi xảy ra tắc nghẽn nếu bật Swap Trick. LaCAM giữ chi phí trung bình mỗi vòng lặp ở mức $O(N\log N)$, song thời gian tổng thể trong trường hợp xấu nhất phụ thuộc hàm mũ vào không gian cấu hình $|V|^N$. Trong khi đó, Lifelong MAPD bổ sung thêm thành phần $O(N \cdot K_t)$ cho việc chọn đơn ở mỗi bước và $O(K)$ bộ nhớ để lưu nhật ký trong $T_h$ bước.
 
-Xét bản đồ lưới bốn hướng kích thước $W \times H$ với tổng số ô $M = W \cdot H$, tập đỉnh đi được $V$ ($|V| \le M$, bậc tối đa $\Delta(G) \le 4$, số cạnh $|E| \le 2|V|$), tập điểm tác vụ $V_s$ và tập bãi đỗ chờ $V_e$. Gọi $N$ là số robot ($1 \le N \le |V_e|$), $T_h$ là chân trời mô phỏng, $f$ là tần suất phát sinh đơn, $K_{\max}$ là giới hạn tổng số đơn, $K \le \min\bigl(K_{\max}, \lfloor T_h f \rfloor\bigr)$ là số đơn thực tế được phát sinh trong $T_h$ bước ($K_t \le K$ là số đơn đã sinh đến bước $t$), và $U \le |V_s| + |V_e| \le M$ là số đích phân biệt được truy vấn trong suốt lượt chạy.
-
-\paragraph{Thời gian khởi tạo.}
-Hàm \texttt{tv3::simulate} (\texttt{src/tv3/lifelong\_loop.cpp}) dựng bản đồ lõi \texttt{::Map} từ lưới chuỗi qua \texttt{make\_map\_from\_grid} tốn $O(M)$, xáo trộn danh sách bãi đỗ \texttt{map.parking} kích thước $|V_e|$ để chọn $N$ vị trí xuất phát phân biệt, khởi tạo mảng phá hòa \texttt{ranks} kích thước $N$ và sao chép danh sách điểm lấy--giao kích thước $|V_s|$ vào \texttt{TaskGenerator}. Vì $|V_e|, |V_s|, N \le M$, tổng chi phí khởi tạo là $O(M)$.
-
-\paragraph{Thời gian mỗi bước thời gian $t \in \{0, \dots, T_h - 1\}$.}
-Mỗi vòng lặp của \texttt{tv3::simulate} thực hiện năm công đoạn tuần tự:
-\begin{enumerate}[leftmargin=*]
-\item \textbf{Phát sinh đơn hàng (\texttt{TaskGenerator::release}):} mỗi đơn mới lấy mẫu hai chỉ số phân biệt trên mảng \texttt{endpoints} trong $O(1)$ không cần lặp lại; nếu có $r_t$ đơn phát sinh ở bước $t$ thì tốn $O(r_t)$ (với $f = 1{,}0$ là $O(1)$ mỗi bước và $O(K)$ trên toàn chân trời).
-\item \textbf{Chọn điểm lấy và gán đơn (\texttt{assign\_tasks}):} duyệt tuần tự $N$ robot. Robot đang mang đơn giữ nguyên đích giao trong $O(1)$; robot rảnh quét danh sách \texttt{tasks} hiện có $K_t$ phần tử để tìm đơn chưa có chủ gần nhất theo khoảng cách từ \texttt{tv3::DistTable}. Bảng khoảng cách lưu trong \texttt{std::unordered\_map<int, std::vector<int>>}: lần đầu truy vấn một đích mới chưa có trong bộ nhớ đệm sẽ kích hoạt một lượt BFS ngược bằng \texttt{std::queue<int>} trên mảng phẳng kích thước $M$, tốn $O(M + |E|) = O(M)$; các truy vấn lặp lại tới cùng đích mất $O(1)$ trung bình. Do đó, tách riêng chi phí nạp bộ nhớ đệm, bước gán đơn tốn $O(N \cdot K_t)$ (tồi nhất $O(N \cdot K)$ khi nhiều robot rảnh và hàng đợi đơn dài).
-\item \textbf{Cập nhật tuổi chờ và hoàn tất đơn (\texttt{finish\_tasks}):} hai vòng lặp độc lập duyệt qua $N$ robot, mỗi vòng tốn $O(N)$.
-\item \textbf{Điều phối chuyển động một bước (\texttt{make\_core\_stepper} và \texttt{pibt\_step\_ordered}):} tầng nối tiếp \texttt{src/tv3/pibt\_step.cpp} tạo mảng chỉ số \texttt{order} kích thước $N$, xáo trộn bằng \texttt{std::shuffle} ($O(N)$) rồi sắp xếp ổn định \texttt{std::stable\_sort} theo khóa ưu tiên, tốn $O(N \log N)$. Tiếp theo, vòng lặp chuyển đổi tọa độ phẳng sang \texttt{::Cell} và hoán đổi \texttt{::DistTable} từ \texttt{::DistTableCache} (qua con trỏ chia sẻ \texttt{std::shared\_ptr}, tốn $O(1)$ cho đích đã lưu và $O(M)$ một lần duy nhất khi đích mới xuất hiện). Trong \texttt{::pibt\_step\_ordered} (\texttt{src/tv1/pibt.cpp}), hàm dựng \texttt{PibtSolverStep} cấp phát hai mảng đánh dấu \texttt{occupied\_cur\_}, \texttt{occupied\_next\_} kích thước $M$ và kiểm tra hậu điều kiện \texttt{validate\_step\_invariants} ở cuối bước, tốn $O(M + N)$. Đối với đệ quy \texttt{pibt\_rec(i, parent)}, mỗi tác tử chưa gán chỉ được gọi một lần vì cờ \texttt{assigned\_[i]} được đặt ngay khi vào hàm và ngay cả nhánh quay lui thất bại của tác tử kế thừa cũng chốt đứng yên với \texttt{assigned\_[k] = 1}; trong mỗi lời gọi, tập tối đa $\Delta(G) + 1 \le 5$ ô ứng viên được sắp xếp chèn trong $O(\Delta^2) = O(1)$ và kiểm tra va chạm đỉnh--cạnh trong $O(1)$. Tổng thời gian điều phối mỗi bước trên lưới bốn hướng là $O(M + N \log N)$.
-\item \textbf{Lưu vết cấu hình:} sao chép cấu hình $N$ phần tử vào \texttt{out.trajectory} tốn $O(N)$.
-\end{enumerate}
-
-\paragraph{Tổng thời gian và bộ nhớ trong trường hợp xấu nhất.}
-Gộp chi phí tính BFS ngược lười trên tối đa $U$ đích phân biệt (cho cả hai bộ nhớ đệm \texttt{tv3::DistTable} và \texttt{::DistTableCache}) với $T_h$ vòng lặp, tổng thời gian thực thi với tra cứu băm trung bình $O(1)$ là:
-\begin{equation}
-T_{\mathrm{lifelong}} = O\bigl(U \cdot M + T_h \cdot (M + N \log N + N \cdot K)\bigr).
-\end{equation}
-Trên bản đồ kho \texttt{warehouse.map} ($M = 35 \times 21 = 735$, $U \le 352$, $N \le 50$, $T_h = 500$, $K = 500$), cả số hạng khởi tạo lười $U \cdot M$ lẫn vòng lặp $T_h \cdot (M + N \cdot K)$ đều nhỏ, lý giải vì sao thời gian chạy thực tế của \texttt{tv3\_lifelong} chỉ khoảng $22{,}8$--$31{,}7$~ms cho trọn 500 bước. Đồng thời, phân tích cấu trúc dữ liệu cũng giải thích chênh lệch thời gian chạy so với bản đối chiếu \texttt{pibt2\_mapd\_pibt} ($2{,}0$--$6{,}0$~ms): mỗi nhịp \texttt{PibtSolverStep} cấp phát mới hai vector kích thước $M = 735$, hệ thống duy trì hai bảng đệm khoảng cách tách biệt giữa tầng gán đơn và tầng lõi \texttt{tv1\_core}, cộng thêm chi phí tuần tự hóa JSON cho toàn bộ $501$ khung quỹ đạo và $500$ bản ghi tác vụ.
-
-Về bộ nhớ, hai bản đồ lưới chiếm $O(M)$; hai bộ nhớ đệm khoảng cách lưu tối đa $U$ mảng nguyên kích thước $M$ chiếm $O(U \cdot M)$ (mảng \texttt{tables} gồm $N$ phần tử chỉ giữ \texttt{std::shared\_ptr} nên chỉ tốn thêm $O(N)$); mảng đánh dấu bước và ngăn xếp đệ quy sâu tối đa $N$ của \texttt{pibt\_rec} tốn $O(M + N)$; cấu trúc đầu ra \texttt{Result} lưu $T_h + 1$ cấu hình quỹ đạo và $K$ bản ghi đơn hàng tốn $O(T_h \cdot N + K)$. Tổng bộ nhớ trường hợp xấu nhất là:
-\begin{equation}
-S_{\mathrm{lifelong}} = O\bigl(U \cdot M + T_h \cdot N + K\bigr).
-\end{equation}
-Kết quả này khớp chặt với bộ nhớ đỉnh thực đo của \texttt{tv3\_lifelong} trên \texttt{warehouse.map} (tăng tuyến tính nhẹ từ $6{,}2$~MB tại $N=10$ lên $9{,}8$~MB tại $N=50$, tương ứng khoảng $0{,}9$~MB cho mỗi 10 tác tử tăng thêm).
-
-\section{Giao thức JSON, kiểm định độc lập và kiểm thử phần mềm}
+\section{Giao thức kiểm định và kiểm thử phần mềm}
 \label{sec:testing}
 
-\subsection{Giao thức giao tiếp JSON và cơ chế đo tài nguyên}
-Tầng điều phối thực nghiệm \texttt{benchmarks/run\_all.py} giao tiếp với các solver C++17 tự cài thông qua backend \texttt{json\_command}, ghi dữ liệu đầu vào ra tệp tạm \texttt{instance.json} và phân tích đối tượng JSON cuối cùng trên \texttt{stdout}. Hai hợp đồng dữ liệu được định nghĩa tương ứng cho bài toán one-shot và lifelong:
-\begin{itemize}[leftmargin=*]
-\item \textbf{One-shot MAPF (\texttt{run\_json\_command}):} đầu vào gồm \texttt{map}, \texttt{width}, \texttt{height}, \texttt{grid} (dùng \texttt{.} và \texttt{\#}), \texttt{starts}, \texttt{goals}, \texttt{seed}, \texttt{time\_limit\_sec} và \texttt{max\_timestep}. Đầu ra gồm \texttt{solved}, \texttt{runtime\_ms}, \texttt{init\_ms}, \texttt{sum\_of\_costs}, \texttt{makespan}, \texttt{trajectory} cùng các trường thống kê tìm kiếm tùy chọn (\texttt{lower\_bound}, \texttt{search\_iterations}, \texttt{hl\_nodes}, \texttt{ll\_nodes}, \texttt{profile\_ms}).
-\item \textbf{Lifelong MAPD (\texttt{run\_lifelong\_json\_command}):} do kho hàng liên tục không dùng tệp \texttt{.scen} tĩnh, đầu vào thay \texttt{starts}, \texttt{goals} bằng \texttt{pickup\_locations} (tập ô \texttt{s}) và \texttt{parking\_locations} (tập ô \texttt{e}) do hàm \texttt{parse\_mapd\_locations} trích xuất từ tệp \texttt{.pd}, kèm \texttt{num\_agents}, \texttt{task\_frequency}, \texttt{task\_num}, \texttt{max\_timestep}, \texttt{seed} và \texttt{time\_limit\_sec}. Đầu ra bắt buộc báo \texttt{solved}, \texttt{runtime\_ms}, \texttt{init\_ms}, mảng vị trí đầu đã chọn \texttt{starts}, toàn bộ quỹ đạo \texttt{trajectory} dài $T_h + 1$ khung, \texttt{tasks\_finished}, \texttt{throughput}, \texttt{service\_time} (giá trị \texttt{null} khi chưa hoàn tất đơn nào) và nhật ký đầy đủ mọi đơn đã sinh \texttt{tasks} dưới dạng \texttt{\{id, pickup, delivery, release, agent, assigned, finished\}} (quy ước $-1$ cho trường chưa xảy ra).
-\end{itemize}
+\subsection{Giao thức JSON và bộ kiểm định độc lập}
+Bộ điều phối gửi bản đồ, tọa độ, seed và giới hạn thời gian cho từng bộ giải qua JSON. Bộ giải trả về trạng thái, thời gian chạy, các chỉ số và quỹ đạo kèm nhật ký tác vụ nếu có. Mỗi bộ giải chạy trong một tiến trình riêng để đo bộ nhớ và dừng khi quá hạn.
 
-Mọi tiến trình solver (tự cài lẫn đối chiếu) được thực thi qua hàm \texttt{run\_with\_peak\_mem}: nếu hệ thống có \texttt{/usr/bin/time}, lệnh chạy được bọc bằng \texttt{/usr/bin/time -f \textquotedbl\%M\textquotedbl{} -o <tệp\_tạm>} trong một phiên tiến trình riêng (\texttt{start\_new\_session=True}). Khi quá ngưỡng thời gian, toàn bộ nhóm tiến trình bị ngắt bằng \texttt{os.killpg(..., SIGKILL)} nhằm tránh tiến trình treo ngầm làm sai lệch đo đạc tuần tự; chỉ số bộ nhớ đỉnh \texttt{peak\_mem\_mb} được quy đổi từ kilobyte sang megabyte. Song song đó, mô-đun \texttt{benchmarks/hardware.py} đọc trực tiếp \texttt{/proc/cpuinfo}, \texttt{/proc/meminfo} và \texttt{platform.platform()} tại thời điểm chạy để lưu siêu dữ liệu phần cứng vào \texttt{hardware.json} và từng bản ghi kết quả thô.
+Với MAPF one-shot, bộ kiểm định kiểm tra năm quy tắc ở Chương~\ref{chap:formulation} và tính lại SoC cùng makespan. Với Lifelong MAPD, bộ kiểm định kiểm tra vị trí xuất phát, độ dài quỹ đạo ($T_h+1$ cấu hình) và tính hợp lệ của từng bước. Riêng với bộ giải của nhóm, hệ thống còn kiểm tra lịch sinh đơn, thời điểm nhận và giao, các khoảng nhận đơn chồng lấp, thông lượng và thời gian phục vụ.
 
-\subsection{Bộ kiểm định độc lập quỹ đạo và nhật ký tác vụ}
-Để không phụ thuộc vào chỉ số tự khai báo của solver, \texttt{run\_all.py} áp dụng hai lớp kiểm định độc lập trước khi công nhận một lượt chạy là hợp lệ (\texttt{validated = True}):
-\begin{enumerate}[leftmargin=*]
-\item \textbf{Kiểm định quỹ đạo (\texttt{validate\_trajectory}):} đối chiếu tọa độ với bản đồ gốc theo năm quy tắc tại Chương~\ref{chap:formulation}: đúng cấu hình xuất phát (\texttt{traj[0] == starts}; riêng với lifelong kiểm tra thêm mọi vị trí đầu nằm trong \texttt{parking\_locations}), mọi ô nằm trong biên và không trùng vật cản, mỗi bước di chuyển thỏa khoảng cách Manhattan $\le 1$, không có hai robot trùng ô tại cùng bước $t$, và không có hai robot đổi chỗ trực tiếp trên một cạnh giữa $t-1$ và $t$. Với one-shot, bộ kiểm định kiểm tra thêm \texttt{traj[-1] == goals} và tính lại độc lập \texttt{SoC}, \texttt{Makespan} qua \texttt{recompute\_soc\_makespan} (cờ \texttt{soc\_mismatch} đánh dấu nếu sai khác với giá trị solver khai báo). Với lifelong, điều kiện đích cố định được đặt là \texttt{goals=None} nhưng yêu cầu độ dài quỹ đạo đúng bằng $T_h + 1$.
-\item \textbf{Kiểm định nhật ký tác vụ (\texttt{validate\_task\_log} trong \texttt{benchmarks/\allowbreak lifelong\_\allowbreak validation.py}):} kiểm tra chéo danh sách \texttt{tasks} với quỹ đạo \texttt{trajectory} nhằm loại bỏ mọi sai sót về gán đơn hoặc khai báo chỉ số. Cụ thể, hàm xác minh: (i) tổng số đơn phát sinh bằng đúng $\min\bigl(K_{\max}, \lfloor T_h f \rfloor\bigr)$; (ii) mã đơn tăng liên tục, \texttt{pickup} $\ne$ \texttt{delivery} và cả hai đều thuộc $V_s$; (iii) thời điểm phát sinh \texttt{release} khớp lịch xác định theo tần suất $f$; (iv) đơn chưa gán có \texttt{agent = assigned = finished = -1}, còn đơn đã gán thỏa $0 \le \text{agent} < N$, $\text{release} \le \text{assigned} < T_h$ và vị trí tại thời điểm nhận đơn trùng điểm lấy (\texttt{trajectory[assigned][agent] == pickup}); (v) đơn đã hoàn tất thỏa $\text{assigned} < \text{finished} \le T_h$, vị trí tại thời điểm giao trùng điểm giao (\texttt{trajectory[finished][agent] == delivery}) tại đúng lần đầu robot ghé điểm giao sau khi nhận đơn (đồng thời bác bỏ trường hợp robot đã đi qua điểm giao nhưng không ghi nhận hoàn tất); (vi) các khoảng sở hữu $[\text{assigned}, \text{finished})$ của cùng một robot không chồng lấp; và (vii) các giá trị \texttt{tasks\_finished}, \texttt{throughput}, \texttt{service\_time} tính lại từ nhật ký khớp hoàn toàn (\texttt{math.isclose}) với giá trị solver xuất ra.
-\end{enumerate}
+\subsection{Kết quả kiểm thử và so sánh với bản tham chiếu}
+Cả ba phân hệ đều vượt qua toàn bộ ca kiểm thử. Cột cuối của Bảng~\ref{tab:testing-summary} chỉ xét những lượt mà bộ giải báo thành công.
 
-\subsection{Kiểm thử đơn vị, kiểm thử tích hợp và đối chiếu tham chiếu}
-
-\paragraph{Phân hệ Lifelong MAPD và hạ tầng thống kê (\texttt{tv3}).}
-Phân hệ Lifelong MAPD và hạ tầng thống kê của \texttt{tv3} được kiểm chứng tự động ở cả tầng C++17 lẫn tầng tích hợp Python:
-\begin{itemize}[leftmargin=*]
-\item \textbf{Kiểm thử đơn vị C++17 (\texttt{src/tv3/tests.cpp}, mục tiêu \texttt{tv3\_tests}):} bao phủ bốn nhóm chức năng cốt lõi: (1) \texttt{TaskGenerator} xác minh lịch sinh đơn lũy kế và tính tái lập theo \texttt{seed} ở cả tốc độ lẻ ($f = 0{,}5$) lẫn tốc độ lớn hơn một ($f = 2{,}5$), đảm bảo \texttt{pickup} $\ne$ \texttt{delivery}; (2) \texttt{Assignment} xác minh chỉ duy nhất robot đứng tại điểm lấy nhận được quyền sở hữu, không gán trùng đơn; (3) \texttt{Metrics \& Replay} mô phỏng 20 seed độc lập trên lưới $4 \times 4$ với $N = 8$ robot trong 500 bước, kiểm tra quỹ đạo không va chạm, tính lại \texttt{throughput} và \texttt{service\_time} khớp tuyệt đối với kết quả trả về và xác nhận chạy lại cùng \texttt{seed} sinh ra quỹ đạo giống hệt nhau; (4) \texttt{Collision-free} kiểm tra tình huống biên trên hành lang hẹp $3 \times 1$ gồm 2 robot không có chu trình đơn, xác nhận cơ chế quay lui của lõi \texttt{tv1\_core} vẫn bảo toàn bất biến tránh va chạm.
-\item \textbf{Kiểm thử tích hợp Python (\texttt{benchmarks/tests/test\_tv3.py}):} gồm ba ca kiểm thử tự động: \texttt{test\_statistics} kiểm tra \texttt{median\_iqr} và \texttt{mann\_whitney\_u\_pvalue} (\texttt{stats\_eval.py}) với dữ liệu chứa \texttt{NaN}/\texttt{Inf}, mẫu rỗng, mẫu đồng nhất ($p = 1$) và mẫu kích thước một (trả về \texttt{None}); \texttt{test\_resources} kiểm tra đo \texttt{peak\_mem\_mb} dương trên tiến trình cấp phát bộ nhớ, thu hồi tiến trình con khi hết thời gian và ghi siêu dữ liệu \texttt{hardware.py}; \texttt{test\_warehouse\_and\_tampering} chạy trực tiếp tệp thực thi \texttt{src/tv3/build/lifelong} trên \texttt{warehouse.map} với $N \in \{10, 50\}$ ($302$ ô \texttt{s}, $50$ ô \texttt{e}), xác nhận vượt qua \texttt{validate\_trajectory} và \texttt{validate\_task\_log}, sau đó cố tình giả mạo các trường \texttt{throughput}, \texttt{tasks\_finished}, \texttt{release} và cắt ngắn \texttt{trajectory} để khẳng định bộ kiểm định ném ngoại lệ \texttt{ValueError}.
-\end{itemize}
-
-Các lệnh biên dịch và kiểm thử thực tế trên kho mã nguồn:
-\begin{quote}\small\ttfamily
-cmake -S src/tv3 -B src/tv3/build -DCMAKE\_BUILD\_TYPE=Release\\
-cmake --build src/tv3/build -j2\\
-ctest --test-dir src/tv3/build --output-on-failure\\
-python3 -m unittest discover -s benchmarks/tests -v
-\end{quote}
-Kết quả kiểm chứng ghi nhận 100\% ca kiểm thử vượt qua: \texttt{tv3\_unit} báo \texttt{TaskGenerator, Assignment, Metrics, Collision-free passed} ($1/1$ đạt trong \texttt{ctest}), và bộ kiểm thử Python báo \texttt{Ran 3 tests ... OK}. Trên toàn bộ 150 lượt thí nghiệm E4 của Chương~\ref{chap:lifelong}, cả $50/50$ lượt \texttt{tv3\_lifelong} lẫn $100/100$ lượt đối chiếu \texttt{external/pibt2} đều đạt \texttt{validated = True}.
-
-\paragraph{Lõi LaCAM (\texttt{tv2}) và đối chiếu tham chiếu.}
-Lõi LaCAM tự cài tại \texttt{src/tv2/} liên kết trực tiếp với \texttt{tv1\_core} theo đúng quy tắc tách biệt mã nguồn (không đọc mã nguồn nội bộ của \texttt{external/lacam3}). Tệp thực thi \texttt{src/tv2/build/lacam} tuân thủ hợp đồng JSON one-shot ở trên (xuất \texttt{solved}, \texttt{sum\_of\_costs}, \texttt{makespan}, \texttt{hl\_nodes}, \texttt{ll\_nodes}, \texttt{runtime\_ms}, \texttt{init\_ms} và \texttt{profile\_ms}) và hỗ trợ thêm các cờ \texttt{--swap on|off}, \texttt{--hash zobrist|boost|fnv1a|poly}, \texttt{--profile}. Ngoài bộ kiểm định Python của pipeline, \texttt{src/tv2/validator.cpp} cài sẵn hàm kiểm định nội bộ \texttt{validate\_trajectory} kiểm tra đủ năm quy tắc MAPF trong $O(NT)$ trước khi trả nghiệm; toàn bộ $360/360$ lượt ở E1 và $180/180$ lượt ở E3 của \texttt{tv2\_lacam} đều đạt \texttt{validated = True}.
-
-Bộ unit test C++17 của \texttt{tv2} nằm tại \texttt{src/tv2/tests/test\_tv2.cpp}, chạy qua lệnh:
-\begin{quote}\small\ttfamily
-./src/tv2/build/tv2\_tests
-\end{quote}
-Kết quả chạy thực tế vượt qua cả $4/4$ nhóm kiểm thử (\texttt{All 4 tv2 unit tests passed}), chi tiết ở Bảng~\ref{tab:tv2-unit-tests}. Đặc biệt, \texttt{test\_lacam\_completeness\_deadlock} cho thấy LaCAM giải thành công chính bản đồ \texttt{deadlock\_instance.json} mà PIBT thuần của \texttt{tv1} bị bế tắc, ngay cả khi cố tình tắt Swap Trick (\texttt{use\_swap=false}). Đây là một minh họa cụ thể cho vai trò của tìm kiếm tầng cao; bản thân tính đầy đủ được chứng minh ở Mục~\ref{sec:analysis-lacam}.
-
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
-\caption{Kết quả chạy bộ unit test cho lõi LaCAM của \texttt{tv2} (\texttt{./src/tv2/build/tv2\_tests}).}
-\label{tab:tv2-unit-tests}
+\caption{Kết quả kiểm thử và kiểm định độc lập của ba phân hệ.}
+\label{tab:testing-summary}
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.4cm}|}
+\begin{tabularx}{\textwidth}{|L{2.3cm}|L{2.45cm}|Y|L{2.45cm}|}
 \hline
-\textbf{Tên bài kiểm thử} & \textbf{Phạm vi kiểm tra} & \textbf{Kết quả} \\ \hline
-\texttt{test\_zobrist\_\allowbreak and\_hashers} & Tính nhất quán và phân biệt cấu hình (hoán vị, dịch ô) của Zobrist trên 10 seed; kiểm tra 3 hàm băm phụ (\texttt{boost}, \texttt{fnv1a}, \texttt{poly}) và phép so sánh nội dung \texttt{HNodeEqual}. & PASS \\ \hline
-\texttt{test\_validator\_\allowbreak 5\_rules} & Kiểm tra quỹ đạo hợp lệ và các ca lỗi cố tình: đụng vật cản, ra ngoài biên, nhảy chéo/nhảy 2 ô, va chạm đỉnh, hoán đổi cạnh, sai đích (cả chế độ có và không kiểm tra đích). & PASS \\ \hline
-\texttt{test\_lacam\_\allowbreak validity} & Ca đã ở sẵn đích ($T=0$), giao lộ kho $5\times 5$ gồm 5 agent trên 10 seed đều hợp lệ, và bản đồ bị chia cắt (đích bất khả đạt) trả \texttt{solved=false} ngay. & PASS \\ \hline
-\texttt{test\_lacam\_\allowbreak completeness\_\allowbreak deadlock} & Kiểm thử chéo tính đầy đủ trên \texttt{deadlock\_instance.json} của \texttt{tv1} (5 seed bật swap và 1 ca tắt swap), \texttt{livelock\_instance.json}, và bản đồ MovingAI \texttt{random-32-32-20} ($N=50$) kèm kiểm tra profiler. & PASS \\ \hline
+\textbf{Phân hệ} & \textbf{Kiểm thử} & \textbf{Nội dung kiểm tra} & \textbf{Tỷ lệ hợp lệ} \\ \hline
+Lõi PIBT & $6/6$ đơn vị và $1/1$ liên kết & Đối chiếu BFS thuận và ngược, kiểm tra khả năng tái lập theo seed, 100 cấu hình ngẫu nhiên với $10\le N\le50$, dao động, bế tắc và hai giao diện PIBT. & $100\%$ (E1--E3) \\ \hline
+LaCAM & $4/4$ đơn vị & Kiểm tra băm Zobrist và ba hàm băm phụ, phát hiện năm loại lỗi quỹ đạo và giải trường hợp PIBT bị kẹt ngay cả khi tắt Swap Trick. & $100\%$ (E1, E3) \\ \hline
+Lifelong MAPD & $4/4$ đơn vị và $3/3$ tích hợp & Kiểm tra lịch sinh đơn với $f=0{,}5$ và $2{,}5$, nhận đơn tại quầy, tái lập với 20 seed, an toàn trên hành lang $3\times1$, thống kê, đo bộ nhớ và phát hiện nhật ký sai. & $100\%$ ($50/50$ lượt E4) \\ \hline
 \end{tabularx}
 \end{table}
 
-Song song với unit test, nhóm đối chiếu trực tiếp \texttt{tv2\_lacam} với bản gốc \texttt{lacam3\_lacam\_swap} (chạy ở chế độ tắt anytime) qua \texttt{benchmarks/compare\_with\_reference.py} trên bản đồ \texttt{random-32-32-20} (\texttt{random-1.scen}, 3 seed, giới hạn 10~s). Ở cả $N=50$ và $N=100$, hai solver đều giải hợp lệ mọi lượt. Với $N=50$, \texttt{tv2\_lacam} mất $0{,}84\pm 0{,}28$~ms và đạt $\text{SoC}/\text{LB}=1{,}300\pm 0{,}012$, còn bản gốc mất $12{,}00\pm 4{,}00$~ms với $1{,}158\pm 0{,}002$. Với $N=100$, các số tương ứng là $1{,}92\pm 0{,}64$~ms ($1{,}367\pm 0{,}100$) và $28{,}00\pm 19{,}00$~ms ($1{,}171\pm 0{,}012$).
+Ngoài các ca kiểm thử đơn vị và tích hợp trong Bảng~\ref{tab:testing-summary}, nhóm còn đối chiếu hai bộ giải MAPF one-shot với các bản cài đặt tham chiếu:
 
-Hai cột thời gian này chưa đo cùng phạm vi: \texttt{runtime\_ms} của \texttt{tv2\_lacam} không gồm BFS, còn \texttt{comp\_time} của \texttt{lacam3} có thể đã gồm tiền xử lý (xem Mục~\ref{sec:exp1}). Về chất lượng, \texttt{tv2\_lacam} kém hơn $12{,}3\%$--$16{,}7\%$. Nhóm không đọc mã nguồn nội bộ của \texttt{lacam3} nên chỉ đưa ra giả thuyết dựa trên bài báo LaCAM3~\cite{okumura2024lacam3}: bản tham chiếu vẫn dùng các cơ chế như \textit{scatter} hay \textit{refiner} kể cả khi tắt anytime, trong khi \texttt{tv2\_lacam} chỉ cài lõi LaCAM chuẩn~\cite{okumura2023lacam}.
-
-\paragraph{Lõi PIBT (\texttt{tv1}) và đối chiếu tham chiếu.}
-Thư viện nền \texttt{tv1\_core} và bộ giải \texttt{src/tv1/build/pibt} được xây dựng độc lập hoàn toàn từ đặc tả thuật toán trong hai bài báo gốc~\cite{okumura2022pibt,okumura2023lacamstar} (không đọc mã nguồn nội bộ của \texttt{external/pibt2}). Quy trình biên dịch CMake và chạy kiểm thử tự động qua \texttt{ctest}:
-\begin{quote}\small\ttfamily
-cmake -S src/tv1 -B src/tv1/build -DCMAKE\_BUILD\_TYPE=Release\\
-cmake --build src/tv1/build -j2\\
-ctest --test-dir src/tv1/build --output-on-failure
-\end{quote}
-Kết quả kiểm chứng vượt qua trọn vẹn $2/2$ mục tiêu CTest (\texttt{100\% tests passed out of 2}, tổng thời gian $0{,}10$~s): mục tiêu \texttt{tv1\_unit\_tests} thực thi tệp \texttt{src/tv1/tests/test\_tv1.cpp} gồm $6/6$ bộ kiểm thử đơn vị, và mục tiêu \texttt{tv1\_header\_smoke} (\texttt{test\_header\_smoke.cpp}) biên dịch độc lập cùng \texttt{tv1\_core} để xác nhận các header công khai (\texttt{map\_loader.h}, \texttt{dist\_table.h}, \texttt{pibt.h}, \texttt{swap\_trick.h}) liên kết sạch cho \texttt{tv2} và \texttt{tv3} mà không kéo theo phụ thuộc \texttt{json\_io}. Chi tiết phạm vi của các mục tiêu kiểm thử được tổng hợp tại Bảng~\ref{tab:tv1-unit-tests}. Trên toàn bộ các lượt chạy chính thức của \texttt{tv1\_pibt} và \texttt{tv1\_pibt\_swap\_off} trong E1--E3, 100\% nghiệm thành công đều đạt \texttt{validated = True} với \texttt{soc\_mismatch = 0}.
-
-\begin{table}[htbp]
-\centering
-\caption{Kết quả chạy bộ kiểm thử CTest cho lõi PIBT và giao diện dùng chung của \texttt{tv1} (\texttt{src/tv1/build}).}
-\label{tab:tv1-unit-tests}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.4cm}|}
-\hline
-\textbf{Tên bài kiểm thử} & \textbf{Phạm vi kiểm tra} & \textbf{Kết quả} \\ \hline
-\texttt{DistTable} (\texttt{tv1\_unit\_tests}) & Đối chiếu BFS ngược với BFS thuận trên bản đồ có ô bị cô lập (\texttt{INF}); kiểm tra tái sử dụng \texttt{DistTableCache} ($O(1)$ \texttt{shared\_ptr}) và nạp tệp MovingAI \texttt{warehouse.map}, \texttt{random-32-32-10}. & PASS \\ \hline
-\texttt{Seed} (\texttt{tv1\_unit\_tests}) & Tính tái lập tất định theo \texttt{seed} (trùng khớp tuyệt đối quỹ đạo, vector \texttt{priority}, \texttt{epsilon}, \texttt{pibt\_calls}, \texttt{backtracks}) và quy tắc đặt lại $p_i = \epsilon_i$ tại đích, cộng $1$ ngoài đích. & PASS \\ \hline
-\texttt{Validity100Seeds} (\texttt{tv1\_unit\_tests}) & Chạy 100 cấu hình ngẫu nhiên trên \texttt{random-32-32-10} với $N \in [10, 50]$, luân phiên bật/tắt Swap Trick; kiểm định đủ 5 quy tắc không va chạm trên mọi quỹ đạo. & PASS \\ \hline
-\texttt{DeadlockAnd\allowbreak Livelock} (\texttt{tv1\_unit\_tests}) & Kiểm chứng \texttt{livelock\_instance.json} (\texttt{--swap off} thất bại, \texttt{--swap on} giải hợp lệ với \texttt{swap\_pulls > 0}) và \texttt{deadlock\_instance.json} (cả hai chế độ đều dừng an toàn không va chạm). & PASS \\ \hline
-\texttt{EdgeCases} (\texttt{tv1\_unit\_tests}) & Kiểm tra $N=1$, cấu hình xuất phát trùng đích ($T=0$), đích bất khả đạt (\texttt{DistTable::INF}), bắt lỗi hợp đồng JSON và hàm \texttt{pibt\_step\_constrained} cho \texttt{tv2}. & PASS \\ \hline
-\texttt{OrderedStep} (\texttt{tv1\_unit\_tests}) & Kiểm chứng giao diện \texttt{pibt\_step\_ordered} cho \texttt{tv3}: tuân thủ thứ tự ưu tiên truyền ngoài trên hành lang hẹp $3 \times 1$, bác bỏ hoán vị không hợp lệ và đảm bảo tất định theo \texttt{seed}. & PASS \\ \hline
-\texttt{tv1\_header\_smoke} (CTest \#2) & Biên dịch và chạy kiểm thử khói chỉ liên kết \texttt{tv1\_core} (không kèm \texttt{json\_io}), xác nhận giao diện C++17 sạch cho \texttt{tv2} và \texttt{tv3}. & PASS \\ \hline
-\end{tabularx}
-\end{table}
-
-Bên cạnh kiểm thử đơn vị, nhóm đối chiếu trực tiếp \texttt{tv1\_pibt} (\texttt{--swap on}) và \texttt{tv1\_pibt\_swap\_off} (\texttt{--swap off}) với bản thực thi tham chiếu \texttt{pibt2\_pibt} thông qua \texttt{benchmarks/compare\_with\_reference.py} (giới hạn 10~s, $\text{max\_timestep} = 1.000$):
 \begin{itemize}[leftmargin=*]
-\item \textbf{Trên kịch bản hiệu chỉnh tách biệt \texttt{random-32-32-20-random-2.scen} ($N \in \{50, 100\}$, 5 seed):} tại $N=50$, cả \texttt{tv1} lẫn \texttt{pibt2\_pibt} đều đạt tỷ lệ thành công $100\%$ với quỹ đạo hợp lệ; \texttt{tv1\_pibt} ghi nhận thời gian vòng lặp $0{,}333 \pm 0{,}064$~ms (\texttt{tv1\_pibt\_swap\_off}: $0{,}430 \pm 0{,}688$~ms) so với $1{,}000 \pm 1{,}000$~ms của \texttt{pibt2\_pibt}, còn chất lượng đường đi đạt $\text{SoC}/\text{LB} = 1{,}131 \pm 0{,}018$ so với $1{,}114 \pm 0{,}040$ (độ lệch $+1{,}55\%$, kiểm định Mann--Whitney $U$ cho $p_{\text{SoC}} = 0{,}310$, không có khác biệt ý nghĩa thống kê). Tại $N=100$, cả hai phiên bản \texttt{tv1} và bản gốc \texttt{pibt2\_pibt} đều rơi về $0\%$ SR do tắc nghẽn đa tác tử trên bản đồ $20\%$ vật cản khi không có tầng tìm kiếm cấu hình.
-\item \textbf{Trên kịch bản \texttt{random-32-32-10-random-1.scen} ($N \in \{10, 20\}$, pilot 3 seed và mở rộng 30 seed):} ở lượt pilot 3 seed của \texttt{compare\_with\_reference.py}, cả hai solver đạt $100\%$ SR tại $N=10$ ($\text{SoC}/\text{LB} = 1{,}000 \pm 0{,}013$ so với $1{,}004 \pm 0{,}004$, độ lệch $-0{,}43\%$, $p_{\text{SoC}} = 1{,}000$) và tại $N=20$ ($1{,}015 \pm 0{,}047$ so với $1{,}013 \pm 0{,}051$, độ lệch $+0{,}21\%$, $p_{\text{SoC}} = 1{,}000$); khi mở rộng lên đủ 30 seed, hai bên tiếp tục khớp chặt về chất lượng ($1{,}000 \pm 0{,}004$ ở $N=10$, độ lệch $0{,}00\%$, $p_{\text{SoC}} = 0{,}929$; $1{,}051 \pm 0{,}035$ so với $1{,}052 \pm 0{,}035$ ở $N=20$, độ lệch $-0{,}10\%$, $p_{\text{SoC}} = 0{,}678$).
+\item \textbf{PIBT.} Trên \texttt{random-32-32-10} ($N=10,20$, 30 seed) và \texttt{random-32-32-20} ($N=50$, 5 seed), \texttt{tv1\_pibt} và \texttt{pibt2\_pibt} đều thành công ở mọi lượt chạy. Chênh lệch SoC/LB nằm trong khoảng $0{,}00\%$--$1{,}55\%$. Kiểm định SoC chưa cho thấy khác biệt có ý nghĩa thống kê ($p\ge0{,}310$). Với 100 tác tử trên bản đồ có $20\%$ vật cản, cả hai đều thất bại trong loạt đối chiếu này.
+\item \textbf{LaCAM.} Trên \texttt{random-32-32-20} ($N=50,100$, 3 seed), \texttt{tv2\_lacam} và \texttt{lacam3} khi tắt chế độ cải thiện nghiệm đều thành công trong mọi lượt chạy. SoC/LB của bản LaCAM chuẩn do nhóm cài đặt~\cite{okumura2023lacam} cao hơn bản tham chiếu $12{,}3\%$--$16{,}7\%$. Bản tham chiếu hỗ trợ thêm \textit{scatter} và \textit{refiner}~\cite{okumura2024lacam3}.
 \end{itemize}
-
-Cần lưu ý sự khác biệt về cơ chế đo thời gian khi đọc báo cáo đối chiếu: \texttt{tv1} sử dụng đồng hồ đơn điệu \texttt{std::chrono::steady\_clock} xuất số thực dấu phẩy động \texttt{runtime\_ms} cho riêng vòng lặp \texttt{pibt\_step} (tách bạch \texttt{init\_ms} của bước nạp bản đồ và BFS khoảng cách, nhờ đó đo chính xác các lượt chạy dưới mili-giây như $0{,}079$~ms ở $N=10$ và $0{,}149$~ms ở $N=20$), trong khi \texttt{external/pibt2} xuất \texttt{comp\_time} theo số nguyên mili-giây đã gộp cả tiền xử lý, làm cắt cụt toàn bộ các lượt chạy dưới $1$~ms về $0{,}000$~ms.
-

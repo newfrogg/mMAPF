@@ -2,44 +2,38 @@
 \label{chap:intro}
 
 \section{Bối cảnh và bài toán}
-Trong kho hàng có robot tự động, nhiều robot cùng di chuyển hàng hóa giữa các kệ và trạm xử lý. Mỗi robot có thể tìm được những cách khác nhau để tới đích, nhưng những đường riêng lẻ có thể đưa hai robot đến cùng một ô hoặc khiến chúng va chạm trên một hành lang. Do đó, hệ thống có nhiệm vụ điều phối các chuyển động theo thời gian để toàn bộ đội robot hoàn thành công việc an toàn. Bài toán tìm đường đa tác tử, hay \textit{Multi-Agent Path Finding} (MAPF), mô hình hóa yêu cầu này trên một đồ thị rời rạc~\cite{stern2019benchmark}.
+Trong kho tự động, nhiều robot cùng vận chuyển hàng hóa giữa các kệ và trạm xử lý. Nếu mỗi robot tự chọn đường đi, hai robot có thể cùng tiến vào một ô hoặc đi ngược chiều nhau trên cùng một đoạn đường. Hệ thống phải điều phối cả vị trí lẫn thời điểm di chuyển của từng robot để tránh va chạm. Bài toán tìm đường đa tác tử (\textit{Multi-Agent Path Finding}, MAPF) mô hình hóa yêu cầu này trên đồ thị rời rạc~\cite{stern2019benchmark}.
 
-Trong logistics, MAPF hỗ trợ điều phối đường đi không va chạm cho đội robot vận chuyển hàng giữa khu lưu trữ và các trạm lấy, giao hàng~\cite{ma2017lifelong}. Hệ thống Kiva là một ví dụ điển hình của mô hình đưa hàng đến người: nhiều robot cùng vận chuyển kệ hàng đến trạm xử lý, phát sinh nhu cầu phối hợp vận chuyển trên đường đi chung (Hình~\ref{fig:kiva-warehouse})~\cite{wurman2007kiva}.
+Một ứng dụng của MAPF là điều phối robot giữa khu lưu trữ và các trạm lấy, giao hàng~\cite{ma2017lifelong}. Trong hệ thống Kiva, robot đưa cả kệ hàng đến trạm xử lý rồi đưa kệ trở lại khu lưu trữ (Hình~\ref{fig:kiva-warehouse})~\cite{wurman2007kiva}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.9\textwidth]{kiva_warehouse_layout.png}
-\caption[Sơ đồ kho Kiva và đội robot vận chuyển hàng]{Sơ đồ mình họa việc bố trí ở kho Kiva. Nguồn: trích Hình~3 của Wurman và cộng sự~\cite{wurman2007kiva}.}
+\caption[Sơ đồ kho Kiva]{Sơ đồ minh họa cách bố trí kho Kiva, trích từ Hình~3 của Wurman và cộng sự~\cite{wurman2007kiva}. Các ô xanh lá biểu thị vị trí lưu kệ, các hình bầu dục màu cam biểu thị robot. Vùng tím và hồng là khu vực xếp hàng quanh các trạm xử lý.}
 \label{fig:kiva-warehouse}
 \end{figure}
-\begin{itemize}
-    \item ô xanh lá là vị trí lưu kệ.
-    \item hình bầu dục màu cam là robot (không vẽ kệ đang chở).
-    \item vùng tím và hồng là hàng đợi quanh các trạm xử lý.
-\end{itemize}
 
-Khi số tác tử tăng, việc cân nhắc đồng thời mọi lựa chọn trở nên khó khăn. Với $N$ tác tử trên đồ thị $G=(V,E)$, một cấu hình mô tả vị trí của cả đội thuộc $V^N$. Trên lưới bốn hướng, mỗi tác tử có tối đa năm hành động gồm bốn hướng và đứng yên, nên số tổ hợp hành động có thể lên đến $5^N$ tại một bước. Mặc dù không phải mọi tổ hợp đều có thể xảy ra (vật cản, agent khác chắn đường, ...) nhưng kích thước này cho thấy khó khăn của tìm kiếm tập trung. Bên cạnh tính khả thi, chất lượng lời giải còn được đánh giá qua \textbf{tổng thời gian di chuyển} của các tác tử và \textbf{thời điểm tác tử cuối cùng hoàn thành}. Bài toán tối ưu MAPF theo các mục tiêu này là NP-hard~\cite{yu2013nphard}.
+Với $N$ tác tử trên đồ thị $G=(V,E)$, mỗi cấu hình của cả đội là một phần tử của $V^N$. Trên lưới bốn hướng, mỗi tác tử có thể chờ hoặc đi tới một trong tối đa bốn ô kề. Vì vậy, ở mỗi bước, hệ thống có thể phải xét tới $5^N$ tổ hợp hành động trước khi loại các tổ hợp gây va chạm. Hai tiêu chí đánh giá chất lượng nghiệm là tổng thời gian hoàn thành của các tác tử và thời điểm cả đội hoàn thành. Với mỗi tiêu chí, bài toán tối ưu MAPF đều thuộc lớp NP-khó~\cite{yu2013nphard}.
 
-Các hướng giải quyết lựa chọn những đánh đổi khác nhau. CBS xử lý xung đột bằng tìm kiếm trên các ràng buộc~\cite{sharon2015cbs}, còn EECBS sử dụng tham số để tìm nghiệm có cận chất lượng~\cite{li2021eecbs}. PIBT điều phối từng bước thông qua kế thừa ưu tiên và quay lui~\cite{okumura2022pibt}. LaCAM tìm kiếm trên không gian cấu hình dựa trên ràng buộc một cách lười~\cite{okumura2023lacam}; LaCAM$^*$ mở rộng hướng này để cải thiện lời giải theo thời gian~\cite{okumura2023lacamstar}. Với kho vận hoạt động liên tục, biến thể MAPD bổ sung các tác vụ lấy và giao hàng phát sinh theo thời gian~\cite{ma2017lifelong}.
+Các thuật toán giải MAPF khác nhau ở cách xử lý xung đột và mức bảo đảm về chất lượng nghiệm. CBS tìm kiếm trên cây ràng buộc~\cite{sharon2015cbs}, còn EECBS giới hạn chi phí nghiệm theo một hệ số so với chi phí tối ưu~\cite{li2021eecbs}. PIBT điều phối từng bước bằng cơ chế kế thừa ưu tiên và quay lui~\cite{okumura2022pibt}. LaCAM tìm kiếm trên không gian cấu hình và chỉ bổ sung ràng buộc khi cần~\cite{okumura2023lacam}. LaCAM$^*$ tiếp tục cải thiện nghiệm theo thời gian~\cite{okumura2023lacamstar}. Trong kho vận hành liên tục, bài toán lấy và giao hàng đa tác tử (MAPD) còn phải xét các đơn hàng phát sinh theo thời gian~\cite{ma2017lifelong}.
 
 \section{Mục tiêu và phạm vi}
-Báo cáo phân tích và hiện thực PIBT và LaCAM bằng C++17, đồng thời mở rộng hệ thống sang bài toán Lifelong MAPD. Các thành phần dùng chung gồm bộ đọc bản đồ, bảng khoảng cách và bước PIBT. Nhóm dùng EECBS làm chuẩn đối chiếu và sử dụng LaCAM$^*$ tham chiếu để khảo sát chất lượng theo thời gian. Các thuật toán được kiểm thử trên bản đồ và kịch bản MovingAI~\cite{stern2019benchmark}.
+Nhóm phân tích và cài đặt PIBT và LaCAM bằng C++17, sau đó mở rộng hệ thống sang Lifelong MAPD. Ba phân hệ dùng chung bộ đọc bản đồ, bảng khoảng cách và thủ tục điều phối một bước của PIBT. Nhóm dùng EECBS làm chuẩn đối chiếu và bản LaCAM$^*$ tham chiếu để khảo sát mức cải thiện nghiệm theo thời gian. Các thí nghiệm MAPF sử dụng bản đồ và kịch bản MovingAI~\cite{stern2019benchmark}.
 
-Các câu hỏi nghiên cứu được tổ chức theo bốn hướng:
+Báo cáo tập trung vào bốn câu hỏi nghiên cứu.
 \begin{enumerate}[leftmargin=*]
 \item Khi số tác tử tăng từ 100 đến 1.000, PIBT và LaCAM có tỷ lệ thành công, thời gian chạy và chất lượng đường đi như thế nào so với EECBS trên các bản đồ đã chọn?
-\item Cơ chế kế thừa ưu tiên của PIBT và tìm kiếm cấu hình của LaCAM liên hệ thế nào với tính \textbf{feasibility}, \textbf{reachability} và \textbf{completeness}? Những thành phần nào chiếm thời gian trong hiện thực?
-\item Các yếu tố như Swap Trick, ngân sách tính toán và các lựa chọn thiết kế ảnh hưởng thế nào tới kết quả? Khoảng cách chất lượng so với nghiệm tối ưu trên các instance nhỏ là bao nhiêu?
-\item Trong môi trường giao--nhận (pickup--delivery) liên tục, hệ thống dựa trên PIBT đạt thông lượng và thời gian phục vụ ra sao trên workload khảo sát?
+\item PIBT và LaCAM bảo đảm tính hợp lệ của từng bước, khả năng đến đích của từng tác tử và tính đầy đủ của quá trình tìm kiếm đến đâu? Những công đoạn nào tốn nhiều thời gian nhất?
+\item Swap Trick và giới hạn thời gian ảnh hưởng thế nào đến tỷ lệ thành công và chất lượng nghiệm? Trên các bài toán nhỏ, tổng chi phí cao hơn mức tối ưu bao nhiêu?
+\item Khi đơn hàng phát sinh liên tục, hệ thống dùng PIBT đạt thông lượng và thời gian phục vụ bao nhiêu ở từng quy mô đội robot?
 \end{enumerate}
-\newpage
 
 \section{Bố cục báo cáo}
 \begin{itemize}[leftmargin=*]
-\item Chương~\ref{chap:formulation} định nghĩa bài toán, thước đo và ví dụ chung.
-\item Chương~\ref{chap:algorithms} trình bày PIBT, LaCAM và hướng dẫn giải tay ví dụ, tiếp theo là LaCAM$^*$ và kiến trúc hệ thống.
-\item Chương~\ref{chap:analysis} phân tích tính đúng đắn, độ phức tạp và kiểm thử.
-\item Chương~\ref{chap:experiments} khảo sát MAPF one-shot.
-\item Chương~\ref{chap:lifelong} trình bày Lifelong MAPD.
-\item Chương~\ref{chap:conclusion} tổng kết kết quả, nhắc lại một số hạn chế.
+\item Chương~\ref{chap:formulation} xác định mô hình, các chỉ số đánh giá và ví dụ minh họa.
+\item Chương~\ref{chap:algorithms} trình bày các thuật toán, ví dụ từng bước và kiến trúc hệ thống.
+\item Chương~\ref{chap:analysis} phân tích tính đúng đắn, độ phức tạp và kết quả kiểm thử.
+\item Chương~\ref{chap:experiments} đánh giá MAPF với đích cố định (one-shot).
+\item Chương~\ref{chap:lifelong} khảo sát Lifelong MAPD trong kho hàng.
+\item Chương~\ref{chap:conclusion} tổng kết kết quả, hạn chế và hướng phát triển.
 \end{itemize}

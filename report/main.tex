@@ -1,10 +1,11 @@
 % !TeX program = xelatex
+\RequirePackage{fix-cm}
 \documentclass[a4paper,11pt]{report}
-\usepackage[fontsize=12pt]{scrextend}
+\usepackage[fontsize=13pt]{scrextend}
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
 \usepackage[vietnamese]{babel}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=1in,headheight=40pt,headsep=14pt]{geometry}
 \usepackage{amsmath,amssymb,bm}
 \usepackage{fancyhdr,lastpage}
 \usepackage[lined,boxed,commentsnumbered]{algorithm2e}
@@ -17,38 +18,33 @@
 
 \graphicspath{{images/}{images/plots/}}
 
-\definecolor{todocolor}{HTML}{E07A1F}
-\newcommand{\todo}[1]{\textcolor{todocolor}{\textbf{[TODO: #1]}}}
 \emergencystretch=3em
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 \AtBeginDocument{\renewcommand*\contentsname{Mục lục}}
-\AtBeginDocument{\renewcommand*\listfigurename{Danh sách hình}}
-\AtBeginDocument{\renewcommand*\listtablename{Danh sách bảng}}
+\AtBeginDocument{\renewcommand*\listfigurename{Danh mục hình}}
+\AtBeginDocument{\renewcommand*\listtablename{Danh mục bảng}}
 \AtBeginDocument{\renewcommand*\bibname{Tài liệu tham khảo}}
 \AtBeginDocument{\renewcommand*\refname{Tài liệu tham khảo}}
 
-\setlength{\headheight}{40pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\setlist{itemsep=0.25em,topsep=0.4em}
+\SetAlgorithmName{Thuật toán}{Thuật toán}{Danh mục thuật toán}
 \pagestyle{fancy}
 \fancyhead{}
-\fancyhead[L]{
-  \begin{tabular}{rl}
-    \begin{picture}(25,15)(0,0)
-      \put(0,-8){\includegraphics[width=8mm,height=8mm]{HCMUT.png}}
-    \end{picture}&
-    \begin{tabular}{l}
-      \textbf{\ttfamily Trường Đại học Bách khoa TP. Hồ Chí Minh}\\
-      \textbf{\ttfamily Khoa Khoa học và Kỹ thuật Máy tính}
-    \end{tabular}
-  \end{tabular}
+\fancyhead[L]{%
+  \parbox[c]{8mm}{\includegraphics[width=8mm]{HCMUT.png}}\hspace{4mm}%
+  \parbox[c]{0.65\textwidth}{\raggedright\ttfamily\bfseries
+    Trường Đại học Bách khoa TP. Hồ Chí Minh\\
+    Khoa Khoa học và Kỹ thuật Máy tính}%
 }
-\fancyhead[R]{
-  \begin{tabular}{r}
-     \textbf{\ttfamily Giải thuật Nâng cao}
-  \end{tabular}
-}
+\fancyhead[R]{\textbf{\ttfamily Giải thuật Nâng cao}}
 \fancyfoot{}
-\fancyfoot[L]{\scriptsize\ttfamily Báo cáo Bài tập lớn Giải thuật Nâng cao - CO5115 - HK261}
+\fancyfoot[L]{\scriptsize\ttfamily Báo cáo bài tập lớn Giải thuật Nâng cao -- CO5115 -- HK261}
 \fancyfoot[R]{\scriptsize\ttfamily Trang \thepage/\pageref{LastPage}}
 \renewcommand{\headrulewidth}{0.3pt}
 \renewcommand{\footrulewidth}{0.3pt}
@@ -65,40 +61,41 @@
 \end{center}
 
 \vspace{1cm}
-\begin{figure}[h!]
+\begin{figure}[H]
   \centering
   \includegraphics[width=5cm]{HCMUT.png}
 \end{figure}
 
 \vspace{0.5cm}
 \begin{center}
-  \begin{tabular}{c}
-    \multicolumn{1}{l}{\textbf{\Large GIẢI THUẬT NÂNG CAO -- CO5115}}\\
-    ~~\\
-    \hline
-    \\
-    \textbf{\LARGE CHỦ ĐỀ 10: MAPF quy mô lớn:}\\[4pt]
+  \begin{minipage}{0.82\textwidth}
+    \centering
+    \textbf{\Large GIẢI THUẬT NÂNG CAO -- CO5115}\par
+    \vspace{1em}\hrule\vspace{1em}
+    \textbf{\LARGE CHỦ ĐỀ 10 -- MAPF QUY MÔ LỚN}\\[4pt]
     \textbf{\LARGE PIBT, LaCAM$^*$ và Lifelong MAPD}\\[6pt]
-    {\large Báo cáo Bài tập lớn môn học}\\
-    \\
-    \hline
-  \end{tabular}
+    {\large Báo cáo bài tập lớn\par}
+    \vspace{1em}\hrule
+  \end{minipage}
 \end{center}
 
 \vspace{2.5cm}
-\begin{table}[h]
+\begin{table}[H]
   \centering
-  \begin{tabular}{rl}
-    Giáo viên hướng dẫn: & PGS.TS. Lê Hồng Trang\\[6pt]
-    Thành viên: & Nguyễn Lê Gia Hinh -- 2570781\\
-                  & Đinh Vũ Minh Nhật -- 2670345\\
-                  & Nguyễn Duy Hòa -- 2570782
+  \renewcommand{\arraystretch}{1.2}
+  \setlength{\tabcolsep}{10pt}
+  \begin{tabular}{|l|l|}
+    \hline
+    \textbf{Giảng viên hướng dẫn} & PGS.TS. Lê Hồng Trang \\ \hline
+    \multirow{3}{*}{\textbf{Thành viên}} & Nguyễn Lê Gia Hinh -- 2570781 \\ \cline{2-2}
+    & Đinh Vũ Minh Nhật -- 2670345 \\ \cline{2-2}
+    & Nguyễn Duy Hòa -- 2570782 \\ \hline
   \end{tabular}
 \end{table}
 
 \vfill
 \begin{center}
-  {\footnotesize TP. Hồ Chí Minh, 12/2026}
+  { TP. Hồ Chí Minh, tháng 12 năm 2026}
 \end{center}
 \end{titlepage}
 
@@ -108,9 +105,13 @@
 \input{chapters/appendix}
 \input{chapters/frontmatter}
 
+\begingroup
+\fontsize{11pt}{12.5pt}\selectfont
 \tableofcontents
+\small
 \listoffigures
 \listoftables
+\endgroup
 
 \clearpage
 \def\theHpage{body.\arabic{page}}
@@ -121,8 +122,10 @@
 \input{chapters/chapter4}
 \input{chapters/chapter5.1}
 \input{chapters/chapter5}
-% \input{chapters/chapter6} % stub cũ đã được thay bằng chapters/chapter5.tex
+
 \input{chapters/chapter7}
 \input{chapters/references}
+\appendix
+\input{chapters/reproducibility}
 
 \end{document}

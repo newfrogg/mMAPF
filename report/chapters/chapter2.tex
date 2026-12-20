@@ -2,10 +2,10 @@
 \label{chap:formulation}
 
 \section{Mô hình MAPF trên đồ thị}
-Bài toán MAPF one-shot yêu cầu lập kế hoạch chuyển động cho một tập tác tử từ các vị trí xuất phát đến các đích đã gán, sao cho cả đội hoàn thành và các chuyển động thỏa những ràng buộc chung~\cite{stern2019benchmark}. Mô hình được xác định bởi đầu vào, các quy tắc hợp lệ, đầu ra và những giả thiết sau.
+Trong MAPF với đích cố định (one-shot), mỗi tác tử có một vị trí xuất phát và một đích được gán trước. Nhiệm vụ là tìm đường đi sao cho cả đội cùng ở đích tại một thời điểm hữu hạn và không xảy ra va chạm trong quá trình di chuyển~\cite{stern2019benchmark}.
 
 \subsection{Đầu vào}
-Một instance được biểu diễn bởi bộ $\mathcal{I}=(G,A,S,G_{\mathrm{goal}})$, gồm
+Một bài toán cụ thể được biểu diễn bằng bộ $\mathcal{I}=(G,A,S,G_{\mathrm{goal}})$ gồm bốn thành phần.
 \begin{itemize}[leftmargin=*]
 \item \textbf{Môi trường} là đồ thị hữu hạn, đơn, vô hướng và không trọng số $G=(V,E)$. Tập $V$ chứa các vị trí robot có thể đứng, còn $E$ chứa các cặp vị trí kề nhau. Trên lưới bốn hướng, mỗi ô trống là một đỉnh và hai ô trống chung cạnh tạo thành một cạnh của đồ thị.
 \item \textbf{Tập tác tử} là $A=\{a_1,\ldots,a_N\}$, với $1\le N\le |V|$. Chỉ số $i$ xác định robot xuyên suốt quá trình lập kế hoạch.
@@ -14,7 +14,7 @@ Một instance được biểu diễn bởi bộ $\mathcal{I}=(G,A,S,G_{\mathrm{
 \end{itemize}
 
 \subsection{Quy tắc chuyển động và tránh va chạm}
-Gọi $\pi_i[t]$ là vị trí của robot $a_i$ tại thời điểm nguyên $t$. Cấu hình đồng thời của cả đội là $Q_t=(\pi_1[t],\ldots,\pi_N[t])$. Với mọi robot, mọi cặp $i\ne j$ và các thời điểm liên quan, một quỹ đạo hợp lệ phải đáp ứng
+Gọi $\pi_i[t]$ là vị trí của robot $a_i$ tại thời điểm nguyên $t$. Cấu hình đồng thời của cả đội là $Q_t=(\pi_1[t],\ldots,\pi_N[t])$. Một quỹ đạo hợp lệ phải đáp ứng năm quy tắc sau với mọi tác tử, mọi cặp $i\ne j$ và mọi thời điểm liên quan.
 \begin{enumerate}[leftmargin=*]
 \item \textbf{Vị trí hợp lệ.} Mọi $\pi_i[t]\in V$, tức robot luôn nằm trong bản đồ và trên ô trống.
 \item \textbf{Hành động hợp lệ.} Trong một bước, robot đứng yên hoặc đi đến một đỉnh kề:
@@ -36,20 +36,21 @@ Việc đi vào ô mà robot khác vừa rời khỏi được phép nếu đáp
 \subsection{Đầu ra}
 Đầu ra của một lượt giải thành công là tập đường đi $\Pi=\{\pi_1,\ldots,\pi_N\}$, trong đó $\pi_i=(\pi_i[0],\ldots,\pi_i[T])$, hoặc tương đương là chuỗi cấu hình $(Q_0,\ldots,Q_T)$. Toàn bộ quỹ đạo phải thỏa các quy tắc ở trên. Bộ kiểm định độc lập kiểm tra quỹ đạo trước khi kết quả được dùng để thống kê thành công và tính các chỉ số ở mục tiếp theo.
 
-Trong thực nghiệm, mỗi lượt chạy còn có ngân sách thời gian và có thể có giới hạn số bước. Khi dừng mà chưa có nghiệm hợp lệ, hệ thống ghi trạng thái chưa tìm được nghiệm trong các giới hạn đó. Thời gian chạy, bộ nhớ và số trạng thái đã xét là thông tin bổ sung để đánh giá solver.
+Mỗi lượt chạy có giới hạn thời gian và có thể có giới hạn số bước. Nếu hết hạn mà chưa tìm được nghiệm hợp lệ, hệ thống ghi nhận lượt chạy thất bại. Kết quả này chưa đủ để kết luận bài toán vô nghiệm.
 
 \subsection{Các giả thiết của mô hình}
 \begin{itemize}[leftmargin=*]
 \item \textbf{Bản đồ tĩnh và biết trước.} Vật cản và các cạnh di chuyển được xác định trước khi giải. Thuật toán có thể truy cập bản đồ và vị trí của các tác tử để phối hợp chuyển động.
 \item \textbf{Thời gian rời rạc và đồng bộ.} Mỗi hành động di chuyển hoặc chờ kéo dài một đơn vị thời gian. Tất cả robot cập nhật vị trí theo cùng nhịp.
-\item \textbf{Robot chiếm một đỉnh.} Hình học của robot được trừu tượng hóa bằng một vị trí trên lưới. Tính an toàn được đánh giá bằng các ràng buộc đỉnh và cạnh đã nêu. Chi phí chuyển động trong mô hình là đơn vị.
-\item \textbf{Đích cố định trong one-shot.} Robot có thể chạm đích rồi rời đi để nhường đường. Nghiệm hoàn tất khi cả đội đồng thời ở các đích tương ứng; sau $T$, đường đi được kéo dài bằng bước chờ tại đích.
+\item \textbf{Robot chiếm một đỉnh.} Hình học của robot được trừu tượng hóa bằng một vị trí trên lưới. Tính an toàn được đánh giá bằng các ràng buộc đỉnh và cạnh đã nêu. Mỗi bước di chuyển có chi phí bằng 1.
+\item \textbf{Đích cố định trong one-shot.} Robot có thể chạm đích rồi rời đi để nhường đường. Nghiệm hoàn tất khi cả đội đồng thời ở các đích tương ứng. Sau $T$, đường đi được kéo dài bằng bước chờ tại đích.
 \end{itemize}
-Các giả thiết bổ sung về cấu trúc đồ thị để phát biểu bảo đảm của từng thuật toán được trình bày trong Chương~\ref{chap:analysis}. Biến thể Lifelong MAPD mở rộng mô hình bằng dòng tác vụ phát sinh theo thời gian, được giới thiệu ở mục 2.4 và Chương~\ref{chap:lifelong}.
+Các giả thiết bổ sung về cấu trúc đồ thị để phát biểu bảo đảm của từng thuật toán được trình bày trong Chương~\ref{chap:analysis}. Biến thể Lifelong MAPD mở rộng mô hình bằng dòng tác vụ phát sinh theo thời gian, được giới thiệu ở Mục~\ref{sec:metrics} và Chương~\ref{chap:lifelong}.
 
 \section{Hàm mục tiêu và độ khó}
+\label{sec:objectives}
 \begin{itemize}[leftmargin=*,itemsep=0.6em]
-\item \textbf{Thời điểm hoàn thành của từng tác tử.} Sau khi đường đi được kéo dài bằng các bước chờ ở đích đến cùng thời điểm $T$, đặt $C_i$ là thời điểm $a_i$ đến đích và tiếp tục ở đích đến $T$. Nếu tác tử đến đích sớm rồi rời đi để nhường đường, $C_i$ được xác định theo lần quay lại cuối cùng.
+\item \textbf{Thời điểm hoàn thành của từng tác tử.} Gọi $C_i$ là thời điểm sớm nhất sao cho $a_i$ ở đích $g_i$ từ thời điểm đó đến hết bước $T$. Nếu tác tử đến đích rồi rời đi để nhường đường, $C_i$ là thời điểm tác tử quay lại đích lần cuối.
 
 \item \textbf{Tổng chi phí (Sum-of-Costs).} SoC đánh giá tổng thời gian hoàn thành của các tác tử:
 \begin{equation}
@@ -67,15 +68,16 @@ Báo cáo dùng SoC làm cơ sở chính để so sánh chất lượng lời gi
 \begin{equation}
 \mathrm{LB}=\sum_{i=1}^{N}d_G(s_i,g_i)\le\operatorname{SoC}(\Pi).
 \end{equation}
-Bảng khoảng cách được tính bằng BFS trên đồ thị không trọng số.
+Nhóm tính bảng khoảng cách bằng tìm kiếm theo chiều rộng (BFS) trên đồ thị không trọng số.
 
-\item \textbf{Độ khó tính toán.} Tối ưu tổng chi phí hoặc makespan của MAPF là NP-hard~\cite{yu2013nphard}. Ở quy mô lớn, việc lựa chọn thuật toán cần cân nhắc thời gian tìm nghiệm và mức bảo đảm về chất lượng lời giải.
+\item \textbf{Độ khó tính toán.} Tối ưu tổng chi phí hoặc makespan của MAPF là bài toán NP-khó~\cite{yu2013nphard}. Ở quy mô lớn, việc lựa chọn thuật toán cần cân nhắc thời gian tìm nghiệm và mức bảo đảm về chất lượng lời giải.
 \end{itemize}
 \newpage
 \section{Ví dụ chung trên lưới \texorpdfstring{$8\times8$}{8x8}}
-Xét lưới $8\times8$ với $N=10$ tác tử. Tọa độ $(x,y)$ có $x$ tăng từ trái sang phải, $y$ tăng từ trên xuống dưới và mỗi tọa độ từ 0 đến 7. Các ô xám mô phỏng kệ hàng theo bố cục đã chọn: một dãy 4 ô ở hàng 2, hai cụm ngắn ở hàng 4, cụm nối thành khối vuông ở góc phải hàng 4--5, và các cụm tạo góc vuông ở hàng 6--7. Hình~\ref{fig:example-grid} và Bảng~\ref{tab:example-start} xác định instance dùng chung cho phần giải tay ở Chương~\ref{chap:algorithms}.
+\label{sec:grid}
+Xét lưới $8\times8$ với 10 tác tử. Gốc tọa độ $(0,0)$ nằm ở góc trên bên trái. Tọa độ $x$ tăng sang phải, $y$ tăng xuống dưới, cả hai nhận giá trị từ 0 đến 7. Hình~\ref{fig:example-grid} và Bảng~\ref{tab:example-start} mô tả đầu vào dùng chung cho các ví dụ ở Chương~\ref{chap:algorithms}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[scale=0.7]
 \foreach \x in {0,...,7}{\foreach \y in {0,...,7}{\draw[gray] (\x,-\y) rectangle ++(1,-1);}}
@@ -84,13 +86,15 @@ Xét lưới $8\times8$ với $N=10$ tác tử. Tọa độ $(x,y)$ có $x$ tăn
 \foreach \x/\y/\lab in {5/5/1,4/2/2,3/0/3,3/2/4,0/0/5,6/0/6,1/4/7,4/3/8,3/5/9,6/5/10}{\node[draw,rectangle,fill=green!15,inner sep=1pt] at (\x+0.5,-\y-0.5) {\scriptsize \lab};}
 \foreach \i in {0,...,7}{\node[above] at (\i+0.5,0) {\scriptsize \i}; \node[left] at (0,-\i-0.5) {\scriptsize \i};}
 \end{tikzpicture}
-\caption{Lưới $8\times8$ với 10 tác tử. Ô xám là vật cản mô phỏng kệ kho; hình tròn là vị trí đầu, hình vuông là đích. Số trên hình xác định robot.}
+\caption[Lưới $8\times8$ với 10 tác tử]{Lưới $8\times8$ với 10 tác tử. Ô xám biểu thị kệ hàng, hình tròn và hình vuông lần lượt đánh dấu vị trí xuất phát và đích. Các ký hiệu cùng số thuộc về cùng một tác tử.}
 \label{fig:example-grid}
 \end{figure}
 
-\begin{table}[htbp]
+Trên Hình~\ref{fig:example-grid}, các tác tử được đánh số từ 1 đến 10 và phân bố quanh các cụm kệ hàng, tạo nên một số nút thắt cổ chai ở khu vực trung tâm. Bảng~\ref{tab:example-start} liệt kê tọa độ xuất phát $s_i$, tọa độ đích $g_i$ và độ dài đường đi ngắn nhất $d_G(s_i,g_i)$ tương ứng của từng tác tử.
+
+\begin{table}[H]
 \centering
-\caption{Vị trí đầu, đích và khoảng cách ngắn nhất trên bản đồ của 10 tác tử.}
+\caption{Vị trí xuất phát, đích và khoảng cách ngắn nhất của 10 tác tử.}
 \label{tab:example-start}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{|c|c|c|c|}\hline
@@ -108,39 +112,52 @@ $a_{10}$ & $(6,7)$ & $(6,5)$ & 4 \\ \hline
 \end{tabular}
 \end{table}
 
-Bảng~\ref{tab:example-start} cho thấy độ dài đường ngắn nhất khác nhau giữa các tác tử: $d_G$ nằm trong khoảng từ 1 đến 4 và tổng cận dưới theo SoC là $\mathrm{LB}=25$. Khoảng cách được tính trên đồ thị các ô trống, bỏ qua tương tác với tác tử khác. Phần giải tay sẽ trình bày cách từng thuật toán lập lịch các đường đi trên cùng instance.
+Khi bỏ qua các tác tử khác, mỗi tác tử cần từ 1 đến 4 bước để đến đích. Cộng các khoảng cách trong Bảng~\ref{tab:example-start} cho ta cận dưới $\mathrm{LB}=25$ của tổng chi phí.
 
 \clearpage
-\section{Các chỉ số và biến thể Lifelong}
-Trong Lifelong MAPD, mỗi đơn hàng $\tau_j$ có điểm lấy, điểm giao và thời điểm xuất hiện. Robot tiếp tục nhận nhiệm vụ sau khi hoàn thành đơn~\cite{ma2017lifelong}. Bảng~\ref{tab:metrics} tổng hợp các chỉ số dùng cho MAPF one-shot và Lifelong MAPD.
+\section{Các chỉ số đánh giá MAPF và Lifelong MAPD}
+\label{sec:metrics}
+Trong Lifelong MAPD, robot tiếp tục nhận đơn sau mỗi lần giao hàng~\cite{ma2017lifelong}. Các Bảng~\ref{tab:metrics} và~\ref{tab:metrics-lifelong} trình bày chỉ số đánh giá cho từng bài toán. Các chương thực nghiệm nêu cỡ mẫu, trung vị, khoảng tứ phân vị và phép kiểm định tương ứng.
 
-\begingroup
+\begin{table}[H]
+\centering
 \small
 \renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.40\textwidth}|}
-\caption{Các chỉ số đánh giá MAPF và Lifelong MAPD.}\label{tab:metrics}\\
+\setlength{\tabcolsep}{8pt}
+\setlength{\extrarowheight}{1pt}
+\caption{Các chỉ số đánh giá MAPF one-shot.}
+\label{tab:metrics}
+\begin{tabular}{|L{0.18\textwidth}|L{0.32\textwidth}|L{0.36\textwidth}|}
 \hline
-\textbf{Chỉ số} & \textbf{Định nghĩa} & \textbf{Ý nghĩa và cách báo cáo} \\ \hline
-\endfirsthead
-\multicolumn{3}{l}{\small\textit{Bảng \thetable{} -- tiếp theo}}\\
-\hline
-\textbf{Chỉ số} & \textbf{Định nghĩa} & \textbf{Ý nghĩa và cách báo cáo} \\ \hline
-\endhead
-\endfoot
-\multicolumn{3}{|l|}{\textbf{MAPF one-shot}}\\ \hline
-Success rate & $100K_{\mathrm{valid}}/K$ (\%) & $K_{\mathrm{valid}}$ là số lượt có nghiệm hợp lệ trong ngân sách. $K$ gồm cả các lượt không thành công. \\ \hline
-Runtime & Thời gian tính toán của solver. & Đo chi phí tìm nghiệm, ghi đơn vị và cách tính thời gian khởi tạo. \\ \hline
-Thời gian tới nghiệm đầu & Thời gian từ lúc bắt đầu đến khi tìm được nghiệm hợp lệ đầu tiên. & Cho biết khi nào solver có nghiệm đầu, đặc biệt với thuật toán tiếp tục cải thiện nghiệm. \\ \hline
-Peak RSS & Bộ nhớ đỉnh của tiến trình theo phương pháp đo. & Ghi đơn vị và môi trường đo như mô tả ở Chương~\ref{chap:experiments}. \\ \hline
-SoC & $\sum_i C_i$. & Tổng thời điểm từng tác tử đến và ở lại đích, theo định nghĩa tại mục 2.2. \\ \hline
-Makespan & $\max_i C_i$. & Thời điểm cả đội hoàn thành. \\ \hline
+\multicolumn{1}{|c|}{\textbf{Chỉ số}} & \multicolumn{1}{c|}{\textbf{Định nghĩa}} & \multicolumn{1}{c|}{\textbf{Ý nghĩa và cách báo cáo}} \\ \hline
+Tỷ lệ thành công & $100K_{\mathrm{valid}}/K$ (\%) & Trong $K$ lượt chạy, có $K_{\mathrm{valid}}$ lượt tìm được nghiệm hợp lệ trong thời gian cho phép. \\ \hline
+Thời gian chạy & Thời gian tính toán của bộ giải. & Phạm vi đo có thể bao gồm thời gian khởi tạo tùy bộ giải. \\ \hline
+Thời gian tìm nghiệm đầu & Thời gian đến khi tìm được nghiệm hợp lệ đầu tiên. & Cho biết khi nào có thể dùng nghiệm đầu tiên nếu thuật toán tiếp tục cải thiện nghiệm. \\ \hline
+Peak RSS & Mức sử dụng bộ nhớ vật lý cao nhất của tiến trình. & Đo bằng MB trong môi trường mô tả ở Chương~\ref{chap:experiments}. \\ \hline
+SoC & $\sum_i C_i$ & Tổng thời gian hoàn thành của các tác tử (Mục~\ref{sec:objectives}). \\ \hline
+Makespan & $\max_i C_i$ & Thời điểm cả đội hoàn thành. \\ \hline
 SoC/LB & $\mathrm{SoC}/\mathrm{LB}$, khi $\mathrm{LB}>0$. & So tổng chi phí với cận dưới là tổng khoảng cách ngắn nhất của từng tác tử. \\ \hline
-Optimality gap & $\displaystyle \mathrm{Gap}_{\mathrm{opt}}=\frac{C-C^*}{C^*}\times100\%$, với $C^*>0$. & $C=\operatorname{SoC}(\Pi)$ là chi phí nghiệm tìm được; $C^*$ là SoC tối ưu của cùng instance. Gap bằng 0 khi đạt tối ưu. Khi chỉ có cận dưới, báo cáo riêng $\mathrm{Gap}_{\mathrm{LB}}=\frac{C-\mathrm{LB}}{\mathrm{LB}}\times100\%$ với $\mathrm{LB}>0$. \\ \hline
-\multicolumn{3}{|l|}{\textbf{Lifelong MAPD}}\\ \hline
-Throughput & $|D|/T_h$. & Số đơn hoàn tất trung bình mỗi bước mô phỏng. $D$ là tập đơn đã hoàn tất và $T_h>0$ là số bước mô phỏng. \\ \hline
-Service time & $\displaystyle\frac{1}{|D|}\sum_{j\in D}(t_j^{\mathrm{finish}}-t_j^{\mathrm{release}})$, khi $|D|>0$. & Số bước trung bình từ khi đơn xuất hiện đến khi giao xong, tính trên các đơn đã hoàn tất. \\ \hline
-Số đơn chưa hoàn thành & Số đơn phát sinh chưa được giao xong tại cuối mô phỏng. & Báo cáo cùng throughput và service time để cung cấp ngữ cảnh cho các đơn còn lại. \\ \hline
-\end{longtable}
-\endgroup
+Độ lệch so với tối ưu & $\displaystyle\frac{C-C^*}{C^*}\times100\%$ với $C^*>0$. & $C$ là SoC của nghiệm tìm được, $C^*$ là SoC tối ưu. Nếu chỉ biết $\mathrm{LB}>0$, báo cáo riêng độ lệch so với cận dưới $\frac{C-\mathrm{LB}}{\mathrm{LB}}\times100\%$. \\ \hline
+\end{tabular}
+\end{table}
 
-Các thống kê thời gian và chất lượng được trình bày kèm số lượt có nghiệm, trung vị và khoảng tứ phân vị. Khi so sánh, phép kiểm định được chọn theo thiết kế mẫu và công bố cùng cỡ mẫu.
+Các chỉ số trong Bảng~\ref{tab:metrics} đánh giá hiệu năng cho bài toán one-shot, nơi toàn bộ đội robot có tập đích cố định. Khi chuyển sang môi trường vận hành liên tục với đơn hàng phát sinh theo thời gian, hệ thống cần các thước đo bổ sung về năng lực xử lý và độ trễ phục vụ như trong Bảng~\ref{tab:metrics-lifelong}.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{8pt}
+\setlength{\extrarowheight}{1pt}
+\caption{Các chỉ số đánh giá Lifelong MAPD.}
+\label{tab:metrics-lifelong}
+\begin{tabular}{|L{0.18\textwidth}|L{0.32\textwidth}|L{0.36\textwidth}|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Chỉ số}} & \multicolumn{1}{c|}{\textbf{Định nghĩa}} & \multicolumn{1}{c|}{\textbf{Ý nghĩa và cách báo cáo}} \\ \hline
+Thông lượng & $|D|/T_h$ & Số đơn hoàn tất trung bình mỗi bước. $D$ là tập đơn đã giao, $T_h>0$ là số bước mô phỏng. \\ \hline
+Thời gian phục vụ & $\displaystyle\frac{\sum_{j\in D}(t_j^{\mathrm{finish}}-t_j^{\mathrm{release}})}{|D|}$ khi $|D|>0$. & Số bước trung bình từ khi đơn xuất hiện đến khi giao xong, tính trên các đơn đã giao. \\ \hline
+Số đơn còn lại & Số đơn đã phát sinh nhưng chưa giao xong khi kết thúc mô phỏng. & Cho biết lượng công việc còn tồn đọng khi đánh giá thông lượng và thời gian phục vụ. \\ \hline
+\end{tabular}
+\end{table}
+
+Hai nhóm chỉ số trên là cơ sở thống nhất để so sánh các bộ giải ở các chương tiếp theo. Cụ thể, Chương~\ref{chap:experiments} sử dụng các thước đo one-shot trong Bảng~\ref{tab:metrics}, còn Chương~\ref{chap:lifelong} dùng thông lượng, thời gian phục vụ và số đơn còn lại trong Bảng~\ref{tab:metrics-lifelong} để đánh giá hệ thống kho hàng.

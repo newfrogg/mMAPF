@@ -1,0 +1,202 @@
+<mxfile host="Electron" modified="2026-12-20T15:10:00.000Z" agent="Antigravity" version="24.0.0" type="device">
+  <diagram id="system-arch" name="System Architecture">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="860" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Group 1: Data & Config -->
+        <mxCell id="gdata" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;strokeWidth=1.5;strokeColor=#666666;fillColor=#F5F5F5;" vertex="1" parent="1">
+          <mxGeometry x="110" y="20" width="960" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" value="Tầng dữ liệu đầu vào và cấu hình thực nghiệm" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="290" y="26" width="600" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="mapscen" value="&lt;b&gt;MovingAI one-shot&lt;/b&gt;&lt;br&gt;Bản đồ lưới &amp;amp; kịch bản (r1/r2)" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#666666;fillColor=#ECECEC;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="134" y="58" width="284" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="whpd" value="&lt;b&gt;Kho Lifelong MAPD&lt;/b&gt;&lt;br&gt;Bản đồ kho &amp;amp; phân khu lấy–trả" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#666666;fillColor=#ECECEC;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="448" y="58" width="284" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="cfg" value="&lt;b&gt;Cấu hình thí nghiệm&lt;/b&gt;&lt;br&gt;Tham số E1–E4 &amp;amp; bộ hạt giống" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#666666;fillColor=#ECECEC;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="762" y="58" width="284" height="76" as="geometry" />
+        </mxCell>
+
+        <!-- Group 2: Benchmark Pipeline -->
+        <mxCell id="gpipe" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;strokeWidth=1.5;strokeColor=#2563EB;fillColor=#EFF6FF;" vertex="1" parent="1">
+          <mxGeometry x="110" y="204" width="960" height="144" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="Tầng điều phối, kiểm định và phân tích thống kê" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="390" y="210" width="400" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="runall" value="&lt;b&gt;Bộ điều phối thực nghiệm&lt;/b&gt;&lt;br&gt;Đóng gói đầu vào chuẩn hóa&lt;br&gt;Đo thời gian &amp;amp; bộ nhớ đỉnh" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#2563EB;fillColor=#DBEAFE;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="134" y="244" width="280" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="valid" value="&lt;b&gt;Kiểm định độc lập&lt;/b&gt;&lt;br&gt;Kiểm tra 5 quy tắc hợp lệ&lt;br&gt;&amp;amp; chỉ số Lifelong MAPD" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#2563EB;fillColor=#DBEAFE;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="450" y="244" width="280" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="stats" value="&lt;b&gt;Thống kê &amp;amp; trực quan hóa&lt;/b&gt;&lt;br&gt;Trung vị ± IQR, Mann–Whitney U&lt;br&gt;Tổng hợp bảng và biểu đồ" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#2563EB;fillColor=#DBEAFE;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="766" y="244" width="280" height="86" as="geometry" />
+        </mxCell>
+
+        <!-- Group 3: Own Solvers -->
+        <mxCell id="gsrc" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;strokeWidth=1.5;strokeColor=#16A34A;fillColor=#F0FDF4;" vertex="1" parent="1">
+          <mxGeometry x="110" y="400" width="960" height="266" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" value="Các bộ giải tự cài đặt — giao tiếp qua định dạng JSON chuẩn hóa" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#14532D;" vertex="1" parent="1">
+          <mxGeometry x="420" y="406" width="626" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tv1bin" value="&lt;b&gt;PIBT one-shot&lt;/b&gt;&lt;br&gt;Cập nhật ưu tiên động&lt;br&gt;(bật/tắt Swap Trick)" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#16A34A;fillColor=#DCFCE7;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="134" y="462" width="280" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="tv2bin" value="&lt;b&gt;LaCAM&lt;/b&gt;&lt;br&gt;Tìm kiếm 2 tầng, HNode/LNode&lt;br&gt;Bảng băm Zobrist &amp;amp; profiler" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#16A34A;fillColor=#DCFCE7;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="450" y="462" width="280" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="tv3bin" value="&lt;b&gt;Lifelong MAPD&lt;/b&gt;&lt;br&gt;Bộ sinh đơn, gán tác vụ&lt;br&gt;Vòng lặp vận hành liên tục" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#16A34A;fillColor=#DCFCE7;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="766" y="462" width="280" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="tv1core" value="&lt;b&gt;Lõi PIBT dùng chung&lt;/b&gt;&lt;br&gt;Đọc bản đồ · Bảng khoảng cách &amp;amp; bộ đệm BFS · Swap Trick · Bước gán đệ quy&lt;br&gt;Giao diện bước: không ràng buộc (PIBT) | có ràng buộc (LaCAM) | theo thứ tự ngoài (Lifelong)" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.4;strokeColor=#15803D;fillColor=#BBF7D0;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="134" y="584" width="912" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- Group 4: External Reference Solvers -->
+        <mxCell id="gext" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;strokeWidth=1.5;strokeColor=#EA580C;fillColor=#FFF7ED;" vertex="1" parent="1">
+          <mxGeometry x="110" y="700" width="960" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" value="Các bộ giải đối chiếu độc lập (thực thi trực tiếp để so sánh)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#7C2D12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="706" width="520" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="extpibt" value="&lt;b&gt;PIBT2 (tham chiếu)&lt;/b&gt;&lt;br&gt;PIBT (one-shot)&lt;br&gt;PIBT-MAPD, Token Passing" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#EA580C;fillColor=#FFEDD5;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="134" y="740" width="280" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="extlacam" value="&lt;b&gt;LaCAM3 (tham chiếu)&lt;/b&gt;&lt;br&gt;LaCAM chuẩn &amp;amp; LaCAM*&lt;br&gt;(ngân sách 1 s / 10 s)" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#EA580C;fillColor=#FFEDD5;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="450" y="740" width="280" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="exteecbs" value="&lt;b&gt;EECBS (tham chiếu)&lt;/b&gt;&lt;br&gt;Tìm kiếm tối ưu cận&lt;br&gt;(w = 1,2 và w = 1,0)" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.2;strokeColor=#EA580C;fillColor=#FFEDD5;fontFamily=Arial;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="766" y="740" width="280" height="82" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows: Layer 1 -> Layer 2 -->
+        <mxCell id="a1" style="edgeStyle=none;html=1;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="276" y="134" as="sourcePoint" />
+            <mxPoint x="276" y="244" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a2" style="edgeStyle=none;html=1;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="590" y="134" as="sourcePoint" />
+            <mxPoint x="316" y="244" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="590" y="176" />
+              <mxPoint x="316" y="176" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a3" style="edgeStyle=none;html=1;endArrow=none;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="864" y="134" as="sourcePoint" />
+            <mxPoint x="590" y="176" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="864" y="176" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a4" style="edgeStyle=none;html=1;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="904" y="134" as="sourcePoint" />
+            <mxPoint x="904" y="244" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Arrows: Layer 2 horizontal -->
+        <mxCell id="a5" style="edgeStyle=none;html=1;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="414" y="287" as="sourcePoint" />
+            <mxPoint x="450" y="287" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a6" style="edgeStyle=none;html=1;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="287" as="sourcePoint" />
+            <mxPoint x="766" y="287" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Arrows: Layer 2 -> Layer 3 (JSON) -->
+        <mxCell id="a7" style="edgeStyle=none;html=1;startArrow=classic;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="274" y="330" as="sourcePoint" />
+            <mxPoint x="274" y="462" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_json" value="JSON" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=right;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="224" y="363" width="42" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="a8" style="edgeStyle=none;html=1;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="274" y="444" as="sourcePoint" />
+            <mxPoint x="590" y="462" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="590" y="444" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a9" style="edgeStyle=none;html=1;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="590" y="444" as="sourcePoint" />
+            <mxPoint x="906" y="462" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="906" y="444" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Arrows: Solvers -> Shared PIBT Core -->
+        <mxCell id="a10" style="edgeStyle=none;html=1;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="274" y="544" as="sourcePoint" />
+            <mxPoint x="274" y="584" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_c1" value="mặc định" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="200" y="553" width="68" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="a11" style="edgeStyle=none;html=1;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="590" y="544" as="sourcePoint" />
+            <mxPoint x="590" y="584" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_c2" value="có ràng buộc" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="596" y="553" width="90" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="a12" style="edgeStyle=none;html=1;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="906" y="544" as="sourcePoint" />
+            <mxPoint x="906" y="584" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_c3" value="theo thứ tự" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="912" y="553" width="80" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- Left bypass arrow: Pipeline <-> External Reference Solvers -->
+        <mxCell id="a13" style="edgeStyle=none;html=1;startArrow=classic;endArrow=classic;strokeWidth=1.3;strokeColor=#374151;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="134" y="287" as="sourcePoint" />
+            <mxPoint x="110" y="769" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="66" y="287" />
+              <mxPoint x="66" y="769" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_ext" value="Đối&lt;br&gt;chiếu" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="6" y="510" width="54" height="36" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

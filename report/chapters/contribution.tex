@@ -2,22 +2,26 @@
 \addcontentsline{toc}{chapter}{Phân công công việc và tỷ lệ đóng góp}
 \label{app:contribution}
 
-Bảng~\ref{tab:contribution} ghi nhận phân công công việc theo ba hạng mục bắt buộc (Mã nguồn, Báo cáo, Video thuyết trình $\ge 4$ phút/thành viên) và tỷ lệ đóng góp được toàn bộ thành viên thống nhất xác nhận.
+Bảng~\ref{tab:contribution} liệt kê nhiệm vụ của từng thành viên trong hai phần công việc là lập trình và viết báo cáo. Các thành viên đã thống nhất tỷ lệ đóng góp ghi trong bảng.
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{Bảng phân công nhiệm vụ và tỷ lệ đóng góp của 3 thành viên trong nhóm.}
+\caption{Phân công nhiệm vụ và tỷ lệ đóng góp của từng thành viên.}
 \label{tab:contribution}
 \renewcommand{\arraystretch}{1.25}
-\small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.5cm} >{\centering\arraybackslash}p{1.8cm}}
-\toprule
-\textbf{Thành viên} & \textbf{Phụ trách mã nguồn} & \textbf{Phụ trách báo cáo} & \textbf{Phần video ($\ge 4$ phút)} & \textbf{Đóng góp (\%)} \\
-\midrule
-Nguyễn Lê Gia Hinh (\texttt{tv1}, 2570781) & Lõi PIBT + Swap Trick, Backward BFS, Unit Test, kiến trúc dùng chung \texttt{tv1\_core} & Chương~\ref{chap:intro}, \ref{chap:formulation}, \ref{chap:algorithms} (PIBT), \ref{chap:analysis}, \ref{chap:experiments} (Swap), \ref{chap:conclusion} & Giới thiệu bài toán, PIBT + Swap \& Demo & \todo{...\%} \\
-Đinh Vũ Minh Nhật (\texttt{tv2}, 2670345) & Lõi LaCAM, Zobrist Hashing, Validator, Profiler, chủ trì E1--E3 & Chương~\ref{chap:algorithms} (EECBS, LaCAM, LaCAM$^*$), \ref{chap:analysis} (\texttt{tv2}), \ref{chap:experiments} (E1, E3, Log--Log, Profiling) & LaCAM, LaCAM$^*$ \& Thực nghiệm E1--E3 & \todo{...\%} \\
-Nguyễn Duy Hòa (\texttt{tv3}, 2570782) & Lõi Lifelong MAPD (\texttt{src/tv3}), \texttt{stats\_eval.py}, đo Peak RSS & Chương~\ref{chap:formulation}, \ref{chap:analysis}, \ref{chap:experiments} (thiết lập), \ref{chap:lifelong} & Thống kê 3.3 \& Bonus Lifelong MAPD & \todo{...\%} \\
-\bottomrule
+\footnotesize
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.4cm}|}
+\hline
+\textbf{Thành viên} & \textbf{Phụ trách mã nguồn} & \textbf{Phụ trách báo cáo} & \textbf{Tỷ lệ} \\
+\hline
+Nguyễn Lê Gia Hinh & PIBT, Swap Trick, BFS ngược, kiểm thử đơn vị và thư viện dùng chung \texttt{tv1\_core} & Chương~\ref{chap:intro}, \ref{chap:formulation}, \ref{chap:algorithms} (PIBT), \ref{chap:analysis}, \ref{chap:experiments} (Swap Trick), \ref{chap:conclusion} & 100\% \\
+\hline
+Đinh Vũ Minh Nhật & LaCAM, băm Zobrist, kiểm định quỹ đạo, đo thời gian từng công đoạn và chủ trì E1--E3 & Chương~\ref{chap:algorithms} (EECBS, LaCAM, LaCAM$^*$), \ref{chap:analysis} (\texttt{tv2}), \ref{chap:experiments} (E1, E3, hồi quy log--log và phân tích thời gian chạy) & 100\% \\
+\hline
+Nguyễn Duy Hòa & Lifelong MAPD (\texttt{src/tv3}), \texttt{stats\_eval.py}, đo Peak RSS & Chương~\ref{chap:formulation}, \ref{chap:analysis}, \ref{chap:experiments} (thiết lập), \ref{chap:lifelong} & 100\% \\
+\hline
 \end{tabularx}
 \end{table}
+
+Các thành viên đã rà soát chéo mã nguồn, kết quả thực nghiệm và nội dung từng chương để bảo đảm tính nhất quán của toàn bộ báo cáo. Mọi thành viên đều nhất trí với phân công nhiệm vụ và tỷ lệ đóng góp nêu trong Bảng~\ref{tab:contribution}.
 
