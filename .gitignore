@@ -78,4 +78,5 @@ report/*.fdb_latexmk
 report/*.synctex.gz
 
 # Presentation version archive
-presentation/version/
+presentation/version/*
+!presentation/version/MAPF_v15.pptx
