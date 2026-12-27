@@ -6,36 +6,35 @@ Danh mục dưới đây tổng hợp các ký hiệu toán học và từ viế
 \begin{table}[H]
 \centering
 \footnotesize
-\label{tab:notations}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Ký hiệu} & \textbf{Quy ước} \\ \hline
 $G=(V,E)$ & Đồ thị vô hướng, không trọng số với tập đỉnh $V$ và tập cạnh $E$. \\ \hline
-$A=\{a_1,\ldots,a_N\}$ & Tập $N$ tác tử trên đồ thị $G$, với $1\le N\le |V|$. \\ \hline
+$A=\{a_1,\ldots,a_N\}$ & Tập $N$ agent trên đồ thị $G$, với $1\le N\le |V|$. \\ \hline
 $S,\ G_{\mathrm{goal}}$ & Cấu hình xuất phát $(s_1,\ldots,s_N)$ và cấu hình đích $(g_1,\ldots,g_N)$. \\ \hline
 $Q_t \in V^N$ & Cấu hình của cả đội tại thời điểm $t$. \\ \hline
-$\pi_i,\ \pi_i[t]$ & Đường đi của tác tử $a_i$ và vị trí của tác tử đó tại thời điểm $t$. \\ \hline
+$\pi_i,\ \pi_i[t]$ & Đường đi của agent $a_i$ và vị trí của agent đó tại thời điểm $t$. \\ \hline
 $\mathrm{neigh}(v)$ & Tập các đỉnh kề với $v$. \\ \hline
-$d_G(u,v)$ & Độ dài đường đi ngắn nhất từ $u$ đến $v$ khi bỏ qua các tác tử khác. \\ \hline
+$d_G(u,v)$ & Độ dài đường đi ngắn nhất từ $u$ đến $v$ khi bỏ qua các agent khác. \\ \hline
 $\Delta(G),\ \mathrm{diam}(G)$ & Bậc lớn nhất và đường kính của đồ thị $G$. \\ \hline
-$p_i,\ \epsilon_i$ & Độ ưu tiên động và giá trị dùng để phân định thứ tự khi các tác tử có cùng mức ưu tiên trong PIBT. \\ \hline
-$C_i$, SoC, Makespan & Thời điểm hoàn thành của $a_i$, tổng chi phí $\sum_i C_i$ (Sum-of-Costs) và thời điểm hoàn thành của cả đội $\max_i C_i$. \\ \hline
-LB & Cận dưới của SoC, bằng $\sum_i d_G(s_i,g_i)$. \\ \hline
-SoL & Tổng mất mát (Sum-of-Loss), hàm mục tiêu của LaCAM$^*$. \\ \hline
-$w$ & Hệ số giới hạn chi phí nghiệm của EECBS so với chi phí tối ưu. \\ \hline
+$p_i,\ \epsilon_i$ & Độ ưu tiên động và giá trị phân định thứ tự (tie-break) khi các agent có cùng mức ưu tiên trong PIBT. \\ \hline
+$C_i$, SoC, Makespan & Thời điểm hoàn thành của $a_i$, Sum-of-Costs $\sum_i C_i$ và makespan $\max_i C_i$. \\ \hline
+LB & Lower bound của SoC, bằng $\sum_i d_G(s_i,g_i)$. \\ \hline
+SoL & Sum-of-Loss, hàm mục tiêu của LaCAM$^*$. \\ \hline
+$w$ & Hệ số giới hạn chi phí nghiệm (suboptimality factor) của EECBS so với chi phí tối ưu. \\ \hline
 $\alpha,\ R^2$ & Số mũ trong mô hình $T \propto N^\alpha$ và hệ số xác định của hồi quy log--log. Trong kiểm định thống kê, $\alpha$ là mức ý nghĩa. \\ \hline
 $\Gamma,\ \tau_j$ & Dòng đơn hàng và đơn thứ $j$ trong Lifelong MAPD. Mỗi đơn có điểm lấy, điểm giao và thời điểm phát sinh. \\ \hline
-MAPF & Tìm đường đa tác tử (Multi-Agent Path Finding). \\ \hline
-MAPD & Lấy và giao hàng đa tác tử (Multi-Agent Pickup and Delivery). \\ \hline
-BFS, DFS & Tìm kiếm theo chiều rộng và tìm kiếm theo chiều sâu. \\ \hline
-PIBT & Kế thừa ưu tiên và quay lui (Priority Inheritance with Backtracking). \\ \hline
-LaCAM, LaCAM$^*$ & Lazy Constraints Addition Search for MAPF và biến thể cải thiện nghiệm theo thời gian. \\ \hline
+MAPF & Multi-Agent Path Finding (tìm đường đa tác tử). \\ \hline
+MAPD & Multi-Agent Pickup and Delivery (lấy và giao hàng đa tác tử). \\ \hline
+BFS, DFS & Breadth-First Search và Depth-First Search. \\ \hline
+PIBT & Priority Inheritance with Backtracking. \\ \hline
+LaCAM, LaCAM$^*$ & Lazy Constraints Addition Search for MAPF và biến thể anytime cải thiện nghiệm theo thời gian. \\ \hline
 CBS, EECBS & Conflict-Based Search và Explicit Estimation CBS. \\ \hline
 TP & Token Passing, thuật toán điều phối dùng để đối chiếu trong MAPD. \\ \hline
-SR, IQR & Tỷ lệ thành công (Success Rate) và khoảng tứ phân vị (Interquartile Range). \\ \hline
+SR, IQR & Success Rate và Interquartile Range (khoảng tứ phân vị). \\ \hline
 Peak RSS & Dung lượng bộ nhớ vật lý lớn nhất mà tiến trình sử dụng (MB). \\ \hline
 \end{tabularx}
 \end{table}
 
-Trong suốt báo cáo, ký hiệu khoảng cách $d_G(u,v)$ luôn chỉ độ dài đường đi ngắn nhất trên đồ thị $G$ khi bỏ qua các tác tử khác. Các định nghĩa chi tiết về hàm mục tiêu và phép đo thực nghiệm được trình bày cụ thể ở Chương~\ref{chap:formulation}.
+Trong suốt báo cáo, ký hiệu khoảng cách $d_G(u,v)$ luôn chỉ độ dài đường đi ngắn nhất trên đồ thị $G$ khi bỏ qua các agent khác. Các định nghĩa chi tiết về hàm mục tiêu và phép đo thực nghiệm được trình bày cụ thể ở Chương~\ref{chap:formulation}.

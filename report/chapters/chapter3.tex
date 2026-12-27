@@ -4,14 +4,14 @@ Chương này trình bày cách PIBT và LaCAM tìm nghiệm trên cùng một v
 
 \section{PIBT và Swap Trick}
 \label{sec:pibt}
-PIBT (Priority Inheritance with Backtracking) lập kế hoạch cho từng bước đồng bộ. Ở mỗi bước, thuật toán gán vị trí kế tiếp cho từng tác tử theo thứ tự ưu tiên. Nếu ô được chọn có một tác tử chưa được gán nước đi, thuật toán tạm giữ ô đó và gọi đệ quy để tìm đường cho tác tử đang chiếm ô. Nếu lời gọi thất bại, thuật toán hủy yêu cầu giữ ô và thử ứng viên tiếp theo~\cite{okumura2022pibt}.
+PIBT (\textit{Priority Inheritance with Backtracking}) lập kế hoạch cho từng bước đồng bộ. Ở mỗi bước, thuật toán gán vị trí kế tiếp cho từng agent theo thứ tự ưu tiên. Nếu ô được chọn có một agent chưa được gán nước đi, thuật toán tạm giữ ô đó và gọi đệ quy để tìm đường cho agent đang chiếm ô. Nếu lời gọi thất bại, thuật toán hủy yêu cầu giữ ô và thử ứng viên tiếp theo~\cite{okumura2022pibt}.
 
 \subsection{Giả thiết và dữ liệu sử dụng}
-Gọi $G=(V,E)$ là đồ thị vị trí, $A=\{a_1,\ldots,a_N\}$ là tập tác tử, $\pi_i[t]$ là vị trí hiện tại của $a_i$ và $g_i$ là đích cố định của tác tử đó. PIBT sử dụng các dữ liệu và quy ước sau:
+Gọi $G=(V,E)$ là đồ thị vị trí, $A=\{a_1,\ldots,a_N\}$ là tập agent, $\pi_i[t]$ là vị trí hiện tại của $a_i$ và $g_i$ là đích cố định của agent đó. PIBT sử dụng các dữ liệu và quy ước sau:
 \begin{itemize}[leftmargin=*]
-\item Các tác tử di chuyển đồng bộ. Mỗi tác tử có thể đi sang đỉnh kề hoặc đứng yên. Các tác tử đứng ở những vị trí khác nhau.
-\item Với mỗi tác tử $a_i$, bảng khoảng cách $D_i(v)$ lưu khoảng cách ngắn nhất từ đỉnh $v$ đến đích $g_i$. Thuật toán tính bảng bằng BFS ngược từ đích và gán khoảng cách vô cùng cho các đỉnh không thể đến đích.
-\item Mỗi tác tử mang độ ưu tiên $p_i$ qua các bước và một giá trị cố định để phân định thứ tự khi hòa $\epsilon_i$. Tại bước mới, độ ưu tiên tạm thời là
+\item Các agent di chuyển đồng bộ. Mỗi agent có thể đi sang đỉnh kề hoặc đứng yên. Các agent đứng ở những vị trí khác nhau.
+\item Với mỗi agent $a_i$, bảng khoảng cách $D_i(v)$ lưu khoảng cách ngắn nhất từ đỉnh $v$ đến đích $g_i$. Thuật toán tính bảng bằng BFS ngược từ đích và gán khoảng cách vô cùng cho các đỉnh không thể đến đích.
+\item Mỗi agent mang độ ưu tiên $p_i$ qua các bước và một giá trị cố định để phân định thứ tự khi hòa (\textit{tie-break}) $\epsilon_i$. Tại thời điểm khởi tạo $t=0$, mỗi agent được gán $p_i = d_G(s_i, g_i) + \epsilon_i$ với $\epsilon_i = i/(N+1) \in (0, 1)$ đôi một phân biệt (khớp với Mục~\ref{sec:walkthrough-pibt} và Chương~\ref{chap:analysis}). Tại bước mới, độ ưu tiên tạm thời là
 \begin{equation}
  p_i' =
  \begin{cases}
@@ -19,16 +19,16 @@ Gọi $G=(V,E)$ là đồ thị vị trí, $A=\{a_1,\ldots,a_N\}$ là tập tác
  p_i+1, & \pi_i[t]\ne g_i.
  \end{cases}
 \end{equation}
-Thuật toán xử lý các tác tử theo thứ tự $p_i'$ giảm dần. Nếu hai tác tử có cùng độ ưu tiên, tác tử có mã nhỏ hơn được xử lý trước. Giá trị $\epsilon_i$ được mang theo cấu hình để tái lập thứ tự giữa các bước.
-\item Trong lúc xây dựng cấu hình kế tiếp, thuật toán duy trì bảng vị trí hiện tại (để biết ô đang bị tác tử nào chiếm) và bảng đặt chỗ cho bước kế tiếp. Một ô đã được đặt chỗ chỉ có thể được gán cho một tác tử.
-\item Mỗi tác tử có thể chờ hoặc đi đến một ô kề không có vật cản. PIBT xét các ô theo khoảng cách đến đích tăng dần. Nếu khoảng cách bằng nhau, thuật toán ưu tiên ô chưa có tác tử. Nếu vẫn hòa, thuật toán chọn ngẫu nhiên bằng bộ sinh số có giá trị khởi tạo (seed) xác định.
+Thuật toán xử lý các agent theo thứ tự $p_i'$ giảm dần. Vì các phần thập phân $\epsilon_i$ đôi một phân biệt và được bảo toàn khi cộng thêm $1$, các giá trị $p_i'$ luôn được sắp thứ tự nghiêm ngặt; quy tắc ưu tiên mã agent nhỏ hơn khi bằng nhau chỉ đóng vai trò dự phòng khi truyền vào các độ ưu tiên tùy chỉnh bằng nhau. Giá trị $\epsilon_i$ được mang theo cấu hình để tái lập thứ tự giữa các bước.
+\item Trong lúc xây dựng cấu hình kế tiếp, thuật toán duy trì bảng vị trí hiện tại (để biết ô đang bị agent nào chiếm) và bảng đặt chỗ cho bước kế tiếp. Một ô đã được đặt chỗ chỉ có thể được gán cho một agent.
+\item Mỗi agent có thể chờ hoặc đi đến một ô kề không có vật cản. PIBT xét các ô theo khoảng cách đến đích tăng dần. Nếu khoảng cách bằng nhau, thuật toán ưu tiên ô chưa có agent. Nếu vẫn hòa, thuật toán chọn ngẫu nhiên bằng bộ sinh số có giá trị seed xác định.
 \end{itemize}
 
 \subsection{Ý tưởng PIBT và Swap Trick}
 \begin{itemize}[leftmargin=*]
-\item \textbf{Kế thừa ưu tiên và quay lui.} Khi $a_i$ muốn vào ô của $a_j$ và $a_j$ chưa có nước đi, $a_j$ tạm kế thừa ưu tiên của $a_i$ để tìm ô khác. Nếu $a_j$ không thể nhường đường, $a_i$ hủy yêu cầu đặt chỗ và thử ô tiếp theo.
-\item \textbf{Swap Trick.} Trong hành lang hẹp, cơ chế này phát hiện hai tác tử cần đi qua nhau. Nếu có chỗ tránh, thuật toán đảo thứ tự xét ứng viên và có thể cho tác tử thứ hai đi vào ô mà tác tử thứ nhất vừa rời khỏi~\cite{okumura2023lacamstar}.
-\item \textbf{Giới hạn của Swap Trick.} Hai tác tử vẫn phải tránh va chạm ở từng bước. Chúng không được đổi chỗ trực tiếp trên cùng một cạnh trong một bước. Cơ chế này chỉ xử lý tình huống cục bộ và không bảo đảm tính đầy đủ.
+\item \textbf{Priority inheritance và backtracking.} Khi $a_i$ muốn vào ô của $a_j$ và $a_j$ chưa có nước đi, $a_j$ tạm kế thừa ưu tiên của $a_i$ để tìm ô khác. Nếu $a_j$ không thể nhường đường (backtracking), $a_i$ hủy yêu cầu đặt chỗ và thử ô tiếp theo.
+\item \textbf{Swap Trick.} Trong hành lang hẹp, cơ chế này phát hiện hai agent cần đi qua nhau. Nếu có chỗ tránh, thuật toán đảo thứ tự xét ứng viên và có thể cho agent thứ hai đi vào ô mà agent thứ nhất vừa rời khỏi~\cite{okumura2023lacamstar}.
+\item \textbf{Giới hạn của Swap Trick.} Hai agent vẫn phải tránh va chạm ở từng bước. Chúng không được đổi chỗ trực tiếp trên cùng một cạnh trong một bước. Cơ chế này chỉ xử lý tình huống cục bộ và không bảo đảm completeness.
 \end{itemize}
 
 \subsection{Mã giả}
@@ -37,69 +37,72 @@ Mã giả sau tóm lược một bước PIBT và thủ tục gán đệ quy. B�
 \begin{algorithm}[H]
 \small
 \caption{Một bước PIBT với tùy chọn Swap Trick}
-\KwIn{Current configuration $Q_t$, priorities $p_i$, fixed tie-break values $\epsilon_i$, distance tables $D_i$, swap flag}
+\label{alg:pibt-step}
+\KwIn{Current configuration $Q_t$, priorities $p_i$, tie-break values $\epsilon_i$, distance tables $D_i$, Swap Trick flag}
 \KwOut{Next configuration $Q_{t+1}$ and updated priorities $p_i'$}
 \ForEach{agent $a_i$}{
-    $p_i'\leftarrow\epsilon_i$ if $\pi_i[t]=g_i$, otherwise $p_i'\leftarrow p_i+1$\;
+    \lIf{$\pi_i[t]=g_i$}{$p_i'\leftarrow\epsilon_i$}\lElse{$p_i'\leftarrow p_i+1$}
 }
-Sort agents by decreasing $p_i'$, then by increasing agent ID\;
-Mark all agents unassigned; initialize the next-step reservation table as empty\;
+Sort agents in descending order of $p_i'$, breaking ties by ascending agent ID\;
+Mark all agents as unassigned; initialize an empty next-step reservation table\;
 \ForEach{agent $a_i$ in sorted order}{
-    \If{$a_i$ is unassigned}{Call \textsc{Assign}$(i,\bot)$\;}
+    \lIf{$a_i$ is unassigned}{call \textsc{Assign}$(i,\bot)$}
 }
-Validate positions, moves, vertex conflicts, and edge-swap conflicts\;
-\Return{$Q_{t+1}$ and $p_i'$}\;
+Validate positions, transitions, vertex conflicts, and edge-swap conflicts\;
+\Return{$Q_{t+1}$ \text{and} $p_i'$}\;
 \end{algorithm}
 
-Vòng lặp chính ở trên sắp xếp các tác tử theo độ ưu tiên giảm dần rồi lần lượt gọi thủ tục đệ quy \textsc{Assign}$(i,\bot)$ cho từng tác tử chưa có nước đi. Thủ tục \textsc{Assign} dưới đây xử lý việc chọn ô ứng viên, kế thừa ưu tiên khi gặp ô đang bị chiếm và quay lui nếu không thể nhường đường.
+Vòng lặp chính ở trên sắp xếp các agent theo độ ưu tiên giảm dần rồi lần lượt gọi thủ tục đệ quy \textsc{Assign}$(i,\bot)$ cho từng agent chưa có nước đi. Thủ tục \textsc{Assign} dưới đây xử lý việc chọn ô ứng viên, priority inheritance khi gặp ô đang bị chiếm và backtracking nếu không thể nhường đường.
 
 \begin{algorithm}[H]
 \small
 \caption{Thủ tục \textsc{Assign}$(i,\textit{parent})$ chọn nước đi cho $a_i$}
-\KwIn{Agent $a_i$ and its parent agent, if any}
-Generate legal neighboring cells and the wait action; sort by $(D_i(v),\text{occupied},\text{random tie-break key})$ in ascending order\;
-\If{Swap Trick is enabled and the detector reports a required, feasible swap}{
-    Store partner agent $j$; reverse the candidate order\;
+\label{alg:pibt-assign}
+\KwIn{Agent $a_i$ and parent agent $\textit{parent}$ (if any)}
+\KwOut{Success or failure in assigning a move to $a_i$}
+Generate valid neighbors and the wait action; sort in ascending order of $(D_i(v),\text{occupied},\text{random key})$\;
+\If{Swap Trick is enabled \And the swap detector reports a required and feasible swap}{
+    Record partner agent $j$; reverse the candidate list\;
 }
 \ForEach{candidate $v$ in order}{
-    \If{$v$ is already reserved or causes an edge-swap conflict with the parent or an assigned agent}{Continue to the next candidate\;}
-    Tentatively reserve $v$ for $a_i$; mark $a_i$ assigned\;
+    \lIf{$v$ is reserved \Or causes an edge-swap conflict with $\textit{parent}$ or an assigned agent}{\Continue}
+    Tentatively reserve $v$ for $a_i$; mark $a_i$ as assigned\;
     \If{$v$ is occupied by an unassigned agent $a_k\ne a_i$}{
         \If{\textsc{Assign}$(k,i)$ fails}{
-            Release $a_i$'s reservation of $v$; mark $a_i$ unassigned; clear its tentative move; preserve any wait reservation made by $a_k$\;
-            Continue to the next candidate\;
+            Release $a_i$'s reservation on $v$; mark $a_i$ as unassigned; clear its tentative move; keep $a_k$'s wait reservation (if any)\;
+            \Continue\;
         }
     }
-    \If{partner $j$ exists, $a_i$ selected the first reversed candidate, $a_i$ left its current cell, and that cell is unreserved}{Reserve $a_i$'s former cell for $a_j$ if $a_j$ is unassigned\;}
+    \lIf{partner $j$ exists, $a_i$ selects the first reversed candidate, $a_i$ leaves its current vertex, and that vertex is unreserved}{reserve $a_i$'s previous vertex for $a_j$ if $a_j$ is unassigned}
     \Return{success}\;
 }
-\If{$\textit{parent}=\bot$ and the current cell is reserved by a fixed constraint}{
-    \Return{failure}\;
-}
-Reserve the current cell for $a_i$ and assign the wait action\;
-\Return{failure to displace $a_i$}\;
+\lIf{$\textit{parent}=\bot$ \And the current vertex is locked by a fixed constraint}{\Return{failure}}
+Reserve the current vertex for $a_i$ and assign the wait action\;
+\Return{failure to push $a_i$}\;
 \end{algorithm}
 
-Trong mã giả, nếu tác tử bị đẩy không tìm được nước đi khác, nó có thể tự đặt chỗ đứng yên rồi báo rằng yêu cầu đẩy thất bại. Tác tử gọi quay lui chỉ gỡ đặt chỗ của chính mình, không xóa đặt chỗ chờ vừa tạo. PIBT tạo một cấu hình kế tiếp không va chạm cho mỗi bước, nhưng riêng việc lặp các bước PIBT không bảo đảm tìm được nghiệm cho mọi bài toán MAPF.
+\noindent\textbf{Lưu ý kỹ thuật.} Trong LaCAM, hàm \texttt{pibt\_step\_constrained} mở rộng \textsc{Assign} với tập ràng buộc cố định $C_{\text{next}}$ bằng cách đặt chỗ trước các ô đích của những agent đã bị cố định rồi mới chạy PIBT cho các agent còn lại. Điều kiện $\textit{parent}=\bot$ xử lý xung đột đứng yên ở mức gốc; nếu một agent bị đẩy đệ quy ($\textit{parent}\ne\bot$) có ô hiện tại bị khóa bởi ràng buộc cố định, bộ kiểm tra invariant sau bước đi sẽ phát hiện và loại bỏ nút tầng thấp trung gian không nhất quán đó một cách an toàn mà không ảnh hưởng tới tính \textit{completeness} ở độ sâu~$N$ (khi toàn bộ $N$ agent đều đã được cố định).
+
+Trong mã giả, nếu agent bị đẩy không tìm được nước đi khác, nó có thể tự đặt chỗ đứng yên rồi báo rằng yêu cầu đẩy thất bại. Agent gọi backtracking chỉ gỡ đặt chỗ của chính mình, không xóa đặt chỗ chờ vừa tạo. PIBT tạo một cấu hình kế tiếp không va chạm cho mỗi bước, nhưng riêng việc lặp các bước PIBT không bảo đảm completeness cho mọi bài toán MAPF.
 
 \section{LaCAM}
 \label{sec:lacam}
-LaCAM (\textit{Lazy Constraints Addition Search for MAPF})~\cite{okumura2023lacam} tìm kiếm trên không gian cấu hình của cả đội theo hai tầng. Tầng cao duyệt các cấu hình theo chiều sâu (DFS). Tầng thấp bổ sung ràng buộc khi cần và dùng PIBT để đề xuất cấu hình kế tiếp. Nhờ đó, thuật toán có thể tìm được bước đi hợp lệ trước khi phải liệt kê hết các tổ hợp hành động.
+LaCAM (\textit{Lazy Constraints Addition Search for MAPF})~\cite{okumura2023lacam} tìm kiếm trên không gian cấu hình của cả đội theo hai tầng. Tầng cao duyệt các cấu hình theo DFS. Tầng thấp bổ sung ràng buộc khi cần và dùng PIBT để đề xuất cấu hình kế tiếp. Nhờ đó, thuật toán có thể tìm được bước đi hợp lệ trước khi phải liệt kê hết các tổ hợp hành động.
 
 \subsection{Giả thiết và dữ liệu sử dụng}
-LaCAM nhận đồ thị $G=(V,E)$, cấu hình xuất phát $S$ và cấu hình đích $G_{\mathrm{goal}}$. Trước khi tìm kiếm, thuật toán kiểm tra $d_G(s_i,g_i)<\infty$ với mọi tác tử. Thuật toán trả về quỹ đạo hợp lệ nếu tìm được đường tới đích và báo thất bại nếu hết thời gian hoặc đã xét hết các nhánh. Quá trình tìm kiếm sử dụng ba cấu trúc dữ liệu chính.
+LaCAM nhận đồ thị $G=(V,E)$, cấu hình xuất phát $S$ và cấu hình đích $G_{\mathrm{goal}}$. Trước khi tìm kiếm, thuật toán kiểm tra $d_G(s_i,g_i)<\infty$ với mọi agent. Thuật toán trả về quỹ đạo hợp lệ nếu tìm được đường tới đích và báo thất bại nếu hết thời gian hoặc đã xét hết các nhánh. Quá trình tìm kiếm sử dụng ba cấu trúc dữ liệu chính.
 \begin{itemize}[leftmargin=*]
 \item \textbf{Nút tầng cao (\texttt{HNode})} lưu cấu hình hiện tại, nút cha để truy vết và hàng đợi các nút tầng thấp cần xét.
-\item \textbf{Nút tầng thấp (\texttt{LNode})} biểu diễn một ràng buộc $(a_i,u)$ yêu cầu tác tử $a_i$ đến $u$ ở bước kế tiếp. Đường từ gốc tới nút này xác định tập ràng buộc cần thỏa.
-\item \textbf{Tập cấu hình đã thăm (\texttt{explored})} sử dụng hàm băm Zobrist để phát hiện cấu hình lặp. Khi hai mã băm trùng nhau, thuật toán so sánh trực tiếp hai cấu hình~\cite{zobrist1970}.
+\item \textbf{Nút tầng thấp (\texttt{LNode})} biểu diễn một ràng buộc $(a_i,u)$ yêu cầu agent $a_i$ đến $u$ ở bước kế tiếp. Đường từ gốc tới nút này xác định tập ràng buộc cần thỏa.
+\item \textbf{Tập cấu hình đã thăm (\texttt{explored})} sử dụng Zobrist hashing để phát hiện cấu hình lặp. Khi hai mã băm trùng nhau, thuật toán so sánh trực tiếp hai cấu hình~\cite{zobrist1970}.
 \end{itemize}
 
 \subsection{Ý tưởng LaCAM}
-Với $N$ tác tử, số tổ hợp hành động có thể lên tới $(\Delta(G)+1)^N$. LaCAM xét các tổ hợp này theo ba bước.
+Với $N$ agent, số tổ hợp hành động có thể lên tới $(\Delta(G)+1)^N$. LaCAM xét các tổ hợp này theo ba bước.
 \begin{itemize}[leftmargin=*]
-\item \textbf{Tìm kiếm ở tầng cao.} LaCAM dùng ngăn xếp để duyệt các cấu hình theo chiều sâu. PIBT đề xuất cấu hình kế tiếp để LaCAM ưu tiên thử nhánh có triển vọng.
-\item \textbf{Bổ sung ràng buộc khi cần.} Ban đầu, mỗi cấu hình có tập ràng buộc rỗng. Khi phải thử nhánh khác, LaCAM ấn định nước đi cho từng tác tử theo thứ tự ưu tiên và loại ngay các lựa chọn gây va chạm đỉnh hoặc hoán đổi cạnh.
-\item \textbf{Sinh và kiểm tra bước đi.} PIBT chọn nước đi cho các tác tử còn lại theo các ràng buộc đã có. LaCAM chỉ đưa cấu hình hợp lệ và chưa từng thăm vào ngăn xếp.
+\item \textbf{Tìm kiếm ở tầng cao.} LaCAM dùng ngăn xếp để duyệt các cấu hình theo DFS. PIBT đề xuất cấu hình kế tiếp để LaCAM ưu tiên thử nhánh có triển vọng.
+\item \textbf{Bổ sung ràng buộc khi cần.} Ban đầu, mỗi cấu hình có tập ràng buộc rỗng. Khi phải thử nhánh khác, LaCAM ấn định nước đi cho từng agent theo thứ tự ưu tiên và loại ngay các lựa chọn gây vertex conflict hoặc edge-swap conflict.
+\item \textbf{Sinh và kiểm tra bước đi.} PIBT chọn nước đi cho các agent còn lại theo các ràng buộc đã có. LaCAM chỉ đưa cấu hình hợp lệ và chưa từng thăm vào ngăn xếp.
 \end{itemize}
 
 Hình~\ref{fig:lacam-overview} minh họa quá trình tìm kiếm trên đồ thị bốn đỉnh $a,b,c,d$. Ở bước 2 và 3, LaCAM gặp lại cấu hình đã thăm. Ở bước 4, ràng buộc \textit{1c} không dẫn đến cấu hình hợp lệ (dấu $\times$). Đến bước 5, ràng buộc \textit{1d} cho phép LaCAM đi sâu hơn từ một cấu hình mới.
@@ -107,11 +110,11 @@ Hình~\ref{fig:lacam-overview} minh họa quá trình tìm kiếm trên đồ th
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{lacam_fig1.png}
-\caption[Ví dụ chạy LaCAM với hai tác tử]{Ví dụ chạy LaCAM với hai tác tử, trích từ Hình~1 của Okumura~\cite{okumura2023lacam}. Mũi tên cam chỉ thứ tự tìm kiếm, mũi tên xanh biểu thị ràng buộc. Nút tầng thấp đang xét có màu đen, các nút đã duyệt có màu xám.}
+\caption[Ví dụ chạy LaCAM với hai agent]{Ví dụ chạy LaCAM với hai agent, trích từ Hình~1 của Okumura~\cite{okumura2023lacam}. Mũi tên cam chỉ thứ tự tìm kiếm, mũi tên xanh biểu thị ràng buộc. Nút tầng thấp đang xét có màu đen, các nút đã duyệt có màu xám.}
 \label{fig:lacam-overview}
 \end{figure}
 
-Như minh họa trong Hình~\ref{fig:lacam-overview}, việc chỉ mở rộng cây ràng buộc khi cần giúp LaCAM tránh phát sinh toàn bộ tổ hợp hành động ngay từ đầu. Nhờ kết hợp kiểm tra trùng lặp cấu hình với cơ chế đề xuất bước đi của PIBT, thuật toán có thể nhanh chóng thoát khỏi các nhánh bế tắc cục bộ.
+Như minh họa trong Hình~\ref{fig:lacam-overview}, việc chỉ mở rộng cây ràng buộc khi cần giúp LaCAM tránh phát sinh toàn bộ tổ hợp hành động ngay từ đầu. Nhờ kết hợp kiểm tra trùng lặp cấu hình với cơ chế đề xuất bước đi của PIBT, thuật toán có thể nhanh chóng thoát khỏi các nhánh deadlock hoặc livelock cục bộ.
 
 \subsection{Mã giả}
 Thuật toán~\ref{alg:lacam} mô tả vòng lặp tìm kiếm chính. Thuật toán~\ref{alg:lacam-lnode} trình bày cách mở rộng cây ràng buộc ở tầng thấp~\cite{okumura2023lacam}.
@@ -120,39 +123,39 @@ Thuật toán~\ref{alg:lacam} mô tả vòng lặp tìm kiếm chính. Thuật t
 \small
 \caption{Tìm kiếm theo chiều sâu ở tầng cao của LaCAM}
 \label{alg:lacam}
-\KwIn{$G$, $\{d_G(\cdot,g_i)\}$, $S$, $G_{\text{goal}}$, time limit $t_{\max}$, RNG}
+\KwIn{$G$, $\{d_G(\cdot,g_i)\}$, $S$, $G_{\text{goal}}$, time limit $t_{\max}$, $\text{RNG}$}
 \KwOut{Valid trajectory $\Pi$ or \texttt{Failure}}
-\If{$\exists i : d_G(s_i, g_i) = \infty$}{\Return \texttt{Failure}\;}
+\lIf{$\exists i : d_G(s_i, g_i) = \infty$}{\Return \texttt{Failure}}
 $C_0 \leftarrow \text{\texttt{make\_initial\_config}}(S, \{d_G\})$;\quad $H_0 \leftarrow \text{\texttt{HNode}}(C_0, G_{\text{goal}}, \emptyset)$\;
 $\text{open} \leftarrow \text{Stack}(H_0)$;\quad $\text{explored} \leftarrow \{S\}$\;
-\While{$\text{open} \neq \emptyset$ \textbf{and} $\text{elapsed} < t_{\max}$}{
+\While{$\text{open} \neq \emptyset$ \And $\text{elapsed} < t_{\max}$}{
   $H \leftarrow \text{open.top}()$\;
-  \If{$H.C.\text{pos} = G_{\text{goal}}$}{\Return \texttt{backtrack\_trajectory}($H$)\;}
-  \If{$H.\text{\texttt{tree\_empty}}()$}{$H.\text{\texttt{release\_lowlevel\_tree}}()$;\quad $\text{open.pop}()$;\quad \textbf{continue}\;}
-  $L \leftarrow H.\text{\texttt{get\_next\_lowlevel\_node}}(G, \text{RNG})$ \tcp*{Alg.~\ref{alg:lacam-lnode}}
+  \lIf{$H.C.\text{pos} = G_{\text{goal}}$}{\Return \texttt{backtrack\_trajectory}($H$)}
+  \If{$H.\text{\texttt{tree\_empty}}()$}{$H.\text{\texttt{release\_lowlevel\_tree}}()$;\quad $\text{open.pop}()$;\quad \Continue\;}
+  $L \leftarrow H.\text{\texttt{get\_next\_lowlevel\_node}}(G, \text{RNG})$ \tcp*{Algorithm~\ref{alg:lacam-lnode}}
   \texttt{extract\_constraints}($L, N, C_{\text{next}}$)\;
   $ok \leftarrow \text{\texttt{pibt\_step\_constrained}}(G, \{d_G\}, H.C, C_{\text{next}}, \text{RNG}, C_{\text{child}})$\;
-  \If{\textbf{not} $ok$ \textbf{or} $C_{\text{child}}.\text{pos} \in \text{explored}$}{\textbf{continue}\;}
+  \lIf{\Not $ok$ \Or $C_{\text{child}}.\text{pos} \in \text{explored}$}{\Continue}
   $H_{\text{child}} \leftarrow \text{\texttt{HNode}}(C_{\text{child}}, G_{\text{goal}}, H)$;\quad $\text{explored.insert}(C_{\text{child}}.\text{pos})$;\quad $\text{open.push}(H_{\text{child}})$\;
 }
 \Return \texttt{Failure}\;
 \end{algorithm}
 
-Ở mỗi vòng lặp của Thuật toán~\ref{alg:lacam}, nút tầng cao $H$ ở đỉnh ngăn xếp lấy nút tầng thấp $L$ tiếp theo từ hàng đợi của nó để trích xuất tập ràng buộc cho bước kế tiếp. Cơ chế sinh và mở rộng dần các nút tầng thấp này được trình bày chi tiết trong Thuật toán~\ref{alg:lacam-lnode}.
+Khác với bản gốc của Okumura~\cite{okumura2023lacam} có tái chèn nút đã thăm vào ngăn xếp (\textit{node reinsertion}: đẩy lại $\text{explored}[C_{\text{child}}.\text{pos}]$ vào $\text{open}$) để thoát chu trình ở nhánh sâu, bản \texttt{tv2\_lacam} cài đặt DFS thuần không tái chèn (\texttt{if} $C_{\text{child}}.\text{pos}\in\text{explored}$ \texttt{then continue}) nhằm giữ ngăn xếp gọn nhẹ và tách bạch với cơ chế tái chèn ngẫu nhiên của LaCAM3 (ảnh hưởng của lựa chọn này được phân tích ở Chương~\ref{chap:analysis} và~\ref{chap:experiments}). Ở mỗi vòng lặp của Thuật toán~\ref{alg:lacam}, nút tầng cao $H$ ở đỉnh ngăn xếp lấy nút tầng thấp $L$ tiếp theo từ hàng đợi của nó để trích xuất tập ràng buộc cho bước kế tiếp. Cơ chế sinh và mở rộng dần các nút tầng thấp này được trình bày chi tiết trong Thuật toán~\ref{alg:lacam-lnode}.
 
 \begin{algorithm}[H]
 \small
 \caption{Mở rộng ràng buộc ở tầng thấp khi cần}
 \label{alg:lacam-lnode}
-\KwIn{High-level node $H$, graph $G$, RNG}
+\KwIn{High-level node $H$, graph $G$, $\text{RNG}$}
 \KwOut{Next low-level node $L$, or $\emptyset$ if $H.\text{tree}$ is empty}
-\If{$H.\text{tree} = \emptyset$}{\Return $\emptyset$\;}
+\lIf{$H.\text{tree} = \emptyset$}{\Return $\emptyset$}
 $L \leftarrow H.\text{tree.front}()$;\quad $H.\text{tree.pop}()$\;
 \If{$L.\text{depth} < N$}{
   $a \leftarrow H.\text{order}[L.\text{depth}]$;\quad $U \leftarrow \mathrm{neigh}(H.C.\text{pos}[a]) \cup \{H.C.\text{pos}[a]\}$\;
   \texttt{shuffle}($U, \text{RNG}$)\;
   \ForEach{$u \in U$}{
-    \If{\textbf{not} \texttt{conflicts\_with\_ancestors}($L, H.C.\text{pos}, a, u$)}{
+    \If{\Not \texttt{conflicts\_with\_ancestors}($L, H.C.\text{pos}, a, u$)}{
       $H.\text{tree.push}\bigl(\text{\texttt{LNode}}(L, a, u, L.\text{depth}+1)\bigr)$\;
     }
   }
@@ -160,7 +163,7 @@ $L \leftarrow H.\text{tree.front}()$;\quad $H.\text{tree.pop}()$\;
 \Return $L$\;
 \end{algorithm}
 
-Nhờ thứ tự duyệt theo chiều rộng trên cây ràng buộc của mỗi nút tầng cao, Thuật toán~\ref{alg:lacam-lnode} ưu tiên thử các nút ít ràng buộc trước khi áp đặt thêm ràng buộc cho các tác tử tiếp theo. Khi toàn bộ hàng đợi tầng thấp của một nút $H$ đã cạn mà chưa tìm thấy đường tới đích, Thuật toán~\ref{alg:lacam} giải phóng cây ràng buộc của $H$ và quay lui sang nhánh khác trên ngăn xếp.
+Nhờ thứ tự duyệt theo BFS trên cây ràng buộc của mỗi nút tầng cao, Thuật toán~\ref{alg:lacam-lnode} ưu tiên thử các nút ít ràng buộc trước khi áp đặt thêm ràng buộc cho các agent tiếp theo. Khi toàn bộ hàng đợi tầng thấp của một nút $H$ đã cạn mà chưa tìm thấy đường tới đích, Thuật toán~\ref{alg:lacam} giải phóng cây ràng buộc của $H$ và thực hiện backtracking sang nhánh khác trên ngăn xếp.
 
 \section{Ví dụ từng bước trên lưới \texorpdfstring{$8\times8$}{8x8}}
 \label{sec:example-walkthrough}
@@ -168,26 +171,27 @@ Nhờ thứ tự duyệt theo chiều rộng trên cây ràng buộc của mỗi
 Cả ba thuật toán dùng lưới ở Hình~\ref{fig:example-grid} và các cặp vị trí trong Bảng~\ref{tab:example-start}. Với đầu vào này, chúng cho cùng chuỗi cấu hình trong Bảng~\ref{tab:walkthrough-configs}. Bộ kiểm định độc lập đã kiểm tra cả năm quy tắc ở Chương~\ref{chap:formulation}.
 
 \subsection{Các bước của PIBT}
-Ví dụ dùng seed $1$ và tắt Swap Trick. Với $\epsilon_i=i/11$ và $p_i=d_G(s_i,g_i)+\epsilon_i$, thứ tự xử lý ban đầu là $a_{10},a_6,a_2,a_8,a_4,a_7,a_3,a_9,a_5,a_1$. Nếu hai tác tử cách đích một khoảng bằng nhau, tác tử có $\epsilon_i$ lớn hơn được xét trước.
+\label{sec:walkthrough-pibt}
+Ví dụ dùng seed $1$ và tắt Swap Trick. Với $\epsilon_i=i/11$ và $p_i=d_G(s_i,g_i)+\epsilon_i$, thứ tự xử lý ban đầu là $a_{10},a_6,a_2,a_8,a_4,a_7,a_3,a_9,a_5,a_1$. Nếu hai agent cách đích một khoảng bằng nhau, agent có $\epsilon_i$ lớn hơn được xét trước.
 
-Ở bước $t=0\to1$, cả $a_6$ và $a_8$ đều muốn vào ô $(5,2)$. Vì $a_6$ được xét trước và đã giữ ô này, $a_8$ phải chờ tại $(5,1)$. Ở bước tiếp theo, $a_6$ di chuyển đến $(6,2)$ và $a_8$ đi vào ô $(5,2)$ vừa được giải phóng. Hai tác tử đi nối đuôi nên không xảy ra va chạm. Cả đội đến đích ở cấu hình $Q_4$ mà không cần đẩy tác tử khác hay quay lui.
+Ở bước $t=0\to1$, cả $a_6$ và $a_8$ đều muốn vào ô $(5,2)$. Vì $a_6$ được xét trước và đã giữ ô này, $a_8$ phải chờ tại $(5,1)$. Ở bước tiếp theo, $a_6$ di chuyển đến $(6,2)$ và $a_8$ đi vào ô $(5,2)$ vừa được giải phóng. Hai agent đi nối đuôi nên không xảy ra va chạm. Cả đội đến đích ở cấu hình $Q_4$ mà không cần đẩy agent khác hay backtracking.
 
 \subsection{Các bước của LaCAM}
 LaCAM dùng cùng seed và thứ tự ưu tiên ban đầu như PIBT. Thuật toán đưa nút gốc $H_0$ vào ngăn xếp \texttt{open} và cấu hình $Q_0$ vào tập \texttt{explored}.
 
-Khi lấy nút gốc tầng thấp $L_0$ ra khỏi hàng đợi, LaCAM tạo ba nút con ứng với ba lựa chọn của $a_{10}$. Vì $L_0$ chưa có ràng buộc, PIBT đề xuất ngay cấu hình $Q_1$ với $a_8$ chờ tại $(5,1)$. LaCAM ghi nhận cấu hình mới và đưa $H_1$ vào ngăn xếp. Nhánh DFS đầu tiên đi đến $H_4$ với $Q_4=G_{\mathrm{goal}}$. Trong lượt chạy này, LaCAM tạo 5 nút tầng cao, 17 nút tầng thấp và gọi thủ tục gán của PIBT 40 lần, không cần quay lui ở tầng cao.
+Khi lấy nút gốc tầng thấp $L_0$ ra khỏi hàng đợi, LaCAM tạo ba nút con ứng với ba lựa chọn của $a_{10}$. Vì $L_0$ chưa có ràng buộc, PIBT đề xuất ngay cấu hình $Q_1$ với $a_8$ chờ tại $(5,1)$. LaCAM ghi nhận cấu hình mới và đưa $H_1$ vào ngăn xếp. Nhánh DFS đầu tiên đi đến $H_4$ với $Q_4=G_{\mathrm{goal}}$. Trong lượt chạy này, LaCAM tạo 5 nút tầng cao, 17 nút tầng thấp và gọi thủ tục gán của PIBT 40 lần, không cần backtracking ở tầng cao.
 
 \subsection{Minh họa EECBS}
 Với $w=1{,}2$, EECBS~\cite{li2021eecbs} bắt đầu từ các đường đi riêng lẻ có tổng chi phí 25. Ba xung đột ban đầu đều liên quan đến $a_8$. EECBS phân nhánh trên cây ràng buộc để loại bỏ các xung đột và tìm được nghiệm có $\mathrm{SoC}=26$.
 
-Có thể kiểm tra tính tối ưu của nghiệm này ngay trên lưới. Để đạt $\mathrm{LB}=25$, mọi tác tử đều phải đi theo đường ngắn nhất. Cả $a_6$ lẫn $a_8$ khi đó đều phải vào ô $(5,2)$ ở bước đầu tiên, vi phạm quy tắc tránh va chạm đỉnh. Do chi phí là số nguyên, mọi nghiệm hợp lệ đều có chi phí ít nhất là 26.
+Có thể kiểm tra tính tối ưu của nghiệm này ngay trên lưới. Để đạt $\mathrm{LB}=25$, mọi agent đều phải đi theo đường ngắn nhất. Cả $a_6$ lẫn $a_8$ khi đó đều phải vào ô $(5,2)$ ở bước đầu tiên, vi phạm quy tắc tránh vertex conflict. Do chi phí là số nguyên, mọi nghiệm hợp lệ đều có chi phí ít nhất là 26.
 
 \subsection{Cấu hình và chi phí theo từng bước}
 Bảng~\ref{tab:walkthrough-configs} cho thấy chỉ $a_8$ cần thêm một bước so với khoảng cách ngắn nhất. Vì vậy, cả ba thuật toán đều có $\mathrm{SoC}=26$ và makespan bằng 4 (Bảng~\ref{tab:walkthrough-summary}).
 
 \begin{table}[H]
 \centering
-\caption[Chuỗi cấu hình của 10 tác tử trên lưới $8\times8$]{Chuỗi cấu hình từ $Q_0$ đến $Q_4$ của PIBT, LaCAM và EECBS. Hàng cuối ghi thời điểm hoàn thành của từng tác tử.}
+\caption[Chuỗi cấu hình của 10 agent trên lưới $8\times8$]{Chuỗi cấu hình từ $Q_0$ đến $Q_4$ của PIBT, LaCAM và EECBS. Hàng cuối ghi thời điểm hoàn thành của từng agent.}
 \label{tab:walkthrough-configs}
 \scriptsize
 \renewcommand{\arraystretch}{1.15}
@@ -203,42 +207,42 @@ $C_i$ & $1$ & $4$ & $2$ & $3$ & $1$ & $4$ & $2$ & $4$ & $1$ & $4$ \\ \hline
 \end{tabular}
 \end{table}
 
-Từ chuỗi cấu hình $Q_0 \to Q_4$ trong Bảng~\ref{tab:walkthrough-configs}, có thể tính trực tiếp thời điểm hoàn thành $C_i$ của từng tác tử và tổng hợp thành các chỉ số hiệu năng chung. Bảng~\ref{tab:walkthrough-summary} đối chiếu tổng chi phí, makespan và diễn biến chính của PIBT, LaCAM và EECBS trên ví dụ này.
+Từ chuỗi cấu hình $Q_0 \to Q_4$ trong Bảng~\ref{tab:walkthrough-configs}, có thể tính trực tiếp thời điểm hoàn thành $C_i$ của từng agent và tổng hợp thành các chỉ số hiệu năng chung. Bảng~\ref{tab:walkthrough-summary} đối chiếu SoC, makespan và diễn biến chính của PIBT, LaCAM và EECBS trên ví dụ này.
 
 \begin{table}[H]
 \centering
-\caption{Tổng chi phí và thời gian hoàn thành trên lưới $8\times8$ với $\mathrm{LB}=25$.}
+\caption{SoC và makespan trên lưới $8\times8$ với $\mathrm{LB}=25$.}
 \label{tab:walkthrough-summary}
 \small
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{|l|c|c|c|Y|}\hline
 \textbf{Giải thuật} & \textbf{SoC} & \textbf{Makespan} & \textbf{SoC/LB} & \textbf{Diễn biến chính} \\ \hline
-PIBT & $26$ & $4$ & $1{,}04$ & Không cần đẩy tác tử khác hay quay lui. $a_8$ chờ $a_6$ tại $(5,1)$ ở $t=1$. \\ \hline
-LaCAM & $26$ & $4$ & $1{,}04$ & Không cần quay lui ở tầng cao. $a_8$ nhường $a_6$ ở $t=1$. \\ \hline
+PIBT & $26$ & $4$ & $1{,}04$ & Không cần đẩy agent khác hay backtracking. $a_8$ chờ $a_6$ tại $(5,1)$ ở $t=1$. \\ \hline
+LaCAM & $26$ & $4$ & $1{,}04$ & Không cần backtracking ở tầng cao. $a_8$ nhường $a_6$ ở $t=1$. \\ \hline
 EECBS ($w=1{,}2$) & $26$ & $4$ & $1{,}04$ & Mở các nút 0, 1, 2 và 5 của cây ràng buộc (CT), rồi tìm được nghiệm tối ưu tại nút 8. \\ \hline
 \end{tabularx}
 \end{table}
 
-Kết quả trong Bảng~\ref{tab:walkthrough-summary} cho thấy trên các bài toán ít xung đột cục bộ, PIBT và LaCAM có thể đạt nghiệm tối ưu $\mathrm{SoC}=26$ tương đương EECBS mà không cần quay lui phức tạp. Tuy nhiên, khi mật độ tác tử tăng hoặc xuất hiện nút thắt hẹp, cơ chế tìm kiếm tầng cao của LaCAM và khả năng cải thiện nghiệm theo thời gian của LaCAM$^*$ trở nên cần thiết hơn.
+Kết quả trong Bảng~\ref{tab:walkthrough-summary} cho thấy trên các bài toán ít xung đột cục bộ, PIBT và LaCAM có thể đạt nghiệm tối ưu $\mathrm{SoC}=26$ tương đương EECBS mà không cần backtracking phức tạp. Tuy nhiên, khi mật độ agent tăng hoặc xuất hiện nút thắt hẹp, cơ chế tìm kiếm tầng cao của LaCAM và khả năng cải thiện nghiệm anytime của LaCAM$^*$ trở nên cần thiết hơn.
 
 \section{\texorpdfstring{LaCAM$^*$}{LaCAM*} và kiến trúc hệ thống}
 \label{sec:lacamstar}
 
-\subsection{Cải thiện nghiệm theo thời gian trong \texorpdfstring{LaCAM$^*$}{LaCAM*}}
+\subsection{Cải thiện nghiệm anytime trong \texorpdfstring{LaCAM$^*$}{LaCAM*}}
 LaCAM dừng khi tìm được đường đi hợp lệ đầu tiên đến $G_{\mathrm{goal}}$. LaCAM$^*$~\cite{okumura2023lacamstar} cũng dùng cấu trúc hai tầng để tìm nghiệm đầu tiên, sau đó lưu nghiệm tốt nhất và tiếp tục tìm nghiệm có chi phí thấp hơn trong thời gian còn lại. Đây là đặc trưng của thuật toán \textit{anytime}.
 
 Mỗi nút tầng cao $H$ lưu chi phí đã đi $g(H)$ và ước lượng chi phí còn lại $h(H)=\sum_{i=1}^{N}d_G(H.Q[i],g_i)$. Khi đã có nghiệm tại $H_{\mathrm{goal}}$, thuật toán loại những nhánh có $g(H)+h(H)\ge g(H_{\mathrm{goal}})$ vì chúng không thể cải thiện nghiệm hiện tại.
 
-LaCAM$^*$ lưu các cạnh đã phát hiện giữa các cấu hình. Khi tìm được đường có chi phí thấp hơn đến một cấu hình đã thăm, thuật toán cập nhật con trỏ cha của nút tương ứng (\textit{rewiring}). Sau đó, thuật toán lan truyền chi phí mới tới các nút có thể đi đến từ nút này theo nguyên tắc của Dijkstra (Hình~\ref{fig:lacamstar-rewire}).
+LaCAM$^*$ lưu các cạnh đã phát hiện giữa các cấu hình. Khi tìm được đường có chi phí thấp hơn đến một cấu hình đã thăm, thuật toán cập nhật nút cha của nút tương ứng (\textit{rewiring}). Sau đó, thuật toán lan truyền chi phí mới tới các nút có thể đi đến từ nút này theo nguyên tắc của Dijkstra (Hình~\ref{fig:lacamstar-rewire}).
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{lacamstar_fig4.png}
-\caption[Cập nhật con trỏ cha và chi phí trong LaCAM$^*$]{Cập nhật chi phí trong LaCAM$^*$, trích từ Hình~4 của Okumura~\cite{okumura2023lacamstar}. Mỗi vòng tròn biểu thị một cấu hình với chi phí $g$ tính theo makespan. Mũi tên liền chỉ nút cha, mũi tên đứt chỉ quan hệ kề. Khi phát hiện cạnh mới ở hình bên trái, thuật toán cập nhật con trỏ cha và giảm $g$ tại các nút màu đỏ ở hình bên phải.}
+\caption[Cơ chế rewiring và cập nhật chi phí trong LaCAM$^*$]{Cơ chế rewiring và cập nhật chi phí trong LaCAM$^*$, trích từ Hình~4 của Okumura~\cite{okumura2023lacamstar}. Hình gốc minh họa rewiring bằng ví dụ chi phí $g$ theo makespan, trong khi LaCAM$^*$ tối ưu Sum-of-Loss (SoL) tích lũy mất mát từng bước vào $g(H)$ kết hợp với admissible heuristic $h(H)=\sum_{i=1}^{N} d_G(H.Q[i], g_i)$. Mũi tên liền chỉ nút cha, mũi tên đứt chỉ quan hệ kề; khi phát hiện cạnh mới ở hình bên trái, thuật toán cập nhật nút cha và giảm $g$ tại các nút màu đỏ ở hình bên phải.}
 \label{fig:lacamstar-rewire}
 \end{figure}
 
-LaCAM$^*$ tối ưu tổng mất mát (SoL). Ở mỗi bước, tác tử đứng yên tại đích đóng góp 0 vào SoL, các tác tử còn lại đóng góp 1 mỗi tác tử~\cite{okumura2023lacamstar}. Bản LaCAM3~\cite{okumura2024lacam3} còn hỗ trợ phân tán đường đi ban đầu (\textit{scatter}), cải thiện nghiệm bằng tìm kiếm lân cận lớn (LNS) và chèn ngẫu nhiên nút đã thăm trở lại danh sách mở.
+LaCAM$^*$ tối ưu Sum-of-Loss (SoL). Ở mỗi bước, agent đứng yên tại đích đóng góp 0 vào SoL, các agent còn lại đóng góp 1 mỗi agent~\cite{okumura2023lacamstar}. Bản LaCAM3~\cite{okumura2024lacam3} còn hỗ trợ phân tán đường đi ban đầu (\textit{scatter}), cải thiện nghiệm bằng Large Neighborhood Search (LNS) và chèn ngẫu nhiên nút đã thăm trở lại danh sách mở.
 
 Nhóm dùng bản LaCAM3 tham chiếu của Okumura~\cite{okumura2024lacam3} để đánh giá LaCAM$^*$ ở Chương~\ref{chap:experiments}. Bộ giải chạy đơn luồng và ghi nhận chi phí sau mỗi $0{,}2$~s với hai giới hạn thời gian là 10~s (\texttt{lacam3\_lacam\_star\_t10}) và 1~s (\texttt{lacam3\_lacam\_star\_t1}).
 

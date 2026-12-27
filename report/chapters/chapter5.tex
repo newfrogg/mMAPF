@@ -7,7 +7,7 @@ Trong MAPF one-shot, mỗi tác tử có một đích cố định. Trong kho t�
 \label{sec:lifelong-model}
 
 \subsection{Bản đồ kho và chức năng của từng loại ô}
-Bản đồ \texttt{warehouse.map} là lưới bốn hướng gồm $35\times21=735$ ô. Trong đó, 100 ô kệ hàng được bố trí thành 5 hàng, mỗi hàng có 2 dãy kệ. Phần còn lại gồm 635 ô tạo thành một vùng liên thông không có ngõ cụt bậc~1. Tệp \texttt{warehouse.map.pd} quy định chức năng của từng ô như trong Bảng~\ref{tab:warehouse-pd} và Hình~\ref{fig:warehouse-pd}.
+Bản đồ \texttt{warehouse.map} là lưới bốn hướng gồm $35\times21=735$ ô. Trong đó, 100 ô kệ hàng được bố trí thành 5 hàng, mỗi hàng có 2 dãy kệ. Phần còn lại gồm 635 ô tạo thành một vùng liên thông không có ngõ cụt bậc~1 ($\delta(G)\ge 2$). Tệp \texttt{warehouse.map.pd} quy định chức năng của từng ô như trong Bảng~\ref{tab:warehouse-pd} và Hình~\ref{fig:warehouse-pd}.
 
 \begin{table}[H]
 \centering
@@ -82,8 +82,8 @@ Với tần suất $f\ge0$ và giới hạn $K_{\max}$, số đơn tích lũy đ
 Gọi $\mathcal{V}_{\mathrm{ep}}=V_s\cup V_e$ là tập điểm dừng. Với số đơn hữu hạn, mô hình MAPD \textit{well-formed}~\cite{ma2017lifelong} yêu cầu có đủ chỗ đỗ cho các robot ($N\le |V_e|$). Mỗi robot xuất phát từ một ô đỗ riêng. Ngoài ra, giữa hai điểm dừng bất kỳ phải có đường đi không qua điểm dừng nào khác.
 
 \begin{itemize}[leftmargin=*]
-\item \textbf{Token Passing (TP)}~\cite{ma2017lifelong} dùng A$^*$ để lập kế hoạch tuần tự trên bảng đặt chỗ chung. Khi các điều kiện trên được thỏa mãn, robot rảnh có thể về bãi đỗ mà không cản đường robot khác. Trên bản đồ khảo sát, 50 ô đỗ đủ cho mọi quy mô đội robot trong E4. Nhóm chưa kiểm chứng điều kiện về đường đi giữa các điểm dừng nên chưa thể áp dụng bảo đảm về tính đầy đủ của TP.
-\item \textbf{PIBT-MAPD}~\cite{okumura2022pibt} và \texttt{tv3\_lifelong} đặt chỗ cho từng bước và cho phép robot rảnh đến thẳng quầy lấy hàng. PIBT kiểm soát va chạm ở từng bước. Bảo đảm về khả năng đến đích còn phụ thuộc vào điều kiện chu trình ở Mục~\ref{sec:analysis-pibt}. Một lượt chạy an toàn trong 500 bước chưa đủ để loại trừ khả năng dao động khi mô phỏng lâu hơn.
+\item \textbf{Token Passing (TP)}~\cite{ma2017lifelong} dùng A$^*$ để lập kế hoạch tuần tự trên bảng đặt chỗ chung. Khi các điều kiện trên được thỏa mãn, robot rảnh có thể về bãi đỗ mà không cản đường robot khác. Kiểm chứng đồ thị trên \texttt{warehouse.map.pd} xác nhận mặt bằng đạt điều kiện \textit{well-formed}: toàn bộ $283$ ô hành lang \texttt{.} liên thông thành một thành phần tiếp giáp đủ $352$ điểm dừng, cùng $50$ ô đỗ thỏa $N\le |V_e|$ cho mọi quy mô đội robot trong E4; do đó các tiền điều kiện cho tính \textit{completeness} của TP đều được thỏa mãn trên mặt bằng kho này.
+\item \textbf{PIBT-MAPD}~\cite{okumura2022pibt} và \texttt{tv3\_lifelong} đặt chỗ cho từng bước và cho phép robot rảnh đến thẳng quầy lấy hàng. PIBT kiểm soát va chạm ở từng bước, còn bảo đảm \textit{reachability} theo Định lý~1 đòi hỏi đồ thị phải \textit{biconnected} (Mục~\ref{sec:analysis-pibt}). Kiểm chứng cho thấy đồ thị $635$ ô trống của \texttt{warehouse.map} có $0$ đỉnh cắt (đạt tính \textit{biconnected}). Tuy nhiên, một lượt chạy an toàn trong 500 bước vẫn chưa đủ để chứng minh tính không bị \textit{livelock} trên đường chân trời không giới hạn dưới các quy tắc ưu tiên động của MAPD.
 \end{itemize}
 
 \section{Điều phối robot bằng PIBT trong Lifelong MAPD}
@@ -100,27 +100,25 @@ Trước mỗi bước di chuyển, bộ điều phối tăng $\text{age}_i$ th�
 \begin{equation}
 \Phi(a_i) = \bigl(\mathbb{I}[\text{task}_i \ge 0],\ \text{age}_i,\ \text{tie}_i\bigr).
 \end{equation}
-Robot đang mang hàng được ưu tiên trước. Nếu cùng trạng thái, robot chờ lâu hơn được xét trước. Khi thời gian chờ cũng bằng nhau, thứ hạng $\text{tie}_i$ quyết định thứ tự. Hệ thống cập nhật bảng khoảng cách và gọi PIBT theo thứ tự này sau khi tắt Swap Trick. Sau bước di chuyển, robot vừa đến quầy giao trở lại trạng thái rảnh.
+Robot đang mang hàng được ưu tiên trước. Nếu cùng trạng thái, robot chờ lâu hơn được xét trước. Khi thời gian chờ cũng bằng nhau, thứ hạng $\text{tie}_i$ quyết định thứ tự. Vì $\text{tie}_i$ là một hoán vị phân biệt trên $\{0,\dots,N-1\}$, $\Phi(a_i)$ đã xác định một thứ tự toàn phần nghiêm ngặt; do đó thao tác \texttt{shuffle} trước \texttt{stable\_sort} trong mã nguồn chỉ đóng vai trò phòng vệ. Hệ thống cập nhật bảng khoảng cách và gọi PIBT theo thứ tự này sau khi tắt Swap Trick. Sau bước di chuyển, robot vừa đến quầy giao trở lại trạng thái rảnh.
 
 \subsection{Mã giả vòng lặp mô phỏng}
 Thuật toán~\ref{alg:lifelong-mapd} mô tả thứ tự phát sinh đơn, gán đơn, di chuyển và xác nhận giao hàng.
 
 \begin{algorithm}[H]
 \footnotesize
-\SetKwInOut{Input}{Đầu vào}
-\SetKwInOut{Output}{Đầu ra}
-\Input{Đồ thị $G=(V,E)$, tập quầy $V_s$, bãi đỗ $V_e$, số tác tử $N \le |V_e|$, số bước mô phỏng $T_h$, tần suất $f$, trần đơn $K_{\max}$, \texttt{seed}, ngân sách $t_{\lim}$.}
-\Output{Quỹ đạo $(Q_0, \dots, Q_{T_h})$, nhật ký đơn $\Gamma$, thông lượng, thời gian phục vụ.}
-Khởi tạo $\mathrm{rng}(\texttt{seed})$ và bộ đệm khoảng cách $\mathcal{D}_{\mathrm{assign}}, \mathcal{D}_{\mathrm{core}}$; chọn $N$ vị trí phân biệt trong $V_e$ để lập $Q_0$; gán $\text{tie}_i$, $\text{task}_i \leftarrow -1$, $\text{age}_i \leftarrow 0$\;
-$\Gamma \leftarrow \emptyset$; lưu $Q_0$ vào quỹ đạo\;
+\KwIn{Graph $G=(V,E)$, task endpoints $V_s$, parking cells $V_e$, number of agents $N \le |V_e|$, horizon $T_h$, release rate $f$, task cap $K_{\max}$, \texttt{seed}, time budget $t_{\lim}$.}
+\KwOut{Trajectory $(Q_0, \dots, Q_{T_h})$, task log $\Gamma$, throughput, mean service time.}
+Initialize $\mathrm{rng}(\texttt{seed})$ and distance caches $\mathcal{D}_{\mathrm{assign}}, \mathcal{D}_{\mathrm{core}}$; select $N$ distinct positions in $V_e$ to form $Q_0$; assign $\text{tie}_i$, $\text{task}_i \leftarrow -1$, $\text{age}_i \leftarrow 0$\;
+$\Gamma \leftarrow \emptyset$; append $Q_0$ to trajectory\;
 \For{$t \leftarrow 0$ \KwTo $T_h - 1$}{
-  \lIf{thời gian đã chạy $\ge t_{\lim}$}{\textbf{break}}
+  \lIf{elapsed time $\ge t_{\lim}$}{\Break}
   $\Gamma \leftarrow \Gamma \cup \mathrm{ReleaseTasks}(t, V_s, f, K_{\max})$\;
-  \For(\tcp*[f]{gán điểm lấy và nhận đơn tại chỗ}){$i \leftarrow 1$ \KwTo $N$}{
+  \For(\tcp*[f]{assign pickup target and accept on-site}){$i \leftarrow 1$ \KwTo $N$}{
     \lIf{$\text{task}_i \ge 0$}{$\text{goal}_i \leftarrow v_{\text{task}_i}^{\mathrm{delivery}}$}
     \Else{
       $k^* \leftarrow \arg\min_{k \in \Gamma:\ \text{agent}_k = -1} \mathcal{D}_{\mathrm{assign}}(Q_t[i], v_k^{\mathrm{pickup}})$\;
-      \If{tồn tại $k^*$}{
+      \If{$k^*$ exists}{
         $\text{goal}_i \leftarrow v_{k^*}^{\mathrm{pickup}}$\;
         \lIf{$Q_t[i] = v_{k^*}^{\mathrm{pickup}}$}{$\text{task}_i \leftarrow k^*$; $\text{agent}_{k^*} \leftarrow i$; $\text{assigned}_{k^*} \leftarrow t$; $\text{age}_i \leftarrow 0$; $\text{goal}_i \leftarrow v_{k^*}^{\mathrm{delivery}}$}
       }
@@ -128,16 +126,16 @@ $\Gamma \leftarrow \emptyset$; lưu $Q_0$ vào quỹ đạo\;
     }
   }
   \For{$i \leftarrow 1$ \KwTo $N$}{
-    $\text{age}_i \leftarrow \mathbf{if}\ (Q_t[i] = \text{goal}_i)\ \mathbf{then}\ 0\ \mathbf{else}\ (\text{age}_i + 1)$\;
-    \lIf{$T_{\mathrm{core}}[i]$ chưa khớp $\text{goal}_i$}{$T_{\mathrm{core}}[i] \leftarrow \mathcal{D}_{\mathrm{core}}(\text{goal}_i)$}
+    \lIf{$Q_t[i] = \text{goal}_i$}{$\text{age}_i \leftarrow 0$}\lElse{$\text{age}_i \leftarrow \text{age}_i + 1$}
+    \lIf{$T_{\mathrm{core}}[i]$ does not match $\text{goal}_i$}{$T_{\mathrm{core}}[i] \leftarrow \mathcal{D}_{\mathrm{core}}(\text{goal}_i)$}
   }
-  Xáo trộn $\text{order} = [1,\dots,N]$ rồi sắp xếp ổn định giảm dần theo $\Phi(a_i) = (\mathbb{I}[\text{task}_i \ge 0], \text{age}_i, \text{tie}_i)$\;
-  $Q_{t+1} \leftarrow \mathrm{OrderedPIBT}(G, T_{\mathrm{core}}, Q_t, \text{order}, \mathrm{rng})$; lưu $Q_{t+1}$ vào quỹ đạo\;
-  \For(\tcp*[f]{hoàn tất giao hàng tại $t+1$}){$i \leftarrow 1$ \KwTo $N$}{
-    \lIf{$\text{task}_i \ge 0$ \textbf{và} $Q_{t+1}[i] = v_{\text{task}_i}^{\mathrm{delivery}}$}{$\text{finished}_{\text{task}_i} \leftarrow t + 1$; $\text{task}_i \leftarrow -1$; $\text{age}_i \leftarrow 0$}
+  Shuffle $\text{order} = [1,\dots,N]$ and stably sort in descending order of $\Phi(a_i) = (\mathbb{I}[\text{task}_i \ge 0], \text{age}_i, \text{tie}_i)$\;
+  $Q_{t+1} \leftarrow \mathrm{OrderedPIBT}(G, T_{\mathrm{core}}, Q_t, \text{order}, \mathrm{rng})$; append $Q_{t+1}$ to trajectory\;
+  \For(\tcp*[f]{complete deliveries at $t+1$}){$i \leftarrow 1$ \KwTo $N$}{
+    \lIf{$\text{task}_i \ge 0$ \And $Q_{t+1}[i] = v_{\text{task}_i}^{\mathrm{delivery}}$}{$\text{finished}_{\text{task}_i} \leftarrow t + 1$; $\text{task}_i \leftarrow -1$; $\text{age}_i \leftarrow 0$}
   }
 }
-Gọi $D$ là tập đơn đã giao. Tính thông lượng theo số bước đã chạy và thời gian phục vụ trung bình trên $D$ nếu $|D|>0$\;
+Let $D$ be the set of delivered tasks. Compute throughput over elapsed steps and mean service time over $D$ if $|D|>0$\;
 \caption{Vòng lặp mô phỏng Lifelong MAPD với PIBT.}
 \label{alg:lifelong-mapd}
 \end{algorithm}
@@ -196,7 +194,7 @@ Các số liệu trong Bảng~\ref{tab:e4-lifelong} cho thấy thông lượng t
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.98\textwidth]{lifelong_throughput.png}
-\caption[Thông lượng và thời gian phục vụ theo số robot trong E4]{Thông lượng (trái) và thời gian phục vụ (phải) theo số robot $N$ (trung vị và dải IQR trên 10 seed) trong thí nghiệm E4 trên \texttt{warehouse.map}.}
+\caption[Throughput và service time theo số robot trong E4]{Throughput (trái) và service time (phải) theo số robot $N$ (trung vị và dải IQR trên 10 seed) trong thí nghiệm E4 trên \texttt{warehouse.map}.}
 \label{fig:e4-lifelong}
 \end{figure}
 
@@ -224,22 +222,22 @@ Trên Hình~\ref{fig:e4-lifelong}, hai đường cong của \texttt{tv3\_lifelon
 \end{tabular}
 \end{table}
 
-Kết quả ở Bảng~\ref{tab:e4-pvalues} xác nhận sự vượt trội có ý nghĩa thống kê của \texttt{tv3\_lifelong} so với \texttt{pibt2\_mapd\_tp} ở hầu hết mọi cấu hình ($p < 0{,}05$, ngoại trừ thời gian chạy tại $N=10$), trong khi không ghi nhận khác biệt có ý nghĩa về thông lượng so với \texttt{pibt2\_mapd\_pibt}. Các xu hướng định lượng cụ thể được phân tích chi tiết ở mục tiếp theo.
+Kết quả ở Bảng~\ref{tab:e4-pvalues} xác nhận sự vượt trội có ý nghĩa thống kê của \texttt{tv3\_lifelong} so với \texttt{pibt2\_mapd\_tp} ở hầu hết mọi cấu hình ($p < 0{,}05$, ngoại trừ runtime tại $N=10$), đồng thời cho thấy không có khác biệt có ý nghĩa về throughput so với \texttt{pibt2\_mapd\_pibt}. Các xu hướng định lượng và nguyên nhân chênh lệch ở service time và runtime được phân tích ở mục tiếp theo.
 
 \subsection{Phân tích xu hướng thực nghiệm}
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Ảnh hưởng của số robot.} Với 10 robot, \texttt{tv3\_lifelong} đạt thông lượng trung vị $0{,}4580$ đơn/bước và còn 271 đơn chưa giao. Khi tăng từ 30 lên 50 robot, thông lượng tăng từ $0{,}9390$ lên $0{,}9540$ đơn/bước, gần mức phát sinh một đơn mỗi bước. Với 50 robot, trung vị số đơn đã giao là 477 trong tổng số 500 đơn.
-\item \textbf{So sánh với PIBT tham chiếu.} Ở cả năm mức $N$, kiểm định chưa cho thấy khác biệt có ý nghĩa thống kê về thông lượng giữa \texttt{tv3\_lifelong} và \texttt{pibt2\_mapd\_pibt} ($0{,}119\le p\le0{,}879$). Thời gian chạy trung vị cho 500 bước của hai bộ giải lần lượt nằm trong khoảng $22{,}8$--$31{,}7$~ms và $2{,}0$--$6{,}0$~ms. Bộ giải của nhóm dùng từ $6{,}2$ đến $9{,}8$~MB bộ nhớ.
-\item \textbf{So sánh với Token Passing.} Ở $N=50$, thông lượng của \texttt{tv3\_lifelong} đạt $0{,}9540$ đơn/bước, cao hơn mức $0{,}9030$ của TP ($p=1{,}76\times10^{-4}$). Thời gian phục vụ giảm $47{,}2\%$, từ $47{,}20$ xuống $24{,}93$ bước/đơn. TP cần $602{,}0$~ms và $15{,}7$~MB, còn bộ giải của nhóm cần $26{,}2$~ms và $9{,}8$~MB. TP lập kế hoạch dài hạn bằng A$^*$ cho từng robot, trong khi PIBT chỉ điều phối một bước mỗi lần.
+\item \textbf{Ảnh hưởng của số robot.} Với 10 robot, \texttt{tv3\_lifelong} đạt throughput trung vị $0{,}4580$ đơn/bước và còn 271 đơn chưa giao. Khi tăng từ 30 lên 50 robot, throughput tăng từ $0{,}9390$ lên $0{,}9540$ đơn/bước, gần mức phát sinh một đơn mỗi bước. Với 50 robot, trung vị số đơn đã giao là 477 trong tổng số 500 đơn.
+\item \textbf{So sánh với PIBT tham chiếu.} Ở cả năm mức $N$, kiểm định chưa cho thấy khác biệt có ý nghĩa thống kê về throughput giữa \texttt{tv3\_lifelong} và \texttt{pibt2\_mapd\_pibt} ($0{,}119\le p\le0{,}879$). Tuy nhiên, Bảng~\ref{tab:e4-pvalues} ghi nhận \texttt{tv3\_lifelong} có service time cao hơn ở ba mức $N=10$ ($109{,}13$ so với $102{,}60$, $p=3{,}30\times 10^{-4}$), $N=40$ ($26{,}76$ so với $25{,}97$, $p=0{,}0452$) và $N=50$ ($24{,}93$ so với $24{,}61$, $p=0{,}0211$). Ngoài việc hai solver tự sinh dòng đơn hàng độc lập theo seed, mức chênh lệch lớn nhất tại $N=10$ ($+6{,}5$ bước) còn bắt nguồn từ hiện tượng cắt phải (\textit{right-censoring}) kết hợp quy tắc tie-break: ở $N=10$ vẫn còn khoảng $271/500$ đơn chưa giao khi mô phỏng dừng tại $t=500$; \texttt{tv3\_lifelong} chọn đơn có ID nhỏ nhất khi hòa khoảng cách (theo thứ tự FIFO nên hoàn tất các đơn cũ đã chờ lâu, kéo service time trung bình lên), trong khi \texttt{pibt2\_mapd\_pibt} xáo trộn danh sách đơn chưa gán nên hoàn tất nhiều đơn mới hơn và đẩy các đơn cũ vào tập bị cắt phải. Về runtime cho 500 bước, \texttt{tv3\_lifelong} ghi nhận $22{,}8$--$31{,}7$~ms (Peak RSS $6{,}2$--$9{,}8$~MB), trong đó \textit{lazy BFS} chạy trên hai bộ đệm riêng biệt (\texttt{tv3::DistTable} và \texttt{tv1\_core::DistTableCache}) cùng hậu kiểm \texttt{validate\_step\_invariants} ở từng bước. Con số này cao hơn mức \texttt{comp\_time} $2{,}0$--$6{,}0$~ms của \texttt{pibt2\_mapd\_pibt} ($p\le 2{,}68\times 10^{-3}$) chủ yếu vì bộ giải tham chiếu chạy với cờ \texttt{-d}, tính trước toàn bộ bảng khoảng cách Floyd--Warshall $O(|V|^3)$ trước khi bấm giờ \texttt{comp\_time}; khi đo tổng thời gian toàn tiến trình (\texttt{wall\_ms}), \texttt{pibt2\_mapd\_pibt} mất $284{,}0$--$468{,}5$~ms, trong khi \texttt{tv3\_lifelong} hoàn tất đầu--cuối chỉ trong $37{,}2$--$49{,}4$~ms (nhanh hơn $6$--$10\times$ về tổng thể).
+\item \textbf{So sánh với Token Passing.} Ở $N=50$, throughput của \texttt{tv3\_lifelong} đạt $0{,}9540$ đơn/bước, cao hơn mức $0{,}9030$ của TP ($p=1{,}76\times10^{-4}$). Service time giảm $47{,}2\%$, từ $47{,}20$ xuống $24{,}93$ bước/đơn. TP cần $602{,}0$~ms và $15{,}7$~MB, còn solver của nhóm cần $26{,}2$~ms và $9{,}8$~MB. TP lập kế hoạch dài hạn bằng A$^*$ cho từng robot, trong khi PIBT chỉ điều phối một bước mỗi lần.
 \end{enumerate}
 
 \section{Giới hạn của E4 và hướng phát triển}
 \label{sec:lifelong-discussion}
 
 \subsection{Giới hạn so sánh thực nghiệm của E4}
-Mỗi bộ giải tự sinh vị trí xuất phát và dòng đơn hàng. Cùng một seed có thể cho các chuỗi đơn khác nhau, nên nhóm so sánh các mẫu độc lập. Chênh lệch quan sát được có thể phản ánh cả sự khác biệt giữa các chuỗi đơn.
+Mỗi solver tự sinh vị trí xuất phát và dòng đơn hàng. Cùng một seed có thể cho các chuỗi đơn khác nhau, nên nhóm so sánh các mẫu độc lập. Chênh lệch quan sát được có thể phản ánh cả sự khác biệt giữa các chuỗi đơn.
 
 E4 chỉ dùng 10 seed mỗi cấu hình và chưa hiệu chỉnh cho việc thực hiện nhiều phép kiểm định. Nhóm cũng chỉ khảo sát một bản đồ kho $35\times21$ với mật độ robot dưới $8\%$ và tần suất một đơn mỗi bước. Vì vậy, kết quả E4 mang tính thăm dò.
 
 \subsection{Hướng mở rộng với LLLG}
-Ở mật độ cao, nhiều robot có thể cùng chọn một hành lang ngắn nhất và gây ùn tắc. Một hướng mở rộng là áp dụng Lifelong LaCAM with Local Guidance (LLLG)~\cite{arita2026lllg}. Phương pháp này dùng LaCAM để lập kế hoạch trên một cửa sổ thời gian trượt và tận dụng kết quả của bước trước để hướng robot tránh vùng ùn tắc. Kiến trúc hiện tại cho phép thay bộ lập kế hoạch mà vẫn giữ vòng lặp gán đơn và bộ kiểm định.
+Ở mật độ cao, nhiều robot có thể cùng chọn một hành lang ngắn nhất và gây tắc nghẽn. Một hướng mở rộng là áp dụng Lifelong LaCAM with Local Guidance (LLLG)~\cite{arita2026lllg}. Phương pháp này dùng LaCAM để lập kế hoạch trên một \textit{sliding window} và tận dụng kết quả của bước trước để hướng robot tránh vùng tắc nghẽn. Kiến trúc hiện tại cho phép thay bộ lập kế hoạch mà vẫn giữ vòng lặp gán đơn và bộ kiểm định.

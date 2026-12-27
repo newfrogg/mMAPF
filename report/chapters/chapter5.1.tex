@@ -2,10 +2,10 @@
 \label{chap:experiments}
 \section{Dữ liệu và phương pháp}
 \subsection{Bộ dữ liệu MovingAI và định dạng dữ liệu}
-Trong các thí nghiệm MAPF, các bộ giải sử dụng cùng bản đồ và cùng các cặp vị trí xuất phát và đích từ bộ dữ liệu MovingAI~\cite{stern2019benchmark}. Mỗi bài toán được mô tả bằng hai tệp.
+Trong các thí nghiệm MAPF, các solver sử dụng cùng bản đồ và cùng các cặp vị trí xuất phát và đích từ bộ dữ liệu MovingAI~\cite{stern2019benchmark}. Mỗi bài toán được mô tả bằng hai tệp.
 \begin{itemize}[leftmargin=*]
 \item \textbf{Tệp bản đồ (\texttt{.map})} khai báo chiều cao $H$, chiều rộng $W$ và lưới ký tự tương ứng. Các ký tự \texttt{.}, \texttt{G}, \texttt{S} biểu thị ô đi được; \texttt{@}, \texttt{T} biểu thị vật cản. Tọa độ $(x,y)$ tính từ góc trên bên trái ($x$ sang phải, $y$ xuống dưới) và chỉ cho phép di chuyển bốn hướng.
-\item \textbf{Tệp kịch bản (\texttt{.scen})} liệt kê các cặp $(s_i,g_i)$, nhóm độ dài và độ dài đường đi tham chiếu khi cho phép đi chéo. Các bộ giải chỉ đọc tọa độ và tính lại khoảng cách trên lưới bốn hướng. Nhóm dùng \texttt{random-2} để tinh chỉnh và \texttt{random-1} để đánh giá.
+\item \textbf{Tệp kịch bản (\texttt{.scen})} liệt kê các cặp $(s_i,g_i)$, nhóm độ dài và độ dài đường đi tham chiếu khi cho phép đi chéo. Các solver chỉ đọc tọa độ và tính lại khoảng cách trên lưới bốn hướng. Nhóm dùng \texttt{random-2} để tinh chỉnh và \texttt{random-1} để đánh giá.
 \end{itemize}
 
 \subsection{Bản đồ và cấu hình chạy}
@@ -19,26 +19,26 @@ Bảng~\ref{tab:map-benchmarks} liệt kê năm bản đồ dùng trong E1--E3. 
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|c|>{\raggedright\arraybackslash}X|c|}\hline
 \textbf{Bản đồ} & \textbf{Kích thước} & \textbf{Đặc điểm môi trường} & \textbf{Thí nghiệm} \\ \hline
-\texttt{empty-48-48} & $48\times48$ & Lưới trống, dùng khảo sát mật độ tác tử cao. & E1 \\ \hline
+\texttt{empty-48-48} & $48\times48$ & Lưới trống, dùng khảo sát mật độ agent cao. & E1 \\ \hline
 \texttt{random-64-64-20} & $64\times64$ & Bản đồ ngẫu nhiên có khoảng 20\% ô cản, quy mô lớn. & E1 \\ \hline
-\texttt{random-32-32-20} & $32\times32$ & Bản đồ ngẫu nhiên có khoảng 20\% ô cản, dùng cho thử nghiệm thành phần và độ nhạy. & E2 \\ \hline
-\texttt{random-32-32-10} & $32\times32$ & Bản đồ ngẫu nhiên có khoảng 10\% ô cản, dùng đo độ lệch so với tối ưu. & E3 \\ \hline
+\texttt{random-32-32-20} & $32\times32$ & Bản đồ ngẫu nhiên có khoảng 20\% ô cản, dùng cho thí nghiệm ablation và độ nhạy. & E2 \\ \hline
+\texttt{random-32-32-10} & $32\times32$ & Bản đồ ngẫu nhiên có khoảng 10\% ô cản, dùng đo optimality gap. & E3 \\ \hline
 \texttt{room-64-64-8} & $64\times64$ & Các phòng nối qua hành lang và cửa hẹp, tạo nút thắt. & E3 \\ \hline
 \end{tabularx}
 \end{table}
 
 \paragraph{Thiết lập thực nghiệm và phương pháp thống kê.}
 \begin{itemize}[leftmargin=*]
-\item \textbf{Môi trường.} Máy dùng bộ xử lý Intel Core i5-1135G7 2,40~GHz (WSL2/Linux, $\approx 5{,}8$~GB RAM khả dụng). Các lượt chạy tuần tự, mỗi lượt dùng một luồng với mức bộ nhớ dự kiến 8~GB. Hệ điều hành ghi nhận Peak RSS.
-\item \textbf{Số lượt chạy.} Trong 1.818 lượt chạy, E1 có 1.092 lượt, E2 có 360 lượt (270 lượt khảo sát Swap Trick và 90 lượt khảo sát giới hạn thời gian), E3 có 366 lượt. Mỗi bộ giải ngẫu nhiên chạy với 30 seed cho mỗi cấu hình. EECBS chạy một lần vì có tính tất định. Giới hạn thời gian là 10~s mỗi lượt, riêng nhánh khảo sát độ nhạy của E2 dùng 1~s.
-\item \textbf{Xử lý kết quả.} Các lượt quá hạn, chưa tìm được nghiệm hoặc có quỹ đạo sai đều được tính là thất bại. Nhóm chỉ tổng hợp thời gian, SoC và makespan trên các lượt hợp lệ. Trong các bảng, ký hiệu $m\pm q$ biểu thị trung vị $m$ và khoảng tứ phân vị $q$. Nhóm dùng kiểm định Mann--Whitney $U$ hai phía với mức ý nghĩa $\alpha=0{,}05$ để so sánh hai mẫu.
+\item \textbf{Môi trường.} Máy dùng bộ xử lý Intel Core i5-1135G7 2,40~GHz, RAM 8~GB ($\approx 5{,}8$~GB khả dụng trong WSL2/Linux), chạy tuần tự đơn luồng và ghi nhận Peak RSS qua hệ điều hành. Chuỗi công cụ gồm g++~13.3.0 (C++17), CMake~4.4.4, Boost~1.83.0, \texttt{nlohmann/json}~3.12.0 và Python~3.12.3 (NumPy~2.5.4, SciPy~1.18.1, Matplotlib~3.11.2).
+\item \textbf{Số lượt chạy.} Trong 1.818 lượt chạy, E1 có 1.092 lượt, E2 có 360 lượt (270 lượt ablation Swap Trick và 90 lượt độ nhạy giới hạn thời gian), E3 có 366 lượt. Mỗi solver ngẫu nhiên chạy với 30 seed cho mỗi cấu hình. EECBS chạy một lần vì có tính tất định. Giới hạn thời gian là 10~s mỗi lượt (riêng nhánh khảo sát độ nhạy của E2 dùng 1~s), đồng thời PIBT áp dụng thêm giới hạn số bước \texttt{max\_timestep = 3.000} trong E1 và \texttt{2.000} trong E2--E3.
+\item \textbf{Xử lý kết quả.} Các lượt quá hạn, chưa tìm được nghiệm hoặc có quỹ đạo sai đều được tính là thất bại. Nhóm chỉ tổng hợp runtime, SoC và makespan trên các lượt hợp lệ. Trong các bảng, ký hiệu $m\pm q$ biểu thị trung vị $m$ và IQR $q$. Nhóm dùng kiểm định Mann--Whitney $U$ hai phía ($\alpha=0{,}05$) để so sánh các chỉ số liên tục giữa hai mẫu và kiểm định chính xác Fisher hai phía (\textit{Fisher's exact test}, $\alpha=0{,}05$) cho các so sánh tỷ lệ thành công (SR) nhị phân.
 
 \end{itemize}
 
-\section{E1. Mở rộng quy mô}
+\section{E1. Khả năng mở rộng (Scalability)}
 \label{sec:exp1}
 
-E1 khảo sát sáu mức $N\in\{100,200,400,600,800,1000\}$ trên hai bản đồ ở Hình~\ref{fig:e1-maps}. Bốn bộ giải gồm PIBT có bật Swap Trick (\texttt{tv1\_pibt}), LaCAM của nhóm (\texttt{tv2\_lacam}), LaCAM$^*$ tham chiếu với giới hạn 10~s (\texttt{lacam3\_lacam\_star\_t10}) và EECBS với $w=1{,}2$ (\texttt{eecbs}).
+E1 khảo sát sáu mức $N\in\{100,200,400,600,800,1.000\}$ trên hai bản đồ ở Hình~\ref{fig:e1-maps}. Bốn solver gồm PIBT có bật Swap Trick (\texttt{tv1\_pibt}), LaCAM của nhóm (\texttt{tv2\_lacam}), LaCAM$^*$ tham chiếu với giới hạn 10~s (\texttt{lacam3\_lacam\_star\_t10}) và EECBS với $w=1{,}2$ (\texttt{eecbs}).
 
 \begin{figure}[H]
 \centering
@@ -49,20 +49,28 @@ E1 khảo sát sáu mức $N\in\{100,200,400,600,800,1000\}$ trên hai bản đ�
 \label{fig:e1-maps}
 \end{figure}
 
-Hai bản đồ này đại diện cho hai thái cực môi trường thử nghiệm: \texttt{empty-48-48} là lưới trống cho phép khảo sát mật độ tác tử cao mà không có vật cản, trong khi \texttt{random-64-64-20} có quy mô lớn hơn với khoảng $20\%$ ô cản nhằm đánh giá khả năng xử lý các hành lang hẹp và điểm nghẽn.
+Hai bản đồ này đại diện cho hai thái cực môi trường thử nghiệm: \texttt{empty-48-48} là lưới trống cho phép khảo sát mật độ agent cao mà không có vật cản, trong khi \texttt{random-64-64-20} có quy mô lớn hơn với khoảng $20\%$ ô cản nhằm đánh giá khả năng xử lý các hành lang hẹp và điểm nghẽn.
 
-\subsection{Tỷ lệ thành công, thời gian chạy, chất lượng nghiệm và bộ nhớ}
-Bảng~\ref{tab:e1-results} và các Hình~\ref{fig:e1-sr}, \ref{fig:e1-soc} tổng hợp kết quả E1. Thời gian của \texttt{tv1\_pibt} và \texttt{tv2\_lacam} chỉ tính giai đoạn tìm kiếm, không bao gồm BFS khởi tạo. LaCAM$^*$ và EECBS báo cáo tổng thời gian nội bộ. Vì phạm vi đo khác nhau, các so sánh tốc độ giữa hai nhóm chỉ mang tính tham khảo.
+\subsection{Success Rate, runtime, chất lượng nghiệm và Peak RSS}
+Bảng~\ref{tab:e1-results} và các Hình~\ref{fig:e1-sr}, \ref{fig:e1-soc} tổng hợp kết quả E1. Sáu cột chỉ số trong Bảng~\ref{tab:e1-results} được định nghĩa theo thứ tự từ trái sang phải như sau:
+\begin{itemize}[leftmargin=*]
+\item \textbf{SR (Success Rate):} tỷ lệ số lượt giải thành công và vượt qua bộ kiểm định độc lập 5 quy tắc trong giới hạn $10$~s (và giới hạn tối đa $3.000$ bước với \texttt{max\_timestep} của PIBT trong E1) trên tổng số lượt chạy ($30$ seed cho các solver ngẫu nhiên, $1$ lượt cho EECBS tất định).
+\item \textbf{Nghiệm đầu (ms):} trung vị $\pm$ IQR thời gian tìm được nghiệm hợp lệ đầu tiên (chỉ tính trên các lượt thành công). Cần lưu ý sự khác biệt phạm vi đo giữa từng solver: \texttt{tv1\_pibt} chỉ đo vòng lặp tìm kiếm; \texttt{tv2\_lacam} loại pha BFS nhưng bao gồm khởi tạo bảng khóa Zobrist $O(NM)$; \texttt{EECBS} đo thời gian trong \texttt{ECBS::solve()} (không tính \texttt{runtime\_preprocessing} của bảng heuristic đơn tác tử); chỉ \texttt{LaCAM$^*$} (\texttt{lacam3}) gộp trọn \texttt{DistTable} BFS và \texttt{scatter}. Do đó các so sánh tốc độ trực tiếp giữa các solver khác nhóm phạm vi đo chỉ mang tính tham khảo.
+\item \textbf{SoC/LB:} trung vị $\pm$ IQR tỷ số giữa Sum-of-Costs của nghiệm cuối cùng (sau khi dùng hết ngân sách $10$~s đối với LaCAM$^*$) và lower bound $\mathrm{LB}=\sum_{i=1}^{N} d_G(s_i,g_i)$ (tính trên các lượt thành công; giá trị càng gần $1{,}0$ càng gần tối ưu).
+\item \textbf{Makespan:} trung vị $\pm$ IQR thời điểm hoàn thành của agent cuối cùng ($\max_i C_i$, tính trên các lượt thành công).
+\item \textbf{Peak RSS (MB):} trung vị $\pm$ IQR bộ nhớ vật lý đỉnh của tiến trình do hệ điều hành ghi nhận, tính trên \emph{toàn bộ} các lượt chạy kể cả các lượt quá hạn.
+\item \textbf{Iter/Node:} chỉ số khối lượng tìm kiếm độc lập ngôn ngữ (tính trên các lượt thành công): trung vị số bước của PIBT, số vòng lặp tầng thấp của LaCAM, số vòng lặp tìm kiếm chính (\texttt{search\_iteration}) của LaCAM$^*$ và số nút cây ràng buộc (CT) mở rộng của EECBS.
+\end{itemize}
 
 \begin{table}[H]
 \centering
-\caption[Kết quả so sánh bốn bộ giải trong E1]{Kết quả E1 trên \texttt{empty-48-48} và \texttt{random-64-64-20} với giới hạn 10~s. Cột Iter/Node ghi số bước của PIBT, số vòng lặp của LaCAM, số nút tầng cao của LaCAM$^*$ và số nút cây ràng buộc của EECBS. Peak RSS tính trên tất cả các lượt chạy, kể cả khi quá hạn.}
+\caption[Kết quả so sánh bốn solver trong E1]{Kết quả so sánh bốn solver trong E1 trên \texttt{empty-48-48} và \texttt{random-64-64-20} với giới hạn $10$~s (riêng PIBT có thêm \texttt{max\_timestep} = $3.000$; cột \texttt{Iter/Node} của LaCAM$^*$ ghi nhận số vòng lặp tìm kiếm chính \texttt{search\_iteration}; giá trị dạng $a \pm b$ biểu thị trung vị $\pm$ IQR).}
 \label{tab:e1-results}
 \scriptsize
 \renewcommand{\arraystretch}{1.12}
 \setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{|r|l|c|r|r|r|r|r|}\hline
-\textbf{$N$} & \textbf{Bộ giải} & \textbf{SR} & \textbf{Nghiệm đầu (ms)} & \textbf{SoC/LB} & \textbf{Makespan} & \textbf{Peak RSS (MB)} & \textbf{Iter/Node} \\ \hline
+\textbf{$N$} & \textbf{Solver} & \textbf{SR} & \textbf{Nghiệm đầu (ms)} & \textbf{SoC/LB} & \textbf{Makespan} & \textbf{Peak RSS (MB)} & \textbf{Iter/Node} \\ \hline
 \multicolumn{8}{|l|}{\textbf{Bản đồ \texttt{empty-48-48}}} \\ \hline
 100 & \texttt{tv1\_pibt} & 30/30 (100\%) & $1{,}0 \pm 0{,}4$ & $1{,}084 \pm 0{,}020$ & $75{,}0 \pm 0{,}0$ & $5{,}1 \pm 0{,}0$ & $75$ \\ \hline
 100 & \texttt{tv2\_lacam} & 30/30 (100\%) & $3{,}4 \pm 1{,}9$ & $1{,}095 \pm 0{,}028$ & $75{,}0 \pm 0{,}0$ & $6{,}8 \pm 0{,}1$ & $75$ \\ \hline
@@ -79,15 +87,15 @@ Bảng~\ref{tab:e1-results} và các Hình~\ref{fig:e1-sr}, \ref{fig:e1-soc} t�
 600 & \texttt{tv1\_pibt} & 30/30 (100\%) & $9{,}8 \pm 1{,}4$ & $1{,}573 \pm 0{,}018$ & $80{,}0 \pm 1{,}0$ & $10{,}4 \pm 0{,}0$ & $80$ \\ \hline
 600 & \texttt{tv2\_lacam} & 30/30 (100\%) & $24{,}8 \pm 3{,}8$ & $1{,}571 \pm 0{,}018$ & $80{,}0 \pm 1{,}0$ & $21{,}5 \pm 0{,}1$ & $80$ \\ \hline
 600 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $407{,}0 \pm 136{,}0$ & $1{,}120 \pm 0{,}018$ & $83{,}0 \pm 1{,}0$ & $128{,}7 \pm 19{,}4$ & $14.054$ \\ \hline
-600 & \texttt{EECBS ($w=1{,}2$)} & 1/1 (100\%) & $2517{,}5$ & $1{,}125$ & $88{,}0$ & $93{,}4$ & $76$ \\ \hline
+600 & \texttt{EECBS ($w=1{,}2$)} & 1/1 (100\%) & $2.517{,}5$ & $1{,}125$ & $88{,}0$ & $93{,}4$ & $76$ \\ \hline
 800 & \texttt{tv1\_pibt} & 27/30 (90{,}0\%) & $18{,}6 \pm 6{,}2$ & $1{,}805 \pm 0{,}017$ & $85{,}0 \pm 3{,}5$ & $12{,}7 \pm 0{,}1$ & $85$ \\ \hline
 800 & \texttt{tv2\_lacam} & 30/30 (100\%) & $49{,}8 \pm 27{,}7$ & $1{,}809 \pm 0{,}025$ & $85{,}0 \pm 6{,}5$ & $27{,}5 \pm 0{,}2$ & $85$ \\ \hline
 800 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $690{,}0 \pm 302{,}5$ & $1{,}453 \pm 0{,}019$ & $96{,}0 \pm 3{,}8$ & $127{,}9 \pm 27{,}2$ & $9.597$ \\ \hline
 800 & \texttt{EECBS ($w=1{,}2$)} & 0/1 (0\%) & -- & -- & -- & $309{,}2$ & -- \\ \hline
-1000 & \texttt{tv1\_pibt} & 12/30 (40{,}0\%) & $34{,}0 \pm 11{,}3$ & $2{,}090 \pm 0{,}029$ & $110{,}0 \pm 33{,}5$ & $79{,}4 \pm 63{,}6$ & $110$ \\ \hline
-1000 & \texttt{tv2\_lacam} & 30/30 (100\%) & $69{,}4 \pm 21{,}2$ & $2{,}097 \pm 0{,}040$ & $117{,}0 \pm 32{,}0$ & $34{,}6 \pm 1{,}3$ & $128$ \\ \hline
-1000 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $1253{,}0 \pm 195{,}0$ & $1{,}774 \pm 0{,}018$ & $99{,}0 \pm 3{,}8$ & $124{,}6 \pm 8{,}0$ & $7.206$ \\ \hline
-1000 & \texttt{EECBS ($w=1{,}2$)} & 0/1 (0\%) & -- & -- & -- & $341{,}1$ & -- \\ \hline
+1.000 & \texttt{tv1\_pibt} & 12/30 (40{,}0\%) & $34{,}0 \pm 11{,}3$ & $2{,}090 \pm 0{,}029$ & $110{,}0 \pm 33{,}5$ & $79{,}4 \pm 63{,}6$ & $110$ \\ \hline
+1.000 & \texttt{tv2\_lacam} & 30/30 (100\%) & $69{,}4 \pm 21{,}2$ & $2{,}097 \pm 0{,}040$ & $117{,}0 \pm 32{,}0$ & $34{,}6 \pm 1{,}3$ & $128$ \\ \hline
+1.000 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $1.253{,}0 \pm 195{,}0$ & $1{,}774 \pm 0{,}018$ & $99{,}0 \pm 3{,}8$ & $124{,}6 \pm 8{,}0$ & $7.206$ \\ \hline
+1.000 & \texttt{EECBS ($w=1{,}2$)} & 0/1 (0\%) & -- & -- & -- & $341{,}1$ & -- \\ \hline
 \multicolumn{8}{|l|}{\textbf{Bản đồ \texttt{random-64-64-20}}} \\ \hline
 100 & \texttt{tv1\_pibt} & 30/30 (100\%) & $1{,}5 \pm 0{,}7$ & $1{,}174 \pm 0{,}026$ & $101{,}0 \pm 1{,}0$ & $5{,}9 \pm 0{,}0$ & $101$ \\ \hline
 100 & \texttt{tv2\_lacam} & 30/30 (100\%) & $4{,}7 \pm 1{,}5$ & $1{,}170 \pm 0{,}017$ & $101{,}0 \pm 0{,}0$ & $8{,}9 \pm 0{,}1$ & $101$ \\ \hline
@@ -100,52 +108,56 @@ Bảng~\ref{tab:e1-results} và các Hình~\ref{fig:e1-sr}, \ref{fig:e1-soc} t�
 400 & \texttt{tv1\_pibt} & 8/30 (26{,}7\%) & $7{,}7 \pm 1{,}3$ & $1{,}448 \pm 0{,}011$ & $112{,}0 \pm 1{,}5$ & $37{,}1 \pm 19{,}4$ & $112$ \\ \hline
 400 & \texttt{tv2\_lacam} & 30/30 (100\%) & $24{,}8 \pm 6{,}4$ & $1{,}466 \pm 0{,}035$ & $126{,}0 \pm 63{,}5$ & $24{,}5 \pm 0{,}8$ & $136$ \\ \hline
 400 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $206{,}0 \pm 21{,}2$ & $1{,}158 \pm 0{,}010$ & $117{,}0 \pm 3{,}0$ & $178{,}7 \pm 3{,}8$ & $28.164$ \\ \hline
-400 & \texttt{EECBS ($w=1{,}2$)} & 1/1 (100\%) & $1017{,}0$ & $1{,}115$ & $116{,}0$ & $40{,}1$ & $45$ \\ \hline
+400 & \texttt{EECBS ($w=1{,}2$)} & 1/1 (100\%) & $1.017{,}0$ & $1{,}115$ & $116{,}0$ & $40{,}1$ & $45$ \\ \hline
 600 & \texttt{tv1\_pibt} & 4/30 (13{,}3\%) & $13{,}6 \pm 2{,}9$ & $1{,}660 \pm 0{,}013$ & $119{,}0 \pm 2{,}8$ & $53{,}6 \pm 0{,}1$ & $119$ \\ \hline
 600 & \texttt{tv2\_lacam} & 30/30 (100\%) & $42{,}6 \pm 16{,}4$ & $1{,}677 \pm 0{,}068$ & $155{,}0 \pm 73{,}2$ & $35{,}4 \pm 1{,}6$ & $173$ \\ \hline
 600 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $586{,}5 \pm 59{,}8$ & $1{,}356 \pm 0{,}011$ & $124{,}0 \pm 4{,}0$ & $167{,}2 \pm 4{,}9$ & $16.912$ \\ \hline
 600 & \texttt{EECBS ($w=1{,}2$)} & 0/1 (0\%) & -- & -- & -- & $238{,}3$ & -- \\ \hline
 800 & \texttt{tv1\_pibt} & 2/30 (6{,}7\%) & $26{,}6 \pm 2{,}2$ & $1{,}917 \pm 0{,}009$ & $149{,}0 \pm 9{,}0$ & $70{,}2 \pm 0{,}1$ & $149$ \\ \hline
 800 & \texttt{tv2\_lacam} & 30/30 (100\%) & $100{,}1 \pm 49{,}9$ & $2{,}057 \pm 0{,}133$ & $312{,}0 \pm 181{,}8$ & $50{,}5 \pm 5{,}4$ & $494$ \\ \hline
-800 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $1028{,}5 \pm 202{,}2$ & $1{,}653 \pm 0{,}015$ & $126{,}0 \pm 4{,}0$ & $148{,}8 \pm 10{,}5$ & $10.444$ \\ \hline
+800 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $1.028{,}5 \pm 202{,}2$ & $1{,}653 \pm 0{,}015$ & $126{,}0 \pm 4{,}0$ & $148{,}8 \pm 10{,}5$ & $10.444$ \\ \hline
 800 & \texttt{EECBS ($w=1{,}2$)} & 0/1 (0\%) & -- & -- & -- & $262{,}9$ & -- \\ \hline
-1000 & \texttt{tv1\_pibt} & 0/30 (0\%) & -- & -- & -- & $86{,}7 \pm 0{,}1$ & -- \\ \hline
-1000 & \texttt{tv2\_lacam} & 30/30 (100\%) & $143{,}5 \pm 60{,}4$ & $2{,}460 \pm 0{,}088$ & $362{,}5 \pm 144{,}8$ & $63{,}8 \pm 5{,}1$ & $581$ \\ \hline
-1000 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $2401{,}5 \pm 197{,}0$ & $1{,}966 \pm 0{,}026$ & $135{,}5 \pm 7{,}8$ & $122{,}1 \pm 8{,}5$ & $6.118$ \\ \hline
-1000 & \texttt{EECBS ($w=1{,}2$)} & 0/1 (0\%) & -- & -- & -- & $244{,}3$ & -- \\ \hline
+1.000 & \texttt{tv1\_pibt} & 0/30 (0\%) & -- & -- & -- & $86{,}7 \pm 0{,}1$ & -- \\ \hline
+1.000 & \texttt{tv2\_lacam} & 30/30 (100\%) & $143{,}5 \pm 60{,}4$ & $2{,}460 \pm 0{,}088$ & $362{,}5 \pm 144{,}8$ & $63{,}8 \pm 5{,}1$ & $581$ \\ \hline
+1.000 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $2.401{,}5 \pm 197{,}0$ & $1{,}966 \pm 0{,}026$ & $135{,}5 \pm 7{,}8$ & $122{,}1 \pm 8{,}5$ & $6.118$ \\ \hline
+1.000 & \texttt{EECBS ($w=1{,}2$)} & 0/1 (0\%) & -- & -- & -- & $244{,}3$ & -- \\ \hline
 \end{tabular}
 \end{table}
 
-Từ số liệu trong Bảng~\ref{tab:e1-results}, Hình~\ref{fig:e1-sr} trực quan hóa sự thay đổi của tỷ lệ thành công theo số lượng tác tử $N$ trên hai bản đồ.
+Từ số liệu trong Bảng~\ref{tab:e1-results}, Hình~\ref{fig:e1-sr} trực quan hóa sự thay đổi của Success Rate theo số lượng agent $N$ trên hai bản đồ.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.49\textwidth]{success_rate_exp1_scalability__empty-48-48.png}
 \hfill
 \includegraphics[width=0.49\textwidth]{success_rate_exp1_scalability__random-64-64-20.png}
-\caption[Tỷ lệ thành công theo số tác tử trong E1]{Tỷ lệ thành công (SR) theo số tác tử $N$ trong E1 trên \texttt{empty-48-48} (trái) và \texttt{random-64-64-20} (phải), giới hạn 10~s.}
+\caption[Success Rate theo số agent trong E1]{Success Rate (SR) theo số agent $N$ trong E1 trên \texttt{empty-48-48} (trái) và \texttt{random-64-64-20} (phải), giới hạn 10~s.}
 \label{fig:e1-sr}
 \end{figure}
 
-Bên cạnh khả năng giải thành công, Hình~\ref{fig:e1-soc} so sánh chất lượng nghiệm giữa các bộ giải thông qua tỷ số $\text{SoC}/\text{LB}$ trên các lượt hợp lệ.
+Bên cạnh khả năng giải thành công, Hình~\ref{fig:e1-soc} so sánh chất lượng nghiệm giữa các solver thông qua tỷ số $\text{SoC}/\text{LB}$ trên các lượt hợp lệ.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.49\textwidth]{suboptimality_exp1_scalability__empty-48-48.png}
 \hfill
 \includegraphics[width=0.49\textwidth]{suboptimality_exp1_scalability__random-64-64-20.png}
-\caption[Tỷ số SoC/LB theo số tác tử trong E1]{Tỷ số chất lượng $\text{SoC}/\text{LB}$ (trung vị và dải IQR) trong E1 trên \texttt{empty-48-48} (trái) và \texttt{random-64-64-20} (phải).}
+\caption[Tỷ số SoC/LB theo số agent trong E1]{Tỷ số chất lượng $\text{SoC}/\text{LB}$ (trung vị và dải IQR) trong E1 trên \texttt{empty-48-48} (trái) và \texttt{random-64-64-20} (phải).}
 \label{fig:e1-soc}
 \end{figure}
 
 \begin{itemize}[leftmargin=*]
-\item \textbf{Tỷ lệ thành công và thời gian tìm nghiệm.} LaCAM và LaCAM$^*$ đều thành công trong $360/360$ lượt. PIBT tìm nghiệm nhanh nhất trên các lượt thành công (trung vị từ $1{,}0$ đến $34{,}0$~ms). Tuy nhiên, ở $N=1.000$, tỷ lệ thành công của PIBT giảm còn $40\%$ trên \texttt{empty-48-48} và $0\%$ trên \texttt{random-64-64-20}. EECBS vượt giới hạn 10~s từ $N=800$ trên bản đồ thứ nhất và $N=600$ trên bản đồ thứ hai. Ở $N=1.000$, thời gian tìm nghiệm đầu tiên của LaCAM trên hai bản đồ lần lượt là $69{,}4$ và $143{,}5$~ms.
-\item \textbf{Chất lượng nghiệm.} Trên các lượt thành công, SoC/LB của EECBS nằm trong khoảng $1{,}005$--$1{,}125$. Với 1.000 tác tử, LaCAM đạt SoC/LB lần lượt là $2{,}097$ và $2{,}460$ trên hai bản đồ. LaCAM$^*$ cho SoC thấp hơn LaCAM ở mọi mức $N$ khảo sát ($p\le3{,}02\times10^{-11}$).
-\item \textbf{Bộ nhớ và hành vi tìm kiếm.} Trên \texttt{random-64-64-20}, khi $N$ lần lượt là 400, 600, 800 và 1.000, số nút tầng cao của \texttt{tv2\_lacam} lần lượt là 127, 156, 313 và 364. Các giá trị này gần với $\mathrm{Makespan}+1$, cho thấy LaCAM ít phải quay lui. Peak RSS của LaCAM dao động từ $6{,}8$ đến $63{,}8$~MB. LaCAM$^*$ dùng 122--202~MB khi chạy đủ 10~s, còn EECBS dùng 238--341~MB ở các lượt quá hạn.
+\item \textbf{Success Rate và thời gian tìm nghiệm.} LaCAM và LaCAM$^*$ đều thành công trong $360/360$ lượt. PIBT tìm nghiệm nhanh nhất trên các lượt thành công (trung vị từ $1{,}0$ đến $34{,}0$~ms). Tuy nhiên, ở $N=1.000$, Success Rate của PIBT giảm còn $40\%$ trên \texttt{empty-48-48} và $0\%$ trên \texttt{random-64-64-20}. Toàn bộ $127/127$ lượt thất bại của \texttt{tv1\_pibt} trong E1 đều dừng do chạm ngưỡng \texttt{max\_timestep = 3.000} (sau $0{,}31$--$1{,}45$~s) chứ không phải do quá hạn $10$~s. EECBS vượt giới hạn 10~s từ $N=800$ trên bản đồ thứ nhất và $N=600$ trên bản đồ thứ hai. Ở $N=1.000$, thời gian tìm nghiệm đầu tiên (chỉ tính phần tìm kiếm) của LaCAM trên hai bản đồ lần lượt là $69{,}4$ và $143{,}5$~ms.
+\item \textbf{Chất lượng nghiệm.} Trên các lượt thành công, SoC/LB của EECBS nằm trong khoảng $1{,}005$--$1{,}125$. Với 1.000 agent, LaCAM đạt SoC/LB lần lượt là $2{,}097$ và $2{,}460$ trên hai bản đồ. LaCAM$^*$ cho SoC thấp hơn LaCAM ở mọi mức $N$ khảo sát ($p\le3{,}02\times10^{-11}$).
+\item \textbf{Peak RSS và hành vi tìm kiếm.} Trên bản đồ \texttt{random-64-64-20}, với $N$ lần lượt là $400$, $600$, $800$ và $1.000$, số \texttt{HNode} của \texttt{tv2\_lacam} đạt $127$, $156$, $313$ và $364$ (xấp xỉ $\mathrm{Makespan}+1$, cho thấy ngăn xếp DFS ít khi phải \texttt{pop} nút). Tuy nhiên, cột \texttt{Iter/Node} tương ứng lại đạt $136$, $173$, $494$ và $581$: tại $N=800$ và $1.000$, chênh lệch giữa trung vị số vòng lặp và trung vị \texttt{HNode} đạt $181$--$217$ (với \texttt{HNode} tính cả nút gốc $H_0$), phản ánh nhiều nhánh tầng thấp bị loại do trùng cấu hình hoặc vi phạm ràng buộc. Do dùng DFS thuần không \textit{node reinsertion} và dừng ở nghiệm đầu không qua bước \textit{anytime}, \textit{makespan} của \texttt{tv2\_lacam} phình lên $312{,}0\pm181{,}8$ ($N=800$) và $362{,}5\pm144{,}8$ ($N=1.000$) --- gấp $2{,}5$--$2{,}7$ lần mức $126{,}0$ và $135{,}5$ của LaCAM$^*$. Peak RSS của \texttt{tv1\_pibt} tăng lên $79{,}4$--$86{,}7$~MB ở $N=1.000$ (cao hơn mức $34{,}6$--$63{,}8$~MB của \texttt{tv2\_lacam}) vì các lượt thất bại chạm ngưỡng $3.000$ bước vẫn lưu đệm và tuần tự hóa toàn bộ quỹ đạo $3.000$ bước ra JSON (trong khi trên các lượt giải thành công của \texttt{random-64-64-20}, \texttt{tv1\_pibt} chỉ dùng $11{,}3$--$19{,}4$~MB). Peak RSS của LaCAM dao động từ $6{,}8$ đến $63{,}8$~MB; LaCAM$^*$ dùng 122--202~MB khi chạy đủ 10~s, còn EECBS dùng 238--341~MB ở các lượt quá hạn.
 \end{itemize}
 
-\subsection{Phân tích hồi quy log--log theo số tác tử}
-Hình~\ref{fig:e1-loglog} và Bảng~\ref{tab:e1-loglog} trình bày mô hình $T_{\mathrm{init}}\propto N^\alpha$ cho thời gian tìm nghiệm đầu tiên. Với \texttt{tv2\_lacam}, hệ số góc $\alpha$ là $1{,}287$ trên \texttt{empty-48-48} và $1{,}455$ trên \texttt{random-64-64-20}. Cả hai hồi quy sử dụng đủ sáu mức $N$ và có $R^2\ge0{,}975$. Thời gian tăng nhanh hơn tuyến tính khi số vòng lặp tăng từ 75 lên 128 trên bản đồ thứ nhất và từ 101 lên 581 trên bản đồ thứ hai. Với EECBS và với PIBT trên \texttt{random-64-64-20}, hồi quy chỉ dùng các mức $N$ có ít nhất một lượt thành công.
+\subsection{Phân tích hồi quy log--log theo số agent}
+Hình~\ref{fig:e1-loglog} và Bảng~\ref{tab:e1-loglog} trình bày mô hình $T_{\mathrm{init}}\propto N^\alpha$ cho thời gian tìm nghiệm đầu tiên. Với \texttt{tv2\_lacam}, hệ số góc $\alpha$ là $1{,}287$ trên \texttt{empty-48-48} và $1{,}455$ trên \texttt{random-64-64-20} ($R^2\ge0{,}975$). Cần lưu ý hai thiên lệch khi diễn giải Bảng~\ref{tab:e1-loglog}:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Khác biệt phạm vi đo.} Hồi quy của \texttt{tv1\_pibt} chỉ tính vòng lặp tìm kiếm, \texttt{tv2\_lacam} gồm khởi tạo bảng khóa Zobrist $O(NM)$ và tìm kiếm nhưng loại pha BFS $O(NM)$, còn \texttt{EECBS} đo trong \texttt{ECBS::solve()} (không tính \texttt{runtime\_preprocessing} của bảng heuristic đơn tác tử); chỉ \texttt{LaCAM}$^*$ (\texttt{lacam3}) gộp trọn \texttt{DistTable} BFS và \texttt{scatter}. Nếu tính trọn thời gian toàn tiến trình (\textit{wall-clock}), trung vị của \texttt{tv2\_lacam} trên \texttt{random-64-64-20} là $72{,}7$~ms ở $N=400$ và $298{,}3$~ms ở $N=1.000$.
+\item \textbf{Thiên lệch sống sót (\textit{survivorship bias}) và cỡ mẫu nhỏ.} Trên \texttt{random-64-64-20}, \texttt{tv1\_pibt} thất bại tới $73{,}3\%$ ở $N=400$, $86{,}7\%$ ở $N=600$ và $93{,}3\%$ ($28/30$ lượt) ở $N=800$. Việc lấy trung vị của chỉ $8, 4$ và $2$ lượt sống sót để khớp đường thẳng tạo ra \textit{survivorship bias} rõ rệt, kéo hệ số góc ước lượng của PIBT ($\alpha=1{,}323$) xuống thấp hơn LaCAM ($\alpha=1{,}455$ trên $30/30$ lượt). Tương tự, đường hồi quy của EECBS trên bản đồ này chỉ dựa trên 3 điểm ($N=100,200,400$; bậc tự do $\mathrm{df}=1$) nên $R^2=0{,}9947$ chỉ phản ánh xu hướng mô tả trước ngưỡng quá hạn.
+\end{itemize}
 
 \begin{figure}[H]
 \centering
@@ -166,27 +178,27 @@ Các hệ số góc $\alpha$ và hệ số xác định $R^2$ tương ứng vớ
 \renewcommand{\arraystretch}{1.15}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{|l|l|c|c|c|c|}\hline
-\textbf{Bản đồ} & \textbf{Bộ giải} & \textbf{Phạm vi $N$ thành công} & \textbf{Số điểm} & \textbf{Hệ số góc $\alpha$} & \textbf{$R^2$} \\ \hline
-\texttt{empty-48-48} & \texttt{tv1\_pibt} & $100$--$1000$ & 6 & $1{,}454$ & $0{,}9800$ \\ \hline
-\texttt{empty-48-48} & \texttt{tv2\_lacam} & $100$--$1000$ & 6 & $1{,}287$ & $0{,}9800$ \\ \hline
-\texttt{empty-48-48} & \texttt{LaCAM$^*$ (10 s)} & $100$--$1000$ & 6 & $1{,}691$ & $0{,}9823$ \\ \hline
+\textbf{Bản đồ} & \textbf{Solver} & \textbf{Phạm vi $N$ thành công} & \textbf{Số điểm} & \textbf{Hệ số góc $\alpha$} & \textbf{$R^2$} \\ \hline
+\texttt{empty-48-48} & \texttt{tv1\_pibt} & $100$--$1.000$ & 6 & $1{,}454$ & $0{,}9800$ \\ \hline
+\texttt{empty-48-48} & \texttt{tv2\_lacam} & $100$--$1.000$ & 6 & $1{,}287$ & $0{,}9800$ \\ \hline
+\texttt{empty-48-48} & \texttt{LaCAM$^*$ (10 s)} & $100$--$1.000$ & 6 & $1{,}691$ & $0{,}9823$ \\ \hline
 \texttt{empty-48-48} & \texttt{EECBS ($w=1{,}2$)} & $100$--$600$ & 4 & $2{,}473$ & $0{,}9590$ \\ \hline
 \texttt{random-64-64-20} & \texttt{tv1\_pibt} & $100$--$800$ & 5 & $1{,}323$ & $0{,}9866$ \\ \hline
-\texttt{random-64-64-20} & \texttt{tv2\_lacam} & $100$--$1000$ & 6 & $1{,}455$ & $0{,}9755$ \\ \hline
-\texttt{random-64-64-20} & \texttt{LaCAM$^*$ (10 s)} & $100$--$1000$ & 6 & $1{,}855$ & $0{,}9719$ \\ \hline
+\texttt{random-64-64-20} & \texttt{tv2\_lacam} & $100$--$1.000$ & 6 & $1{,}455$ & $0{,}9755$ \\ \hline
+\texttt{random-64-64-20} & \texttt{LaCAM$^*$ (10 s)} & $100$--$1.000$ & 6 & $1{,}855$ & $0{,}9719$ \\ \hline
 \texttt{random-64-64-20} & \texttt{EECBS ($w=1{,}2$)} & $100$--$400$ & 3 & $2{,}520$ & $0{,}9947$ \\ \hline
 \end{tabular}%
 }
 \end{table}
 
-Như vậy, Bảng~\ref{tab:e1-loglog} cho thấy hệ số góc $\alpha$ tăng dần từ \texttt{tv2\_lacam} ($\alpha=1{,}287$--$1{,}455$) và \texttt{tv1\_pibt} ($\alpha=1{,}323$--$1{,}454$) lên \texttt{LaCAM$^*$ (10 s)} ($\alpha=1{,}691$--$1{,}855$) và cao nhất ở \texttt{EECBS ($w=1{,}2$)} ($\alpha=2{,}473$--$2{,}520$), phản ánh tốc độ tăng thời gian tìm nghiệm đầu theo $N$ của từng bộ giải.
+Như vậy, Bảng~\ref{tab:e1-loglog} cho thấy hệ số góc $\alpha$ tăng dần từ \texttt{tv2\_lacam} ($\alpha=1{,}287$--$1{,}455$) và \texttt{tv1\_pibt} ($\alpha=1{,}323$--$1{,}454$) lên \texttt{LaCAM$^*$ (10 s)} ($\alpha=1{,}691$--$1{,}855$) và cao nhất ở \texttt{EECBS ($w=1{,}2$)} ($\alpha=2{,}473$--$2{,}520$), phản ánh tốc độ tăng thời gian tìm nghiệm đầu theo $N$ của từng solver trong dải các lượt giải thành công. Đối chiếu với phân tích độ phức tạp ở Chương~4, chi phí mỗi bước là $O(M+N\log N)$ kéo theo hệ số góc nội tại $\alpha_{\text{step}}\lesssim 1{,}1$ khi cố định kích thước bản đồ $M$. Giá trị thực nghiệm $\alpha\approx 1{,}29$--$1{,}45$ vượt ngưỡng $1{,}1$ vì số vòng lặp tìm kiếm $T(N)$ (gồm cả makespan lẫn các vòng lặp tầng thấp bị loại, chẳng hạn \texttt{tv2\_lacam} tăng từ $101$ lên $581$ trên \texttt{random-64-64-20}) cũng tăng theo mật độ ($\alpha_{\text{empirical}}\approx \alpha_{\text{step}}+\alpha_{\text{iter}}$). Khi hồi quy trên toàn bộ thời gian \textit{wall-clock} bao gồm cả pha BFS $O(NM)$, hệ số góc của \texttt{tv2\_lacam} giảm xuống còn $1{,}074$ trên \texttt{empty-48-48} và $1{,}190$ trên \texttt{random-64-64-20}.
 
-\subsection{Thời gian thực thi từng công đoạn của LaCAM}
-Bảng~\ref{tab:e1-profile} trình bày một lượt chạy của \texttt{tv2\_lacam} trên \texttt{random-64-64-20} với 400 tác tử. Tổng thời gian $175{,}333$~ms bao gồm cả khởi tạo và chi phí đo từng vòng lặp. BFS chiếm $48{,}71\%$, khởi tạo và tra cứu bảng băm chiếm $28{,}35\%$, PIBT chiếm $20{,}24\%$ và cấp phát nút chiếm $1{,}71\%$. Hai hướng có thể giảm chi phí là tính khoảng cách khi cần và chỉ lưu khóa băm cho các ô đi được.
+\subsection{Profiling thời gian thực thi của LaCAM}
+Bảng~\ref{tab:e1-profile} trình bày một lượt đo chi tiết độc lập của \texttt{tv2\_lacam} trên \texttt{random-64-64-20} với 400 agent (dưới tải CPU cao hơn, đạt tổng thời gian $175{,}333$~ms với \texttt{HNodes=123}, \texttt{LNodes=675}, \texttt{iter=130}, đã bao gồm cả pha khởi tạo). Trong phiên đo này, BFS chiếm $48{,}71\%$, khởi tạo và tra cứu bảng băm chiếm $28{,}35\%$, PIBT chiếm $20{,}24\%$ và cấp phát nút chiếm $1{,}71\%$. Đối chiếu trên trung vị $30$ seed chuẩn E1 từ dữ liệu thô, tổng \texttt{profile\_ms} đạt $60{,}06$~ms, trong đó \texttt{bfs} chiếm $36{,}74$~ms ($62{,}61\%$), \texttt{hash} chiếm $10{,}93$~ms ($18{,}07\%$) và \texttt{pibt} chiếm $10{,}61$~ms ($18{,}05\%$), tức \texttt{bfs + hash} chiếm tới $81{,}95\%$ (riêng seed~1 cùng cấu hình đạt \texttt{bfs = 37,03 ms}, \texttt{hash = 9,55 ms}, \texttt{pibt = 9,11 ms}). Hai hướng có thể giảm chi phí là tính khoảng cách khi cần (\textit{lazy BFS}) và chỉ lưu khóa Zobrist cho các ô đi được.
 
 \begin{table}[H]
 \centering
-\caption[Phân rã thời gian thực thi của \texttt{tv2\_lacam} trên \texttt{random-64-64-20}, $N=400$]{Phân rã thời gian một lượt đo chi tiết của \texttt{tv2\_lacam} trên \texttt{random-64-64-20}, $N=400$ (gồm cả pha khởi tạo BFS).}
+\caption[Profiling thời gian thực thi của \texttt{tv2\_lacam} ($N=400$) trên \texttt{random-64-64-20}]{Profiling thời gian thực thi của \texttt{tv2\_lacam} ($N=400$) trên \texttt{random-64-64-20} (bao gồm pha khởi tạo BFS).}
 \label{tab:e1-profile}
 \small
 \renewcommand{\arraystretch}{1.15}
@@ -195,7 +207,7 @@ Bảng~\ref{tab:e1-profile} trình bày một lượt chạy của \texttt{tv2\_
 \textbf{Thành phần} & \textbf{Thời gian (ms)} & \textbf{Tỷ lệ (\%)} & \textbf{Hoạt động chính} \\ \hline
 BFS / Init & $85{,}402$ & $48{,}71\%$ & Chạy $N=400$ lượt BFS ngược (hàng đợi FIFO) trên $3.270$ ô trống của lưới $64\times64$ để dựng bảng khoảng cách. \\ \hline
 Hash / Set & $49{,}708$ & $28{,}35\%$ & Khởi tạo bảng khóa ngẫu nhiên Zobrist 64-bit kích thước $N\cdot W\cdot H = 400\times 4.096$ phần tử và tra cứu trạng thái đã duyệt. \\ \hline
-PIBT & $35{,}484$ & $20{,}24\%$ & $51.992$ lời gọi đệ quy PIBT, $90$ lần quay lui nội bộ, $11$ lần kích hoạt Swap Trick. \\ \hline
+PIBT & $35{,}484$ & $20{,}24\%$ & $51.992$ lời gọi đệ quy PIBT, $90$ lần backtracking nội bộ, $11$ lần kích hoạt Swap Trick. \\ \hline
 Alloc & $2{,}994$ & $1{,}71\%$ & Cấp phát $123$ \texttt{HNode} và $675$ \texttt{LNode}. \\ \hline
 Other & $1{,}745$ & $1{,}00\%$ & Trích xuất ràng buộc, kiểm tra điều kiện dừng và truy vết nghiệm. \\ \hline
 \textbf{Tổng cộng} & \textbf{$175{,}333$} & \textbf{$100{,}00\%$} & Tổng số vòng lặp tìm kiếm: $130$. \\ \hline
@@ -204,54 +216,54 @@ Other & $1{,}745$ & $1{,}00\%$ & Trích xuất ràng buộc, kiểm tra điều 
 
 Tổng hợp từ Bảng~\ref{tab:e1-profile}, hai pha chuẩn bị và quản lý trạng thái (\texttt{BFS / Init} và \texttt{Hash / Set}) chiếm tới $77{,}06\%$ tổng thời gian ($135{,}110$~ms trong $175{,}333$~ms), trong khi phần tìm kiếm \texttt{PIBT} và cấp phát nút chỉ chiếm $21{,}95\%$.
 
-\section{E2. Ảnh hưởng của Swap Trick và giới hạn thời gian}
+\section{E2. Ablation Swap Trick và độ nhạy thời gian}
 \label{sec:exp2}
 
-\subsection{Ảnh hưởng của Swap Trick đến PIBT}
+\subsection{Ablation Swap Trick trên PIBT}
 Nhóm thực hiện 270 lượt chạy trên \texttt{random-32-32-20}. Trong 819 ô trống có 20 ngõ cụt bậc~1 và 161 ô bậc~2. Tại mỗi mức $N\in\{50,100,200\}$, nhóm chạy 30 seed cho từng cấu hình gồm PIBT tắt Swap Trick (\texttt{tv1\_pibt\_swap\_off}), PIBT bật Swap Trick (\texttt{tv1\_pibt}) và LaCAM$^*$ tham chiếu. Mỗi lượt có giới hạn 10~s và tối đa 2.000 bước (Bảng~\ref{tab:e2-swap} và Hình~\ref{fig:e2-swap}).
 
 \begin{table}[H]
 \centering
-\caption[Ảnh hưởng của Swap Trick trên \texttt{random-32-32-20}]{Kết quả E2 trên \texttt{random-32-32-20} với 30 seed mỗi cấu hình. Cột cuối ghi giá trị $p$ của kiểm định Mann--Whitney $U$ trên SoC ở mức ý nghĩa $0{,}05$. Ký hiệu k.á.d. nghĩa là không áp dụng, k.ý.n. nghĩa là không có ý nghĩa thống kê.}
+\caption[Kết quả ablation Swap Trick trên \texttt{random-32-32-20}]{Kết quả E2 trên \texttt{random-32-32-20} với 30 seed mỗi cấu hình. Cột cuối ghi giá trị $p$ của kiểm định Mann--Whitney $U$ trên SoC ở mức ý nghĩa $0{,}05$; ở các dòng \texttt{LaCAM$^*$ (10 s)}, giá trị $p$ so sánh \texttt{LaCAM$^*$ (10 s)} với \texttt{tv1\_pibt} (bật Swap Trick). Ký hiệu k.á.d. nghĩa là không áp dụng, k.ý.n. nghĩa là không có ý nghĩa thống kê.}
 \label{tab:e2-swap}
 \scriptsize
 \renewcommand{\arraystretch}{1.15}
 \setlength{\tabcolsep}{2.4pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{|r|l|c|r|r|r|r|r|c|}\hline
-\textbf{$N$} & \textbf{Cấu hình} & \textbf{SR} & \textbf{Nghiệm đầu (ms)} & \textbf{SoC} & \textbf{SoC/LB} & \textbf{Peak RSS (MB)} & \textbf{Iter / HL} & \textbf{$p$ (SoC)} \\ \hline
-50 & \texttt{tv1\_pibt\_swap\_off} & 1/30 (3{,}3\%) & $0{,}3 \pm 0{,}0$ & $1341{,}0 \pm 0{,}0$ & $1{,}239$ & $6{,}4 \pm 0{,}0$ & $48$ & \multirow{2}{*}{k.á.d. ($n=1$)} \\ \cline{1-8}
-50 & \texttt{tv1\_pibt} & 30/30 (100\%) & $0{,}4 \pm 0{,}1$ & $1399{,}0 \pm 51{,}0$ & $1{,}293$ & $4{,}4 \pm 0{,}1$ & $48$ & \\ \hline
-50 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $8{,}0 \pm 2{,}8$ & $1238{,}5 \pm 12{,}0$ & $1{,}145$ & $245{,}5 \pm 22{,}4$ & $275.392$ & $2{,}94\times 10^{-11}$ \\ \hline
-100 & \texttt{tv1\_pibt\_swap\_off} & 4/30 (13{,}3\%) & $0{,}7 \pm 0{,}0$ & $2990{,}5 \pm 48{,}8$ & $1{,}327$ & $8{,}8 \pm 0{,}0$ & $50$ & \multirow{2}{*}{$0{,}156$ (k.ý.n.)} \\ \cline{1-8}
-100 & \texttt{tv1\_pibt} & 30/30 (100\%) & $0{,}8 \pm 0{,}1$ & $3037{,}5 \pm 57{,}0$ & $1{,}348$ & $4{,}6 \pm 0{,}0$ & $50$ & \\ \hline
-100 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $21{,}0 \pm 3{,}0$ & $2633{,}5 \pm 19{,}5$ & $1{,}169$ & $229{,}6 \pm 33{,}6$ & $141.786$ & $3{,}00\times 10^{-11}$ \\ \hline
+\textbf{$N$} & \textbf{Cấu hình} & \textbf{SR} & \textbf{Nghiệm đầu (ms)} & \textbf{SoC} & \textbf{SoC/LB} & \textbf{Peak RSS (MB)} & \textbf{Iter} & \textbf{$p$ (SoC)} \\ \hline
+50 & \texttt{tv1\_pibt\_swap\_off} & 1/30 (3{,}3\%) & $0{,}3 \pm 0{,}0$ & $1.341{,}0 \pm 0{,}0$ & $1{,}239$ & $6{,}4 \pm 0{,}0$ & $48$ & \multirow{2}{*}{k.á.d. ($n=1$)} \\ \cline{1-8}
+50 & \texttt{tv1\_pibt} & 30/30 (100\%) & $0{,}4 \pm 0{,}1$ & $1.399{,}0 \pm 51{,}0$ & $1{,}293$ & $4{,}4 \pm 0{,}1$ & $48$ & \\ \hline
+50 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $8{,}0 \pm 2{,}8$ & $1.238{,}5 \pm 12{,}0$ & $1{,}145$ & $245{,}5 \pm 22{,}4$ & $275.392$ & $2{,}94\times 10^{-11}$ \\ \hline
+100 & \texttt{tv1\_pibt\_swap\_off} & 4/30 (13{,}3\%) & $0{,}7 \pm 0{,}0$ & $2.990{,}5 \pm 48{,}8$ & $1{,}327$ & $8{,}8 \pm 0{,}0$ & $50$ & \multirow{2}{*}{$0{,}156$ (k.ý.n.)} \\ \cline{1-8}
+100 & \texttt{tv1\_pibt} & 30/30 (100\%) & $0{,}8 \pm 0{,}1$ & $3.037{,}5 \pm 57{,}0$ & $1{,}348$ & $4{,}6 \pm 0{,}0$ & $50$ & \\ \hline
+100 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $21{,}0 \pm 3{,}0$ & $2.633{,}5 \pm 19{,}5$ & $1{,}169$ & $229{,}6 \pm 33{,}6$ & $141.786$ & $3{,}00\times 10^{-11}$ \\ \hline
 200 & \texttt{tv1\_pibt\_swap\_off} & 0/30 (0\%) & -- & -- & -- & $13{,}6 \pm 0{,}0$ & -- & \multirow{2}{*}{k.á.d. ($0/30$)} \\ \cline{1-8}
 200 & \texttt{tv1\_pibt} & 0/30 (0\%) & -- & -- & -- & $13{,}6 \pm 0{,}0$ & -- & \\ \hline
-200 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $76{,}0 \pm 15{,}8$ & $6411{,}0 \pm 109{,}8$ & $1{,}448$ & $205{,}9 \pm 33{,}7$ & $69.250$ & -- \\ \hline
+200 & \texttt{LaCAM$^*$ (10 s)} & 30/30 (100\%) & $76{,}0 \pm 15{,}8$ & $6.411{,}0 \pm 109{,}8$ & $1{,}448$ & $205{,}9 \pm 33{,}7$ & $69.250$ & -- \\ \hline
 \end{tabular}%
 }
 \end{table}
 
-Hình~\ref{fig:e2-swap} minh họa trực quan sự khác biệt về tỷ lệ thành công và tỷ số $\text{SoC}/\text{LB}$ giữa các cấu hình trong Bảng~\ref{tab:e2-swap}.
+Hình~\ref{fig:e2-swap} minh họa trực quan sự khác biệt về Success Rate và tỷ số $\text{SoC}/\text{LB}$ giữa các cấu hình trong Bảng~\ref{tab:e2-swap}.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.49\textwidth]{success_rate_exp2_ablation__random-32-32-20.png}
 \hfill
 \includegraphics[width=0.49\textwidth]{suboptimality_exp2_ablation__random-32-32-20.png}
-\caption[Ảnh hưởng của Swap Trick đến tỷ lệ thành công và SoC/LB]{Kết quả bật/tắt Swap Trick trên \texttt{random-32-32-20}: tỷ lệ thành công SR (trái) và tỷ số $\text{SoC}/\text{LB}$ trung vị kèm dải IQR (phải). Tại $N=50$ và $N=100$, khi tắt Swap Trick, tỷ số này chỉ được tính trên $1/30$ và $4/30$ lượt thành công.}
+\caption[Ảnh hưởng của Swap Trick đến Success Rate và SoC/LB]{Kết quả bật/tắt Swap Trick trên \texttt{random-32-32-20}: Success Rate SR (trái) và tỷ số $\text{SoC}/\text{LB}$ trung vị kèm dải IQR (phải). Tại $N=50$ và $N=100$, khi tắt Swap Trick, tỷ số này chỉ được tính trên $1/30$ và $4/30$ lượt thành công.}
 \label{fig:e2-swap}
 \end{figure}
 
 \begin{itemize}[leftmargin=*]
-\item \textbf{Tỷ lệ thành công.} Bật Swap Trick giúp tỷ lệ thành công tăng từ $3{,}3\%$ lên $100\%$ ở $N=50$ ($p=5{,}24\times10^{-16}$) và từ $13{,}3\%$ lên $100\%$ ở $N=100$ ($p=7{,}84\times10^{-13}$). Trung vị thời gian tìm nghiệm tăng $0{,}1$~ms. Trong các trường hợp hai tác tử liên tục đẩy nhau ở hành lang hẹp, Swap Trick cho phép một tác tử lùi vào ô có bậc ít nhất là 3 để nhường đường. Số lần quay lui trong các trường hợp này giảm từ 1.962--1.966 xuống 1--6.
+\item \textbf{Success Rate.} Bật Swap Trick giúp SR tăng từ $3{,}3\%$ lên $100\%$ ở $N=50$ ($p=5{,}24\times10^{-16}$, kiểm định Fisher's exact hai phía) và từ $13{,}3\%$ lên $100\%$ ở $N=100$ ($p=7{,}84\times10^{-13}$, kiểm định Fisher's exact hai phía). Trung vị thời gian tìm nghiệm tăng $0{,}1$~ms. Trong các trường hợp hai agent liên tục đẩy nhau ở hành lang hẹp, Swap Trick cho phép một agent lùi vào ô có bậc ít nhất là 3 để nhường đường. Số lần backtracking trong các trường hợp này giảm từ 1.962--1.966 xuống 1--6.
 \item \textbf{Ảnh hưởng của số lượt thành công đến SoC/LB.} Khi tắt Swap Trick, chỉ 1 trong 30 lượt ở $N=50$ và 4 trong 30 lượt ở $N=100$ có nghiệm. Nếu chỉ xét các seed mà cả hai chế độ đều giải được, SoC của hai chế độ bằng nhau. Trung vị SoC/LB khi bật Swap Trick cao hơn vì phép tính bao gồm thêm 29 lượt ở $N=50$ và 26 lượt ở $N=100$.
-\item \textbf{Giới hạn ở mật độ cao.} Ở $N=200$, các tác tử chiếm $24{,}42\%$ số ô trống. Cả hai chế độ PIBT đều thất bại trong 30 lượt khi nhiều tác tử chặn đường nhau. LaCAM$^*$ thành công trong cả 30 lượt, với thời gian tìm nghiệm đầu tiên là $76{,}0\pm15{,}8$~ms.
+\item \textbf{Giới hạn ở mật độ cao.} Ở $N=200$, các agent chiếm $24{,}42\%$ số ô trống. Cả hai chế độ PIBT đều thất bại trong 30 lượt khi nhiều agent chặn đường nhau. Toàn bộ $115/115$ lượt thất bại của PIBT trong E2 đều dừng tại ngưỡng \texttt{max\_timestep = 2.000} (sau $0{,}025$--$0{,}179$~s); việc lưu đệm và tuần tự hóa toàn bộ quỹ đạo $2.000$ bước thất bại ra JSON cũng giải thích vì sao \texttt{tv1\_pibt\_swap\_off} có Peak RSS ($6{,}4$--$8{,}8$~MB) cao hơn \texttt{tv1\_pibt} ($4{,}4$--$4{,}6$~MB) ở $N=50$ và $100$. LaCAM$^*$ thành công trong cả 30 lượt, với thời gian tìm nghiệm đầu tiên là $76{,}0\pm15{,}8$~ms.
 \end{itemize}
 
 \subsection{Ảnh hưởng của giới hạn thời gian đến \texorpdfstring{LaCAM$^*$}{LaCAM*} (1~s so với 10~s)}
-Trên \texttt{random-32-32-20} ($N \in \{50, 100, 200\}$, 30 seed), LaCAM$^*$ đạt $100\%$ thành công ngay ở ngân sách $1$~s vì nghiệm đầu chỉ cần $7{,}5$--$78{,}5$~ms (Bảng~\ref{tab:e2-budget}, Hình~\ref{fig:e2-sens}). Khi tăng ngân sách gấp 10 lần lên $10$~s, trung vị SoC giảm thêm $0{,}96\%$ ở $N=50$ ($p=1{,}81\times 10^{-6}$) và $1{,}58\%$ ở $N=200$ ($p=2{,}68\times 10^{-4}$), nhưng số nút tầng cao tăng khoảng $11$ lần và bộ nhớ đỉnh tăng từ $23$--$26$~MB lên $206$--$246$~MB.
+Trên \texttt{random-32-32-20} ($N \in \{50, 100, 200\}$, 30 seed), LaCAM$^*$ đạt $100\%$ SR ngay ở ngân sách $1$~s vì nghiệm đầu chỉ cần $7{,}5$--$78{,}5$~ms (Bảng~\ref{tab:e2-budget}, Hình~\ref{fig:e2-sens}). Khi tăng ngân sách gấp 10 lần lên $10$~s, trung vị SoC giảm thêm $0{,}96\%$ ở $N=50$ ($p=1{,}88\times 10^{-6}$) và $1{,}58\%$ ở $N=200$ ($p=2{,}76\times 10^{-4}$), nhưng số vòng lặp tìm kiếm tăng khoảng $11$ lần (số \texttt{HNode} thực tế tăng $11{,}8$--$13{,}7$ lần, từ $5.970 / 3.826 / 2.666$ lên $73.679 / 52.508 / 31.421$) và Peak RSS tăng từ $23$--$26$~MB lên $206$--$246$~MB. Ở $N=100$, dù hàm mục tiêu nội bộ \textbf{SoL} giảm đơn điệu trên từng seed ($\mathrm{SoL}_{10\text{s}}(s)\le\mathrm{SoL}_{1\text{s}}(s)$ ở cả $30/30$ seed; kiểm định Wilcoxon signed-rank ghép cặp cho $p=1{,}21\times 10^{-5}$), việc cải thiện SoL có thể làm tăng nhẹ SoC ở một số seed ($8/30$ seed có $\mathrm{SoC}_{10\text{s}}>\mathrm{SoC}_{1\text{s}}$ do agent rời đích muộn hơn để nhường đường); vì vậy chênh lệch SoC tại $N=100$ không đạt ý nghĩa thống kê ở cả Mann--Whitney $U$ ($p=0{,}267$) lẫn Wilcoxon ghép cặp ($p=0{,}117$).
 
 \begin{table}[H]
 \centering
@@ -261,43 +273,43 @@ Trên \texttt{random-32-32-20} ($N \in \{50, 100, 200\}$, 30 seed), LaCAM$^*$ đ
 \renewcommand{\arraystretch}{1.15}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{|r|l|c|r|r|r|r|r|c|}\hline
-\textbf{$N$} & \textbf{Ngân sách} & \textbf{SR} & \textbf{Nghiệm đầu (ms)} & \textbf{SoC} & \textbf{SoC/LB} & \textbf{Peak RSS (MB)} & \textbf{HL Nodes} & \textbf{$p$ (SoC)} \\ \hline
-50 & 1~s & 30/30 & $7{,}5 \pm 2{,}0$ & $1250{,}5 \pm 5{,}0$ & $1{,}156$ & $26{,}4 \pm 3{,}2$ & $24.852$ & \multirow{2}{*}{$1{,}81\times 10^{-6}$} \\ \cline{1-8}
-50 & 10~s & 30/30 & $8{,}0 \pm 2{,}8$ & $1238{,}5 \pm 12{,}0$ & $1{,}145$ & $245{,}5 \pm 22{,}4$ & $275.392$ & \\ \hline
-100 & 1~s & 30/30 & $23{,}0 \pm 7{,}2$ & $2639{,}0 \pm 21{,}8$ & $1{,}171$ & $23{,}0 \pm 3{,}7$ & $12.289$ & \multirow{2}{*}{$0{,}264$ (k.ý.n.)} \\ \cline{1-8}
-100 & 10~s & 30/30 & $21{,}0 \pm 3{,}0$ & $2633{,}5 \pm 19{,}5$ & $1{,}169$ & $229{,}6 \pm 33{,}6$ & $141.786$ & \\ \hline
-200 & 1~s & 30/30 & $78{,}5 \pm 14{,}2$ & $6514{,}0 \pm 171{,}0$ & $1{,}471$ & $23{,}9 \pm 5{,}4$ & $6.101$ & \multirow{2}{*}{$2{,}68\times 10^{-4}$} \\ \cline{1-8}
-200 & 10~s & 30/30 & $76{,}0 \pm 15{,}8$ & $6411{,}0 \pm 109{,}8$ & $1{,}448$ & $205{,}9 \pm 33{,}7$ & $69.250$ & \\ \hline
+\textbf{$N$} & \textbf{Ngân sách} & \textbf{SR} & \textbf{Nghiệm đầu (ms)} & \textbf{SoC} & \textbf{SoC/LB} & \textbf{Peak RSS (MB)} & \textbf{Search Iter} & \textbf{$p$ (SoC)} \\ \hline
+50 & 1~s & 30/30 & $7{,}5 \pm 2{,}0$ & $1.250{,}5 \pm 5{,}0$ & $1{,}156$ & $26{,}4 \pm 3{,}2$ & $24.852$ & \multirow{2}{*}{$1{,}88\times 10^{-6}$} \\ \cline{1-8}
+50 & 10~s & 30/30 & $8{,}0 \pm 2{,}8$ & $1.238{,}5 \pm 12{,}0$ & $1{,}145$ & $245{,}5 \pm 22{,}4$ & $275.392$ & \\ \hline
+100 & 1~s & 30/30 & $23{,}0 \pm 7{,}2$ & $2.639{,}0 \pm 21{,}8$ & $1{,}171$ & $23{,}0 \pm 3{,}7$ & $12.289$ & \multirow{2}{*}{$0{,}267$ (k.ý.n.)} \\ \cline{1-8}
+100 & 10~s & 30/30 & $21{,}0 \pm 3{,}0$ & $2.633{,}5 \pm 19{,}5$ & $1{,}169$ & $229{,}6 \pm 33{,}6$ & $141.786$ & \\ \hline
+200 & 1~s & 30/30 & $78{,}5 \pm 14{,}2$ & $6.514{,}0 \pm 171{,}0$ & $1{,}471$ & $23{,}9 \pm 5{,}4$ & $6.101$ & \multirow{2}{*}{$2{,}76\times 10^{-4}$} \\ \cline{1-8}
+200 & 10~s & 30/30 & $76{,}0 \pm 15{,}8$ & $6.411{,}0 \pm 109{,}8$ & $1{,}448$ & $205{,}9 \pm 33{,}7$ & $69.250$ & \\ \hline
 \end{tabular}
 \end{table}
 
-Tương ứng với cột SR ở ngân sách $1$~s trong Bảng~\ref{tab:e2-budget}, Hình~\ref{fig:e2-sens} xác nhận tỷ lệ thành công $100\%$ của LaCAM$^*$ trên cả ba mức $N$.
+Tương ứng với cột SR ở ngân sách $1$~s trong Bảng~\ref{tab:e2-budget}, Hình~\ref{fig:e2-sens} xác nhận Success Rate $100\%$ của LaCAM$^*$ trên cả ba mức $N$.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.58\textwidth]{success_rate_exp2_sensitivity__random-32-32-20.png}
-\caption[Tỷ lệ thành công của LaCAM$^*$ với giới hạn 1~s]{Tỷ lệ thành công của LaCAM$^*$ với ngân sách $1$~s trên \texttt{random-32-32-20} (đạt $100\%$ ở cả ba mức $N$).}
+\caption[Success Rate của LaCAM$^*$ với giới hạn 1~s]{Success Rate của LaCAM$^*$ với ngân sách $1$~s trên \texttt{random-32-32-20} (đạt $100\%$ ở cả ba mức $N$).}
 \label{fig:e2-sens}
 \end{figure}
 
-Như vậy, ngay cả với giới hạn thời gian $1$~s, LaCAM$^*$ vẫn giải thành công toàn bộ 90 lượt thử và chỉ tiêu tốn $23{,}0$--$26{,}4$~MB bộ nhớ đỉnh.
+Như vậy, ngay cả với giới hạn thời gian $1$~s, LaCAM$^*$ vẫn giải thành công toàn bộ 90 lượt thử và chỉ tiêu tốn $23{,}0$--$26{,}4$~MB Peak RSS.
 
-\subsection{Mức cải thiện nghiệm theo thời gian}
-Hình~\ref{fig:e2-anytime} biểu diễn SoL/LB của LaCAM$^*$ tại các mốc cách nhau $0{,}2$~s. Khi mật độ thấp, tỷ số này sớm ổn định ở mức gần cận dưới. Khi mật độ cao hơn, phần lớn mức giảm diễn ra trong 1--2~s đầu. Chẳng hạn, với $N=200$ trên \texttt{random-32-32-20}, tỷ số giảm từ $1{,}354$ xuống $1{,}330$ sau 2~s và còn $1{,}321$ sau 10~s. Chỉ số trên hình dùng SoL, còn các bảng so sánh chất lượng giữa các bộ giải dùng SoC.
+\subsection{Đường hội tụ anytime theo thời gian}
+Hình~\ref{fig:e2-anytime} biểu diễn SoL/LB của LaCAM$^*$ tại các mốc cách nhau $0{,}2$~s. Khi mật độ thấp, tỷ số này sớm ổn định ở mức gần lower bound. Khi mật độ cao hơn, phần lớn mức giảm diễn ra trong 1--2~s đầu. Chẳng hạn, với $N=200$ trên \texttt{random-32-32-20}, $\mathrm{SoL}/\mathrm{LB}$ giảm từ $1{,}354$ xuống $1{,}330$ sau 2~s và còn $1{,}321$ sau 10~s. Chỉ số trên đường hội tụ anytime dùng SoL, trong khi các bảng đối chiếu chất lượng giữa các solver dùng SoC ($\mathrm{SoC}\ge\mathrm{SoL}$); độ chênh $+0{,}127$ giữa $\mathrm{SoC}/\mathrm{LB}=1{,}448$ (Bảng~\ref{tab:e2-budget}) và $\mathrm{SoL}/\mathrm{LB}=1{,}321$ phản ánh chi phí bổ sung của SoC khi các agent đã chạm đích phải bước ra nhường đường rồi quay lại.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{anytime_convergence.png}
-\caption[Mức cải thiện nghiệm của LaCAM$^*$ theo thời gian]{Đường hội tụ của LaCAM$^*$ (trung vị $\text{SoL}/\text{LB}$ theo thời gian, $k=30/30$ lượt có nghiệm tại các mốc hiển thị) trên \texttt{random-32-32-20} (trái) và \texttt{random-64-64-20} (phải).}
+\caption[Đường hội tụ anytime của LaCAM$^*$ theo thời gian]{Đường hội tụ anytime của LaCAM$^*$ (trung vị $\text{SoL}/\text{LB}$ theo thời gian, $k=30/30$ lượt có nghiệm tại các mốc hiển thị) trên \texttt{random-32-32-20} (trái) và \texttt{random-64-64-20} (phải).}
 \label{fig:e2-anytime}
 \end{figure}
 
-Các đường hội tụ trên Hình~\ref{fig:e2-anytime} cho thấy cơ chế cải thiện nghiệm theo thời gian của LaCAM$^*$ đạt hiệu quả cao nhất trong $1$--$2$~s đầu tiên, giúp giảm đáng kể chi phí nghiệm trước khi đường cong tiệm cận dần về cuối chu kỳ $10$~s.
+Các đường hội tụ trên Hình~\ref{fig:e2-anytime} cho thấy cơ chế anytime của LaCAM$^*$ đạt hiệu quả cao nhất trong $1$--$2$~s đầu tiên, giúp giảm đáng kể chi phí nghiệm trước khi đường cong tiệm cận dần về cuối chu kỳ $10$~s.
 
-\section{E3. Khoảng cách so với nghiệm tối ưu}
+\section{E3. Optimality gap so với nghiệm tối ưu}
 \label{sec:exp3}
 
-Thí nghiệm E3 so sánh \texttt{tv1\_pibt} và \texttt{tv2\_lacam} với chuẩn tối ưu \texttt{eecbs\_w10} ($w=1{,}0$) trên \texttt{random-32-32-10} và \texttt{room-64-64-8} với $N \in \{10, 20, 40\}$ ($366$ lượt, giới hạn $10$~s; Hình~\ref{fig:e3-maps}). Mọi bộ giải đều đạt $100\%$ thành công (Bảng~\ref{tab:e3-gap}, Hình~\ref{fig:e3-soc} và Hình~\ref{fig:e3-time}).
+Thí nghiệm E3 so sánh \texttt{tv1\_pibt} và \texttt{tv2\_lacam} với chuẩn tối ưu \texttt{eecbs\_w10} ($w=1{,}0$) trên \texttt{random-32-32-10} và \texttt{room-64-64-8} với $N \in \{10, 20, 40\}$ ($366$ lượt, giới hạn $10$~s; Hình~\ref{fig:e3-maps}). Mọi solver đều đạt $100\%$ SR (Bảng~\ref{tab:e3-gap}, Hình~\ref{fig:e3-soc} và Hình~\ref{fig:e3-time}).
 
 \begin{figure}[H]
 \centering
@@ -308,17 +320,17 @@ Thí nghiệm E3 so sánh \texttt{tv1\_pibt} và \texttt{tv2\_lacam} với chu�
 \label{fig:e3-maps}
 \end{figure}
 
-Khác với cấu trúc ngẫu nhiên đồng nhất của \texttt{random-32-32-10}, bản đồ \texttt{room-64-64-8} tạo ra nhiều nút thắt tại các cửa hẹp nối giữa các phòng. Bảng~\ref{tab:e3-gap} trình bày kết quả chi tiết của ba bộ giải trên hai bản đồ này.
+Khác với cấu trúc vật cản phân bố ngẫu nhiên trên lưới \texttt{random-32-32-10}, bản đồ \texttt{room-64-64-8} gồm các phòng nối qua cửa hẹp nên tạo nhiều nút thắt cục bộ. Bảng~\ref{tab:e3-gap} tổng hợp kết quả chi tiết của ba solver trên hai bản đồ này.
 
 \begin{table}[H]
 \centering
-\caption[Độ lệch chi phí so với nghiệm tối ưu trong E3]{Kết quả thí nghiệm E3: so sánh \texttt{tv1\_pibt} và \texttt{tv2\_lacam} với \texttt{eecbs\_w10} ($w=1{,}0$) trên \texttt{random-32-32-10} và \texttt{room-64-64-8}.}
+\caption[Optimality gap so với nghiệm tối ưu trong E3]{Kết quả thí nghiệm E3: so sánh \texttt{tv1\_pibt} và \texttt{tv2\_lacam} với \texttt{eecbs\_w10} ($w=1{,}0$) trên \texttt{random-32-32-10} và \texttt{room-64-64-8}. Các cột thời gian, SoC, makespan và SoC/LB ghi trung vị $\pm$ IQR trên 30 seed, còn cột Gap TB ghi optimality gap trung bình của SoC trên 30 seed so với nghiệm tối ưu của \texttt{eecbs\_w10}.}
 \label{tab:e3-gap}
 \scriptsize
 \renewcommand{\arraystretch}{1.15}
 \setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{|l|r|l|c|r|r|r|r|r|}\hline
-\textbf{Bản đồ} & \textbf{$N$} & \textbf{Bộ giải} & \textbf{Hợp lệ} & \textbf{Thời gian (ms)} & \textbf{SoC} & \textbf{Makespan} & \textbf{SoC/LB} & \textbf{Độ lệch TB} \\ \hline
+\textbf{Bản đồ} & \textbf{$N$} & \textbf{Solver} & \textbf{Hợp lệ} & \textbf{Runtime (ms)} & \textbf{SoC} & \textbf{Makespan} & \textbf{SoC/LB} & \textbf{Gap TB} \\ \hline
 \multirow{9}{*}{\texttt{random-32-32-10}}
  & 10 & \texttt{eecbs\_w10} & 1/1 & $0{,}4$ & $232{,}0$ & $53{,}0$ & $1{,}000$ & $0{,}00\%$ \\ \cline{2-9}
  & 10 & \texttt{tv1\_pibt} & 30/30 & $0{,}1 \pm 0{,}0$ & $232{,}0 \pm 1{,}0$ & $53{,}0 \pm 0{,}0$ & $1{,}000$ & $+0{,}40\%$ \\ \cline{2-9}
@@ -327,18 +339,18 @@ Khác với cấu trúc ngẫu nhiên đồng nhất của \texttt{random-32-32-
  & 20 & \texttt{tv1\_pibt} & 30/30 & $0{,}2 \pm 0{,}1$ & $497{,}0 \pm 16{,}5$ & $53{,}0 \pm 1{,}0$ & $1{,}051$ & $+4{,}14\%$ \\ \cline{2-9}
  & 20 & \texttt{tv2\_lacam} & 30/30 & $0{,}6 \pm 0{,}2$ & $496{,}5 \pm 22{,}5$ & $53{,}0 \pm 0{,}8$ & $1{,}050$ & $+4{,}48\%$ \\ \cline{2-9}
  & 40 & \texttt{eecbs\_w10} & 1/1 & $7{,}3$ & $940{,}0$ & $53{,}0$ & $1{,}001$ & $0{,}00\%$ \\ \cline{2-9}
- & 40 & \texttt{tv1\_pibt} & 30/30 & $0{,}3 \pm 0{,}1$ & $1034{,}5 \pm 17{,}2$ & $55{,}0 \pm 2{,}0$ & $1{,}102$ & $+9{,}95\%$ \\ \cline{2-9}
- & 40 & \texttt{tv2\_lacam} & 30/30 & $0{,}9 \pm 0{,}5$ & $1031{,}5 \pm 41{,}5$ & $55{,}0 \pm 7{,}0$ & $1{,}099$ & $+9{,}83\%$ \\ \hline
+ & 40 & \texttt{tv1\_pibt} & 30/30 & $0{,}3 \pm 0{,}1$ & $1.034{,}5 \pm 17{,}2$ & $55{,}0 \pm 2{,}0$ & $1{,}102$ & $+9{,}95\%$ \\ \cline{2-9}
+ & 40 & \texttt{tv2\_lacam} & 30/30 & $0{,}9 \pm 0{,}5$ & $1.031{,}5 \pm 41{,}5$ & $55{,}0 \pm 7{,}0$ & $1{,}099$ & $+9{,}83\%$ \\ \hline
 \multirow{9}{*}{\texttt{room-64-64-8}}
  & 10 & \texttt{eecbs\_w10} & 1/1 & $3{,}5$ & $472{,}0$ & $82{,}0$ & $1{,}004$ & $0{,}00\%$ \\ \cline{2-9}
  & 10 & \texttt{tv1\_pibt} & 30/30 & $0{,}2 \pm 0{,}1$ & $474{,}0 \pm 0{,}0$ & $82{,}0 \pm 0{,}0$ & $1{,}009$ & $+0{,}42\%$ \\ \cline{2-9}
  & 10 & \texttt{tv2\_lacam} & 30/30 & $0{,}6 \pm 0{,}1$ & $474{,}0 \pm 0{,}0$ & $82{,}0 \pm 0{,}0$ & $1{,}009$ & $+0{,}42\%$ \\ \cline{2-9}
- & 20 & \texttt{eecbs\_w10} & 1/1 & $12{,}2$ & $1055{,}0$ & $96{,}0$ & $1{,}011$ & $0{,}00\%$ \\ \cline{2-9}
- & 20 & \texttt{tv1\_pibt} & 30/30 & $0{,}4 \pm 0{,}2$ & $1081{,}5 \pm 4{,}0$ & $95{,}0 \pm 0{,}0$ & $1{,}036$ & $+2{,}55\%$ \\ \cline{2-9}
- & 20 & \texttt{tv2\_lacam} & 30/30 & $1{,}4 \pm 0{,}9$ & $1081{,}0 \pm 8{,}8$ & $95{,}0 \pm 0{,}0$ & $1{,}035$ & $+2{,}68\%$ \\ \cline{2-9}
- & 40 & \texttt{eecbs\_w10} & 1/1 & $1942{,}4$ & $2278{,}0$ & $114{,}0$ & $1{,}017$ & $0{,}00\%$ \\ \cline{2-9}
- & 40 & \texttt{tv1\_pibt} & 30/30 & $1{,}3 \pm 0{,}9$ & $2383{,}0 \pm 17{,}5$ & $112{,}0 \pm 0{,}0$ & $1{,}064$ & $+4{,}65\%$ \\ \cline{2-9}
- & 40 & \texttt{tv2\_lacam} & 30/30 & $4{,}5 \pm 3{,}0$ & $2384{,}0 \pm 12{,}0$ & $112{,}0 \pm 0{,}0$ & $1{,}065$ & $+4{,}64\%$ \\ \hline
+ & 20 & \texttt{eecbs\_w10} & 1/1 & $12{,}2$ & $1.055{,}0$ & $96{,}0$ & $1{,}011$ & $0{,}00\%$ \\ \cline{2-9}
+ & 20 & \texttt{tv1\_pibt} & 30/30 & $0{,}4 \pm 0{,}2$ & $1.081{,}5 \pm 4{,}0$ & $95{,}0 \pm 0{,}0$ & $1{,}036$ & $+2{,}55\%$ \\ \cline{2-9}
+ & 20 & \texttt{tv2\_lacam} & 30/30 & $1{,}4 \pm 0{,}9$ & $1.081{,}0 \pm 8{,}8$ & $95{,}0 \pm 0{,}0$ & $1{,}035$ & $+2{,}68\%$ \\ \cline{2-9}
+ & 40 & \texttt{eecbs\_w10} & 1/1 & $1.942{,}4$ & $2.278{,}0$ & $114{,}0$ & $1{,}017$ & $0{,}00\%$ \\ \cline{2-9}
+ & 40 & \texttt{tv1\_pibt} & 30/30 & $1{,}3 \pm 0{,}9$ & $2.383{,}0 \pm 17{,}5$ & $112{,}0 \pm 0{,}0$ & $1{,}064$ & $+4{,}65\%$ \\ \cline{2-9}
+ & 40 & \texttt{tv2\_lacam} & 30/30 & $4{,}5 \pm 3{,}0$ & $2.384{,}0 \pm 12{,}0$ & $112{,}0 \pm 0{,}0$ & $1{,}065$ & $+4{,}64\%$ \\ \hline
 \end{tabular}
 \end{table}
 
@@ -353,28 +365,28 @@ Từ số liệu trong Bảng~\ref{tab:e3-gap}, Hình~\ref{fig:e3-soc} đối ch
 \label{fig:e3-soc}
 \end{figure}
 
-Song song với chất lượng nghiệm, Hình~\ref{fig:e3-time} biểu diễn thời gian giải của ba bộ giải trên thang log--log.
+Song song với chất lượng nghiệm, Hình~\ref{fig:e3-time} biểu diễn thời gian giải của ba solver trên thang log--log.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.49\textwidth]{runtime_loglog_exp3_gap__random-32-32-10.png}
 \hfill
 \includegraphics[width=0.49\textwidth]{runtime_loglog_exp3_gap__room-64-64-8.png}
-\caption[Thời gian tìm nghiệm trên thang log--log trong E3]{Thời gian giải trên thang log--log trong E3 trên \texttt{random-32-32-10} (trái) và \texttt{room-64-64-8} (phải).}
+\caption[Runtime trên thang log--log trong E3]{Runtime trên thang log--log trong E3 trên \texttt{random-32-32-10} (trái) và \texttt{room-64-64-8} (phải).}
 \label{fig:e3-time}
 \end{figure}
 
-So với nghiệm tối ưu, SoC trung bình của \texttt{tv2\_lacam} cao hơn $0{,}92\%$--$9{,}83\%$ trên \texttt{random-32-32-10} và $0{,}42\%$--$4{,}64\%$ trên \texttt{room-64-64-8}. Ở $N=40$ trên bản đồ phòng, \texttt{eecbs\_w10} xét 271 nút của cây ràng buộc và mất $1.942{,}4$~ms. LaCAM mất $4{,}5$~ms để tìm nghiệm, cộng thêm khoảng 8--9~ms để khởi tạo BFS. SoC trung bình của LaCAM cao hơn mức tối ưu $4{,}64\%$.
+So với nghiệm tối ưu, optimality gap trung bình về SoC của \texttt{tv2\_lacam} nằm trong khoảng $0{,}92\%$--$9{,}83\%$ trên \texttt{random-32-32-10} và $0{,}42\%$--$4{,}64\%$ trên \texttt{room-64-64-8}. Ở $N=40$ trên bản đồ phòng, \texttt{eecbs\_w10} xét 271 nút của cây ràng buộc và mất $1.942{,}4$~ms. LaCAM mất $4{,}5$~ms cho pha tìm kiếm (khoảng $7{,}9$~ms nếu cộng thêm trung vị $3{,}7$~ms khởi tạo BFS, hoặc $15{,}8$~ms nếu tính toàn tiến trình \textit{wall-clock}, vẫn nhanh hơn EECBS trên $120\times$).
 
-Khi so sánh độ lệch theo phần trăm, cần lưu ý chi phí tối ưu ở $N=40$ trên bản đồ phòng là 2.278, cao hơn gấp đôi mức 940 trên bản đồ ngẫu nhiên. Trên các bài toán của E3, kiểm định chưa cho thấy khác biệt có ý nghĩa thống kê về SoC giữa PIBT và LaCAM ($p\ge0{,}358$).
+Khi so sánh optimality gap theo phần trăm, cần lưu ý chi phí tối ưu ở $N=40$ trên bản đồ phòng là 2.278, cao hơn gấp đôi mức 940 trên bản đồ ngẫu nhiên. Trên các bài toán của E3, kiểm định chưa cho thấy khác biệt có ý nghĩa thống kê về SoC giữa PIBT và LaCAM ($p\ge0{,}358$).
 
 \section{Tổng hợp kết quả E1--E3}
 \label{sec:exp-discussion}
 Kết quả E1--E3 trả lời ba câu hỏi đầu tiên ở Chương~\ref{chap:intro}.
 \begin{itemize}[leftmargin=*]
-\item \textbf{Khả năng mở rộng.} Trong E1, PIBT tìm nghiệm nhanh nhưng tỷ lệ thành công giảm khi mật độ tăng. EECBS đạt SoC gần cận dưới ở các mức còn giải được. LaCAM và LaCAM$^*$ đều giải được toàn bộ 360 lượt. LaCAM tìm nghiệm đầu nhanh hơn, còn LaCAM$^*$ dùng thêm thời gian và bộ nhớ để giảm tổng chi phí.
-\item \textbf{Bảo đảm lý thuyết và chi phí tính toán.} PIBT sinh các bước hợp lệ nhưng có thể lặp lại một cấu hình. LaCAM có thể quay lui và thử các ràng buộc khác khi gặp tình huống này. Trong lượt đo chi tiết với 400 tác tử, BFS và các thao tác trên bảng băm chiếm tổng cộng $77{,}06\%$ thời gian chạy.
-\item \textbf{Ảnh hưởng của cấu hình và độ lệch so với tối ưu.} Swap Trick nâng tỷ lệ thành công của PIBT lên $100\%$ ở $N=50$ và $N=100$ trong E2. Ở $N=200$, chỉ LaCAM$^*$ tìm được nghiệm trong số ba cấu hình đã thử. Khi tăng giới hạn từ 1~s lên 10~s, trung vị SoC của LaCAM$^*$ giảm $0{,}96\%$ ở $N=50$ và $1{,}58\%$ ở $N=200$. Ở E3, độ lệch SoC trung bình của PIBT và LaCAM so với tối ưu nằm trong khoảng $0{,}40\%$--$9{,}95\%$.
+\item \textbf{Khả năng mở rộng.} Trong E1, PIBT tìm nghiệm nhanh nhưng SR giảm mạnh khi mật độ tăng. EECBS đạt SoC gần lower bound ở các mức còn giải được. LaCAM và LaCAM$^*$ đều giải được toàn bộ 360 lượt. LaCAM tìm nghiệm đầu nhanh hơn, còn LaCAM$^*$ dùng thêm thời gian và Peak RSS để giảm tổng chi phí.
+\item \textbf{Bảo đảm lý thuyết và chi phí tính toán.} PIBT sinh các bước hợp lệ nhưng có thể lặp lại một cấu hình. LaCAM có thể thực hiện backtracking và thử các ràng buộc khác khi gặp tình huống này. Với cấu hình 400 agent trên \texttt{random-64-64-20}, BFS và Zobrist hashing chiếm tổng cộng $77{,}06\%$ thời gian chạy ở phiên đo chi tiết (và $81{,}95\%$ theo trung vị 30 lượt E1).
+\item \textbf{Ảnh hưởng của cấu hình và optimality gap.} Swap Trick nâng SR của PIBT lên $100\%$ ở $N=50$ và $N=100$ trong E2. Ở $N=200$, chỉ LaCAM$^*$ tìm được nghiệm trong số ba cấu hình đã thử. Khi tăng giới hạn từ 1~s lên 10~s, trung vị SoC của LaCAM$^*$ giảm $0{,}96\%$ ở $N=50$ và $1{,}58\%$ ở $N=200$. Ở E3, optimality gap trung bình của PIBT và LaCAM so với tối ưu nằm trong khoảng $0{,}40\%$--$9{,}95\%$.
 \end{itemize}
 
-EECBS chỉ chạy một lần cho mỗi cấu hình nên không tham gia kiểm định phi tham số. Phạm vi đo thời gian khác nhau giữa các bộ giải cũng hạn chế khả năng so sánh trực tiếp. Ngoài ra, E2 chưa khảo sát ảnh hưởng của xác suất chèn lại nút đã thăm vào danh sách mở của LaCAM$^*$.
+Về phương pháp luận, cần ghi nhận ba giới hạn trong E1--E3: (i) mỗi cấu hình $(map, N)$ chỉ lấy cố định $N$ cặp đầu của một kịch bản \texttt{random-1.scen} nên 30 seed chủ yếu đo phương sai ngẫu nhiên nội bộ của solver trên một bài toán $(S, G_{\mathrm{goal}})$ duy nhất (và khiến EECBS tất định chỉ có $n=1$ mẫu); (ii) phép kiểm định Mann--Whitney $U$ chưa tận dụng cấu trúc ghép cặp cùng seed như kiểm định Wilcoxon signed-rank; và (iii) phạm vi đo runtime giữa các solver còn khác nhau ở pha khởi tạo (\texttt{tv1\_pibt} chỉ đo vòng lặp tìm kiếm; \texttt{tv2\_lacam} gồm khởi tạo Zobrist $O(NM)$ và tìm kiếm nhưng loại BFS; \texttt{EECBS} đo trong \texttt{ECBS::solve()} không tính \texttt{runtime\_preprocessing}; chỉ \texttt{LaCAM$^*$} gộp trọn \texttt{DistTable} BFS và \texttt{scatter}), đồng thời E2 chưa khảo sát ảnh hưởng của xác suất tái chèn nút đã thăm vào danh sách mở của LaCAM$^*$.

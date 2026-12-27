@@ -8,12 +8,13 @@
 \usepackage[margin=1in,headheight=40pt,headsep=14pt]{geometry}
 \usepackage{amsmath,amssymb,bm}
 \usepackage{fancyhdr,lastpage}
-\usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+\usepackage[lined,boxed,commentsnumbered,longend]{algorithm2e}
 \usepackage{xcolor,graphicx}
 \usepackage{array,tabularx,booktabs,multirow,makecell,float,longtable}
 \usepackage{enumitem}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 
 \graphicspath{{images/}{images/plots/}}
@@ -34,6 +35,20 @@
 \raggedbottom
 \setlist{itemsep=0.25em,topsep=0.4em}
 \SetAlgorithmName{Thuật toán}{Thuật toán}{Danh mục thuật toán}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\SetKw{KwTo}{to}
+\SetKw{KwRet}{return}
+\SetKw{Return}{return}
+\SetKw{Continue}{continue}
+\SetKw{Break}{break}
+\SetKw{And}{and}
+\SetKw{Or}{or}
+\SetKw{Not}{not}
+\SetKwIF{If}{ElseIf}{Else}{if}{then}{else if}{else}{end}
+\SetKwFor{For}{for}{do}{end}
+\SetKwFor{ForEach}{for each}{do}{end}
+\SetKwFor{While}{while}{do}{end}
 \pagestyle{fancy}
 \fancyhead{}
 \fancyhead[L]{%
@@ -82,14 +97,13 @@
 \vspace{2.5cm}
 \begin{table}[H]
   \centering
-  \renewcommand{\arraystretch}{1.2}
+  \renewcommand{\arraystretch}{1.25}
   \setlength{\tabcolsep}{10pt}
-  \begin{tabular}{|l|l|}
-    \hline
-    \textbf{Giảng viên hướng dẫn} & PGS.TS. Lê Hồng Trang \\ \hline
-    \multirow{3}{*}{\textbf{Thành viên}} & Nguyễn Lê Gia Hinh -- 2570781 \\ \cline{2-2}
-    & Đinh Vũ Minh Nhật -- 2670345 \\ \cline{2-2}
-    & Nguyễn Duy Hòa -- 2570782 \\ \hline
+  \begin{tabular}{lll}
+    \textbf{Giảng viên hướng dẫn} & \multicolumn{2}{l}{PGS.TS. Lê Hồng Trang} \\
+    \textbf{Thành viên} & Nguyễn Lê Gia Hinh & 2570781 \\
+    & Đinh Vũ Minh Nhật & 2670345 \\
+    & Nguyễn Duy Hòa & 2570782
   \end{tabular}
 \end{table}
 

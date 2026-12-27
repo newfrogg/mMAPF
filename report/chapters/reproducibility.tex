@@ -28,21 +28,21 @@ Trong Bảng~\ref{tab:app-module-map}, ký hiệu \texttt{.\{h,cpp\}} chỉ hai 
 \begin{tabularx}{\textwidth}{|l|L{4.9cm}|Y|}\hline
 \textbf{Thư mục} & \textbf{Tệp nguồn} & \textbf{Chức năng} \\ \hline
 \multirow{4}{*}{\texttt{src/tv1/}} & \texttt{map\_loader.\{h,cpp\}} & Đọc lưới \texttt{.map} và dữ liệu đầu vào theo tọa độ $(x,y)$ (Chương~\ref{chap:formulation}). \\ \cline{2-3}
- & \texttt{dist\_table.\{h,cpp\}} & Tính bảng khoảng cách BFS ngược (\texttt{DistTable}) và bộ nhớ đệm dùng chung (\texttt{DistTableCache}). \\ \cline{2-3}
+ & \texttt{dist\_table.\{h,cpp\}} & Tính bảng khoảng cách BFS ngược (\texttt{DistTable}) và distance cache dùng chung (\texttt{DistTableCache}). \\ \cline{2-3}
  & \texttt{swap\_trick.\{h,cpp\}} & Bộ nhận diện Swap Trick cục bộ trong hành lang hẹp (Mục~\ref{sec:pibt}). \\ \cline{2-3}
  & \texttt{pibt.\{h,cpp\}}, \texttt{main.cpp} & Gán nước đi bằng \texttt{pibt\_step}, \texttt{pibt\_step\_constrained} hoặc \texttt{pibt\_step\_ordered} và xử lý lệnh MAPF one-shot. \\ \hline
 \multirow{4}{*}{\texttt{src/tv2/}} & \texttt{hnode.\{h,cpp\}}, \texttt{lnode.\{h,cpp\}} & Cấu trúc nút tầng cao \texttt{HNode} và cây ràng buộc \texttt{LNode} (Mục~\ref{sec:lacam}). \\ \cline{2-3}
- & \texttt{hasher.\{h,cpp\}} & Bảng băm Zobrist và kiểm tra trùng cấu hình \texttt{explored}. \\ \cline{2-3}
+ & \texttt{hasher.\{h,cpp\}} & Zobrist hashing và kiểm tra trùng cấu hình \texttt{explored}. \\ \cline{2-3}
  & \texttt{lacam.\{h,cpp\}} & Vòng lặp DFS tầng cao, sinh cấu hình qua \texttt{pibt\_step\_constrained} và truy vết nghiệm. \\ \cline{2-3}
- & \texttt{validator.\{h,cpp\}}, \texttt{profiler.\{h,cpp\}} & Kiểm tra năm quy tắc và đo thời gian từng công đoạn (E1). \\ \hline
+ & \texttt{validator.\{h,cpp\}}, \texttt{profiler.\{h,cpp\}} & Kiểm tra năm quy tắc và profiling từng công đoạn (E1). \\ \hline
 \multirow{4}{*}{\texttt{src/tv3/}} & \texttt{task\_generator.\{h,cpp\}} & Sinh đơn hàng lấy và giao hàng tại các quầy \texttt{s} (Chương~\ref{chap:lifelong}). \\ \cline{2-3}
- & \texttt{assignment.\{h,cpp\}} & Gán đơn cho robot rảnh theo khoảng cách gần nhất và phá hòa. \\ \cline{2-3}
+ & \texttt{assignment.\{h,cpp\}} & Gán đơn cho robot rảnh theo khoảng cách gần nhất và tie-break. \\ \cline{2-3}
  & \texttt{pibt\_step.\{h,cpp\}} & Sắp thứ tự ưu tiên theo trạng thái mang hàng, đồng bộ \texttt{DistTableCache} và gọi \texttt{pibt\_step\_ordered}. \\ \cline{2-3}
  & \texttt{lifelong\_loop.\{h,cpp\}}, \texttt{main.cpp} & Vòng lặp mô phỏng vận hành liên tục, ghi sự kiện và xuất JSON. \\ \hline
-\multirow{4}{*}{\texttt{benchmarks/}} & \texttt{config.yaml} & Cấu hình bộ giải, bản đồ, số tác tử, seed và giới hạn cho E1--E4. \\ \cline{2-3}
+\multirow{4}{*}{\texttt{benchmarks/}} & \texttt{config.yaml} & Cấu hình solver, bản đồ, số agent, seed và giới hạn cho E1--E4. \\ \cline{2-3}
  & \texttt{run\_all.py}, \texttt{hardware.py} & Điều phối các lượt chạy, đo Peak RSS bằng \texttt{/usr/bin/time} và kiểm định kết quả. \\ \cline{2-3}
  & \texttt{lifelong\_validation.py} & Bộ kiểm định chuyên biệt cho quỹ đạo và chỉ số Lifelong MAPD. \\ \cline{2-3}
- & \texttt{stats\_eval.py}, \texttt{analyze\_and\_plot.py} & Tính trung vị và IQR, kiểm định Mann--Whitney U và vẽ biểu đồ PNG. \\ \hline
+ & \texttt{stats\_eval.py}, \texttt{analyze\_and\_plot.py} & Tính trung vị và IQR, kiểm định Mann--Whitney $U$ và vẽ biểu đồ PNG. \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -50,6 +50,8 @@ Bảng~\ref{tab:app-module-map} cho thấy kiến trúc phân tầng rõ ràng g
 
 \chapter{Hướng dẫn tái lập thực nghiệm}
 \label{app:repro}
+
+\paragraph{Môi trường và phiên bản thư viện.} Toàn bộ mã nguồn C++17 và quy trình phân tích được biên dịch, kiểm chứng trên bộ công cụ: g++~13.3.0 (C++17), CMake~4.4.4, Boost~1.83.0, \texttt{nlohmann/json}~3.12.0 và Python~3.12.3 (NumPy~2.5.4, SciPy~1.18.1, Matplotlib~3.11.2).
 
 \section{Biên dịch các bộ giải}
 Từ thư mục gốc của kho mã nguồn, biên dịch ba phân hệ bằng CMake (C++17, Release) và chạy kiểm thử đơn vị.
@@ -92,7 +94,6 @@ cmake --build external/EECBS/build -j2
 \end{verbatim}
 \end{footnotesize}
 
-\clearpage
 \section{Kiểm thử nhanh và đối chiếu}
 Trước khi chạy toàn bộ thí nghiệm, kiểm tra luồng xử lý dữ liệu bằng Python, chạy kiểm thử tích hợp cho \texttt{tv3} và đối chiếu PIBT với bản tham chiếu.
 \begin{footnotesize}
@@ -146,9 +147,9 @@ Bảng~\ref{tab:app-artifacts} liệt kê các tệp kết quả và vị trí l
 \label{tab:app-artifacts}
 \begin{tabularx}{\textwidth}{|l|Y|}\hline
 \textbf{Đường dẫn} & \textbf{Nội dung ghi nhận} \\ \hline
-\texttt{benchmarks/results/raw/} & Bản ghi JSON chi tiết cho từng lượt chạy (chỉ số, trạng thái kiểm định quỹ đạo, bộ nhớ đỉnh Peak RSS). \\ \hline
+\texttt{benchmarks/results/raw/} & Bản ghi JSON chi tiết cho từng lượt chạy (chỉ số, trạng thái kiểm định quỹ đạo, Peak RSS). \\ \hline
 \texttt{benchmarks/results/summary.csv} & Bảng dữ liệu chuẩn hóa hợp nhất toàn bộ các lượt chạy one-shot và Lifelong MAPD. \\ \hline
-\texttt{benchmarks/results/report\_metrics.md} & Tổng hợp trung vị, IQR, tỷ lệ thành công, độ dốc log--log và giá trị $p$ của kiểm định Mann--Whitney $U$. \\ \hline
+\texttt{benchmarks/results/report\_metrics.md} & Tổng hợp trung vị, IQR, Success Rate, hệ số góc log--log và giá trị $p$ của kiểm định Mann--Whitney $U$. \\ \hline
 \texttt{benchmarks/results/hardware.json} & Thông tin CPU, RAM và môi trường hệ thống tại thời điểm đo. \\ \hline
 \texttt{benchmarks/results/compare/} & Báo cáo đối chiếu A/B dạng Markdown và JSON giữa bộ giải của nhóm và bản tham chiếu. \\ \hline
 \texttt{benchmarks/results/tv3/} & Kết quả tách riêng cho thí nghiệm Lifelong MAPD (\texttt{summary.csv}, \texttt{report\_metrics.md}). \\ \hline

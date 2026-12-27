@@ -3,88 +3,115 @@
 
 \section{Tính chất của PIBT, LaCAM và \texorpdfstring{LaCAM$^*$}{LaCAM*}}
 
-\subsection{Khả năng đến đích và giới hạn của PIBT}
+\subsection{Tính chất reachability và giới hạn của PIBT}
 \label{sec:analysis-pibt}
 
-\paragraph{Bất biến an toàn một bước.}
-Giả sử cấu hình $Q_t$ hợp lệ. Trên lưới bốn hướng, mỗi tác tử chỉ có thể chờ hoặc đi tới một ô kề không có vật cản. Trước khi gọi đệ quy để yêu cầu tác tử khác nhường ô, PIBT tạm giữ ô đó cho bước $t+1$ và đánh dấu tác tử đã được gán nước đi. Nhờ vậy, hai tác tử không thể cùng nhận một ô và độ sâu đệ quy không vượt quá $N$.
+\paragraph{Invariant an toàn một bước.}
+Giả sử cấu hình $Q_t$ hợp lệ, mỗi bước chuyển của PIBT bảo toàn các điều kiện an toàn sau:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Chuyển động cục bộ hợp lệ:} Trên lưới bốn hướng, mỗi agent chỉ có thể chờ tại chỗ hoặc đi tới một ô kề không có vật cản.
+\item \textbf{Tránh vertex conflict và giới hạn độ sâu đệ quy:} Trước khi gọi đệ quy để yêu cầu agent khác nhường ô, PIBT tạm giữ ô đó cho bước $t+1$ và đánh dấu agent đã được gán nước đi; nhờ vậy, hai agent không thể cùng nhận một ô và độ sâu đệ quy không vượt quá $N$.
+\item \textbf{Tránh edge-swap conflict và backtracking an toàn:} PIBT loại mọi lựa chọn khiến hai agent hoán đổi cạnh trực tiếp; khi agent con không thể nhường đường, nó giữ ô hiện tại để chờ, còn agent cha hủy yêu cầu đó và thử ô khác.
+\end{itemize}
+Như vậy, mỗi bước chuyển tuân thủ các quy tắc về vị trí, chuyển động và tránh va chạm; điều kiện kết thúc ở cấu hình đích cần được xét riêng.
 
-PIBT loại mọi lựa chọn khiến hai tác tử đổi chỗ trực tiếp qua một cạnh. Khi tác tử con không thể nhường đường, nó giữ ô hiện tại để chờ. Tác tử cha hủy yêu cầu đó và thử ô khác. Như vậy, mỗi bước chuyển tuân thủ các quy tắc về vị trí, chuyển động và tránh va chạm. Điều kiện kết thúc ở cấu hình đích cần được xét riêng.
-
-\paragraph{Khả năng đến đích và điều kiện trên đồ thị.}
-Theo cơ chế ưu tiên động của PIBT~\cite{okumura2022pibt}, tác tử ở đích được đặt lại ưu tiên về $\epsilon_i\in(0,1)$, còn tác tử chưa đến đích được tăng ưu tiên thêm 1. Với cách đánh số từ $1$ đến $N$ trong báo cáo, nhóm chọn $\epsilon_i=i/(N+1)$. Các phần lẻ đôi một khác nhau nên thứ tự ưu tiên luôn xác định.
-
-Giả sử $G$ là đồ thị đơn, hữu hạn, liên thông và \textbf{mỗi cạnh thuộc ít nhất một chu trình đơn}. Khi đó, tác tử có độ ưu tiên cao nhất $a^*$ có thể tiến một bước trên đường ngắn nhất tới đích. Nếu có tác tử cản đường, các tác tử trên chu trình có thể lần lượt đi vào ô mà tác tử phía trước vừa rời khỏi.
-
-Tác tử $a^*$ giữ ưu tiên cao nhất trong tối đa $\operatorname{diam}(G)$ bước trước khi đến đích và nhường ưu tiên cho tác tử tiếp theo. Theo Bổ đề~1 và Định lý~1 của Okumura và cộng sự~\cite{okumura2022pibt}, mỗi tác tử đến đích ít nhất một lần trong không quá $N\operatorname{diam}(G)$ bước. Bảo đảm này không áp dụng cho các bản đồ có ngõ cụt bậc~1 như \texttt{random-32-32-20} và \texttt{random-64-64-20}.
+\paragraph{Reachability và điều kiện trên đồ thị.}
+Tính \textit{reachability} của từng agent được bảo đảm khi kết hợp cơ chế ưu tiên động và các giả thiết đồ thị sau:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Cơ chế ưu tiên động chặt chẽ:} Theo PIBT~\cite{okumura2022pibt}, agent ở đích được đặt lại ưu tiên về $\epsilon_i\in(0,1)$, còn agent chưa đến đích được tăng ưu tiên thêm 1. Với cách đánh số từ $1$ đến $N$ trong báo cáo, nhóm chọn $\epsilon_i=i/(N+1)$; các phần lẻ đôi một khác nhau nên thứ tự ưu tiên luôn xác định.
+\item \textbf{Điều kiện đồ thị \textit{biconnected}:} Giả sử $G$ là đồ thị đơn, hữu hạn, liên thông và \textit{biconnected} (hai liên thông đỉnh: không có đỉnh cắt hay cạnh cầu, mọi cặp đỉnh kề cùng nằm trên ít nhất một chu trình đơn độ dài $\ge 3$). Khi đó, agent có độ ưu tiên cao nhất $a^*$ có thể tiến một bước trên đường ngắn nhất tới đích; nếu có agent cản đường, các agent trên chu trình lần lượt đi vào ô mà agent phía trước vừa rời khỏi mà không bị kẹt bởi đỉnh cắt.
+\item \textbf{Cận trên số bước tới đích:} Agent $a^*$ giữ ưu tiên cao nhất trong tối đa $\operatorname{diam}(G)$ bước trước khi đến đích và nhường ưu tiên cho agent tiếp theo. Theo Bổ đề~1 và Định lý~1 của Okumura và cộng sự~\cite{okumura2022pibt}, mỗi agent đến đích ít nhất một lần trong không quá $N\operatorname{diam}(G)$ bước (áp dụng cho PIBT chuẩn khi tắt Swap Trick).
+\item \textbf{Giới hạn trên bản đồ thực nghiệm:} Lưu ý rằng việc không có ngõ cụt bậc~1 ($\delta(G)\ge 2$) chỉ là điều kiện cần chứ chưa đủ cho tính \textit{biconnected} (một đồ thị bậc $\ge 2$ vẫn có thể có cạnh cầu hoặc đỉnh cắt); các bản đồ ngẫu nhiên như \texttt{random-32-32-20} và \texttt{random-64-64-20} vi phạm ngay từ điều kiện cần này do chứa nhiều ngõ cụt bậc~1.
+\end{enumerate}
 
 \paragraph{Giới hạn trong MAPF với đích cố định.}
-Khả năng đến đích của từng tác tử (\textit{reachability}) chưa đủ để bảo đảm cả đội cùng ở đích tại một thời điểm. Khi $a_i$ đến đích, độ ưu tiên của nó giảm xuống dưới 1. Các tác tử khác có thể yêu cầu $a_i$ rời đích nhiều lần, dẫn đến dao động (\textit{livelock}) hoặc bế tắc (\textit{deadlock}). Hai trường hợp kiểm thử sau minh họa giới hạn này.
+Tính \textit{reachability} của từng agent chưa đủ để bảo đảm cả đội cùng ở đích tại một thời điểm. Khi $a_i$ đến đích, độ ưu tiên của nó giảm xuống dưới 1. Các agent khác có thể yêu cầu $a_i$ rời đích nhiều lần, dẫn đến \textit{livelock} hoặc \textit{deadlock}. Hai trường hợp kiểm thử sau minh họa giới hạn này.
 \begin{itemize}[leftmargin=*]
-\item \textbf{Dao động trong hành lang hẹp.} Trên lưới $7\times3$, hai tác tử cần đi qua nhau trong hành lang một làn có hốc tránh ở hai đầu~\cite{okumura2023lacamstar}. Khi tắt Swap Trick, hai tác tử đẩy nhau qua lại đến hết 100 bước, với 95 lần quay lui. Khi bật Swap Trick, chúng đi qua nhau nhờ hốc tránh và hoàn tất sau 15 bước với $\mathrm{SoC}=25$.
-\item \textbf{Tắc nghẽn giữa nhiều tác tử.} Trên lưới $5\times3$, hai cặp tác tử đi ngược chiều trong hành lang chỉ có một nhánh phụ ở giữa. PIBT không tìm thấy nghiệm trong 200 bước ở cả hai chế độ. Khi tắt Swap Trick, thuật toán quay lui 399 lần. Khi bật, thuật toán phát hiện 102 tình huống cần đổi chỗ nhưng chỉ kéo được tác tử đối tác một lần. LaCAM giải được bài toán này (Mục~\ref{sec:testing}).
+\item \textbf{Livelock trong hành lang hẹp.} Trên lưới $7\times3$, hai agent cần đi qua nhau trong hành lang một làn có hốc tránh ở hai đầu~\cite{okumura2023lacamstar}. Khi tắt Swap Trick, hai agent đẩy nhau qua lại đến hết 100 bước, với 95 lần backtracking. Khi bật Swap Trick, chúng đi qua nhau nhờ hốc tránh và hoàn tất sau 15 bước với $\mathrm{SoC}=25$.
+\item \textbf{Deadlock giữa nhiều agent.} Trên lưới $5\times3$, hai cặp agent đi ngược chiều trong hành lang có hai hốc tránh đối xứng ở giữa (dạng chữ thập \texttt{+}). PIBT không tìm thấy nghiệm trong 200 bước ở cả hai chế độ. Khi tắt Swap Trick, thuật toán backtracking 399 lần. Khi bật, thuật toán phát hiện 102 tình huống cần hoán đổi nhưng chỉ kéo được agent đối tác một lần. LaCAM giải được bài toán này (Mục~\ref{sec:testing}).
 \end{itemize}
 
-\subsection{Tính đầy đủ của LaCAM và hội tụ tối ưu của \texorpdfstring{LaCAM$^*$}{LaCAM*}}
+\subsection{Completeness của LaCAM và eventual optimality}
 \label{sec:analysis-lacam}
 
-\paragraph{Tính đầy đủ (completeness) của LaCAM.}
-Trên đồ thị hữu hạn $G=(V,E)$ và không bị ngắt bởi giới hạn thời gian, LaCAM bảo đảm tính đầy đủ: luôn tìm thấy nghiệm nếu bài toán có nghiệm và dừng báo thất bại sau hữu hạn bước nếu vô nghiệm~\cite{okumura2023lacam}. Đầu tiên, mọi bước chuyển $Q \to Q_{\text{next}}$ do PIBT có ràng buộc sinh ra đều hợp lệ, nên đường truy vết tới cấu hình $G_{\text{goal}}$ luôn là nghiệm hợp lệ. Tiếp theo, không gian cấu hình là hữu hạn với tối đa $\frac{|V|!}{(|V|-N)!} \le |V|^N$ trạng thái; tại mỗi nút tầng cao (\texttt{HNode}), cây ràng buộc tầng thấp có độ sâu tối đa $N$ và hệ số nhánh tối đa $\Delta(G)+1$ nên cũng hữu hạn. Vì mỗi cấu hình chỉ được đưa vào tập đã thăm (\texttt{explored}) đúng một lần, tìm kiếm theo chiều sâu luôn dừng.
+\paragraph{Completeness của LaCAM.}
+Trên đồ thị hữu hạn $G=(V,E)$ và không bị ngắt bởi giới hạn thời gian, LaCAM bảo đảm \textit{completeness}: luôn tìm thấy nghiệm nếu bài toán có nghiệm và dừng báo thất bại sau hữu hạn bước nếu vô nghiệm~\cite{okumura2023lacam}.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Tính hợp lệ của nghiệm truy vết:} Mọi bước chuyển $Q \to Q_{\text{next}}$ do PIBT có ràng buộc sinh ra đều hợp lệ, nên đường truy vết tới cấu hình $G_{\text{goal}}$ luôn là nghiệm hợp lệ.
+\item \textbf{Tính dừng trên không gian hữu hạn:} Không gian cấu hình có tối đa $\frac{|V|!}{(|V|-N)!} \le |V|^N$ trạng thái; tại mỗi \texttt{HNode}, cây ràng buộc tầng thấp có độ sâu tối đa $N$ và hệ số nhánh tối đa $\Delta(G)+1$ nên cũng hữu hạn. Vì mỗi cấu hình chỉ được đưa vào tập \texttt{explored} đúng một lần, tìm kiếm DFS luôn dừng.
+\item \textbf{Bao phủ toàn bộ cấu hình kế tiếp hợp lệ:} \textit{Completeness} của LaCAM không đòi hỏi PIBT phải complete. Ở độ sâu $N$, mỗi lá của cây tầng thấp ấn định vị trí kế tiếp cho cả $N$ agent và chỉ loại các lựa chọn gây vertex conflict hoặc edge-swap conflict, nên khi duyệt hết cây tầng thấp, LaCAM đã xét mọi cấu hình kế tiếp hợp lệ.
+\item \textbf{Chứng minh phản chứng và lưu ý cài đặt:} Theo Thuật toán~\ref{alg:lacam}, mỗi nút $H \in \mathrm{explored}$ được đưa vào \texttt{open} đúng một lần và chỉ bị \texttt{pop} khi hàng đợi tầng thấp $H.\mathrm{tree}$ đã rỗng hoàn toàn; do đó khi vòng lặp dừng vì $\mathrm{open}=\emptyset$ (không bị ngắt bởi $t_{\max}$), mọi cấu hình đã thăm đều đã duyệt hết cây tầng thấp tới độ sâu $N$. Giả sử tồn tại đường đi $Q_0=S\to Q_1\to\cdots\to Q_T=G_{\mathrm{goal}}$ nhưng thuật toán kết thúc mà chưa gặp đích; khi đó nếu $Q_k$ đã thăm thì $Q_{k+1}$ cũng phải được thăm, nên từ $Q_0=S$ suy ra LaCAM đã thăm $Q_T$, trái với giả thiết. Việc \texttt{tv2\_lacam} không dùng \textit{node reinsertion} không làm mất tính \textit{completeness} lý thuyết khi không giới hạn thời gian, nhưng với ngân sách $t_{\max}$ hữu hạn, nhánh DFS thuần có thể đi vòng sâu hơn trước khi backtracking.
+\end{enumerate}
 
-Tính đầy đủ của LaCAM không đòi hỏi PIBT phải đầy đủ. Ở độ sâu $N$, mỗi lá của cây tầng thấp ấn định vị trí kế tiếp cho cả $N$ tác tử. Thuật toán chỉ loại những lựa chọn gây va chạm đỉnh hoặc hoán đổi cạnh. Vì vậy, khi duyệt hết cây tầng thấp, LaCAM đã xét mọi cấu hình kế tiếp hợp lệ.
-
-Giả sử tồn tại đường đi $Q_0=S\to Q_1\to\cdots\to Q_T=G_{\mathrm{goal}}$ nhưng thuật toán kết thúc mà chưa gặp đích. Khi đó, LaCAM đã duyệt hết cây tầng thấp của mỗi cấu hình đã thăm. Nếu $Q_k$ đã được thăm thì $Q_{k+1}$ cũng phải được thăm. Từ $Q_0=S$, suy ra LaCAM đã thăm $Q_T$, trái với giả thiết.
-
-\paragraph{Tính hội tụ tối ưu (eventual optimality) của \texorpdfstring{LaCAM$^*$}{LaCAM*}.}
-Trong LaCAM$^*$~\cite{okumura2023lacamstar}, chi phí một bước bằng số tác tử di chuyển hoặc chờ ngoài đích. Mỗi tác tử còn phải đi ít nhất $d_G(Q[i],g_i)$ bước, nên $h(Q)=\sum_i d_G(Q[i],g_i)$ là cận dưới của chi phí còn lại theo SoL.
-
-Khi tìm được đường đi có chi phí thấp hơn tới một cấu hình đã thăm, LaCAM$^*$ cập nhật con trỏ cha và lan truyền chi phí mới theo nguyên tắc của Dijkstra. Điều kiện cắt tỉa $g(H)+h(H)\ge g(H_{\mathrm{goal}})$ chỉ loại các nhánh không thể cải thiện nghiệm. Vì cây tầng thấp bao quát mọi bước chuyển hợp lệ, nghiệm tốt nhất khi danh sách mở đã cạn là nghiệm tối ưu theo SoL. Nếu dừng sớm do giới hạn thời gian, thuật toán trả về nghiệm tốt nhất đã tìm được, nếu có.
+\paragraph{Eventual optimality của \texorpdfstring{LaCAM$^*$}{LaCAM*}.}
+Khi mở rộng sang LaCAM$^*$~\cite{okumura2023lacamstar}, thuật toán đạt tính chất \textit{eventual optimality} nhờ ba cơ chế sau:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Admissible heuristic theo SoL:} Chi phí một bước theo Sum-of-Loss (SoL) bằng số agent di chuyển hoặc chờ ngoài đích; vì mỗi agent còn phải đi ít nhất $d_G(Q[i],g_i)$ bước, $h(Q)=\sum_i d_G(Q[i],g_i)$ là \textit{admissible heuristic} (lower bound của chi phí còn lại theo SoL).
+\item \textbf{Rewiring và cắt tỉa an toàn:} Khi tìm được đường đi có chi phí thấp hơn tới một cấu hình đã thăm, LaCAM$^*$ thực hiện \textit{rewiring} và lan truyền chi phí mới theo nguyên tắc của Dijkstra. Điều kiện cắt tỉa $g(H)+h(H)\ge g(H_{\mathrm{goal}})$ chỉ loại các nhánh không thể cải thiện nghiệm; nếu dừng sớm do giới hạn thời gian, thuật toán trả về nghiệm tốt nhất đã tìm được, nếu có.
+\item \textbf{Phân biệt bảo đảm giữa SoL và SoC:} Vì cây tầng thấp bao quát mọi bước chuyển hợp lệ, nghiệm tốt nhất khi danh sách mở đã cạn là nghiệm tối ưu theo \textbf{SoL}. Lưu ý rằng bảo đảm này áp dụng cho SoL chứ không đồng nhất với SoC, vì $\mathrm{SoL}(\Pi)\le\mathrm{SoC}(\Pi)$ (chênh lệch phát sinh khi agent đã chạm đích phải bước ra nhường đường rồi quay lại).
+\end{itemize}
 
 \section{Phân tích độ phức tạp thời gian và bộ nhớ}
 \label{sec:complexity}
 
-Xét lưới rộng $W$, cao $H$ với $M=WH$ ô, trong đó $|V|\le M$ ô có thể đi được. Gọi $\Delta=\Delta(G)\le4$ là bậc lớn nhất và $N$ là số tác tử. Ký hiệu $U$ là số đích phân biệt cần tính bảng khoảng cách. Trong MAPF one-shot, $U\le N$. Trong Lifelong MAPD, đích có thể thay đổi theo từng đơn nên $U$ có thể lớn hơn $N$. Gọi $K_t$ là số đơn đã phát sinh tính đến bước $t$ và $K$ là tổng số đơn trong $T_h$ bước mô phỏng.
+Xét lưới rộng $W$, cao $H$ với $M=WH$ ô, trong đó $|V|\le M$ ô có thể đi được. Gọi $\Delta=\Delta(G)\le4$ là bậc lớn nhất và $N$ là số agent. Ký hiệu $U$ là số đích phân biệt cần tính bảng khoảng cách. Trong MAPF one-shot, $U\le N$. Trong Lifelong MAPD, đích có thể thay đổi theo từng đơn hàng nên $U$ có thể lớn hơn $N$. Gọi $K_t$ là số đơn đã phát sinh tính đến bước $t$ và $K$ là tổng số đơn trong $T_h$ bước mô phỏng.
 
+\paragraph{PIBT one-shot.}
 \begin{itemize}[leftmargin=*]
-\item \textbf{PIBT one-shot.} Pha khởi tạo dựng lưới và chạy $U$ lượt BFS ngược trên bảng khoảng cách dùng chung tốn $O(U \cdot M)$ thời gian và bộ nhớ. Ở mỗi bước thời gian, thuật toán cập nhật và sắp xếp $N$ độ ưu tiên tốn $O(N \log N)$, đánh dấu chiếm chỗ và hậu kiểm tốn $O(M + N)$, còn phần đệ quy kế thừa ưu tiên chỉ đi qua mỗi tác tử tối đa một lần (mỗi đỉnh xét tối đa $5$ ứng viên) nên tổng chi phí đệ quy là $O(N)$. Nếu tái sử dụng mảng đánh dấu theo $N$ tác tử, mỗi bước đạt $O(N \log N)$~\cite{okumura2022pibt}; cài đặt mảng phẳng cố định tốn $O(M + N \log N)$. Khi bật Swap Trick, bước kiểm tra sớm bậc đỉnh trên lưới mở tốn $O(1)$, nhưng trường hợp xấu nhất khi $O(N)$ tác tử cùng kẹt trong hành lang hẹp bậc $\le 2$ sẽ tốn $O(N \cdot M)$ cho bước dò chuỗi. Bộ nhớ tổng hợp gồm bộ đệm khoảng cách và quỹ đạo là $O(U \cdot M + T_{\max} N)$.
-\item \textbf{LaCAM và LaCAM$^*$.} Khởi tạo bảng khoảng cách và bảng khóa Zobrist 64 bit cần $O(NM)$ thời gian và bộ nhớ. Trong mỗi vòng lặp, kiểm tra ràng buộc với các nút tổ tiên và tính mã băm đều tốn $O(N)$. Chi phí sắp xếp ưu tiên là $O(N\log N)$. Khi bỏ qua chi phí quét lưới và dò hành lang, chi phí trung bình mỗi vòng là $O(N\log N)$. LaCAM$^*$ còn phải lan truyền các thay đổi chi phí khi cập nhật con trỏ cha.
+\item \textbf{Khởi tạo:} Pha khởi tạo dựng lưới và chạy $U$ lượt BFS ngược trên bảng khoảng cách dùng chung tốn $O(U \cdot M)$ thời gian và bộ nhớ.
+\item \textbf{Mỗi bước / vòng lặp:} Thuật toán cập nhật và sắp xếp $N$ độ ưu tiên tốn $O(N \log N)$, đánh dấu chiếm chỗ và hậu kiểm tốn $O(M + N)$, còn phần đệ quy \textit{priority inheritance} chỉ đi qua mỗi agent tối đa một lần (mỗi đỉnh xét tối đa $5$ ứng viên) nên tổng chi phí đệ quy là $O(N)$. Nếu tái sử dụng mảng đánh dấu theo $N$ agent, mỗi bước đạt $O(N \log N)$~\cite{okumura2022pibt}; cài đặt mảng phẳng cố định của nhóm tốn $O(M + N \log N)$. Khi bật Swap Trick, kiểm tra sớm bậc đỉnh trên lưới mở tốn $O(1)$, nhưng trường hợp xấu nhất khi $O(N)$ agent cùng kẹt trong hành lang hẹp bậc $\le 2$ tốn $O(N \cdot M)$ cho bước dò chuỗi.
+\item \textbf{Bộ nhớ:} Bộ nhớ tổng hợp gồm \textit{distance cache} và quỹ đạo là $O(U \cdot M + T_{\max} N)$.
+\end{itemize}
 
-Có tối đa $|V|^N$ cấu hình và mỗi cây tầng thấp có tối đa $(\Delta+1)^N$ lá, kể cả lựa chọn đứng yên. Gọi $M_H$ và $M_L$ lần lượt là số nút tầng cao và tầng thấp đang lưu. Bộ nhớ của LaCAM là $O(NM+M_H N+M_L)$.
-\item \textbf{Lifelong MAPD.} Dựng bản đồ và khởi tạo bộ sinh đơn cần $O(M)$ thời gian. Mỗi đơn mới cần $O(1)$ thời gian để tạo. Ở bước $t$, chọn đơn cho các tác tử rảnh tốn tối đa $O(NK_t)$ nếu đã có bảng khoảng cách. Với mỗi đích mới, hệ thống tính bảng một lần với chi phí $O(M)$. Sắp xếp ưu tiên và thực hiện một bước PIBT cần $O(M+N\log N)$. Bộ nhớ gồm các bảng khoảng cách, quỹ đạo của $N$ tác tử trong $T_h+1$ cấu hình và nhật ký của $K$ đơn.
+\paragraph{LaCAM và \texorpdfstring{LaCAM$^*$}{LaCAM*}.}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Khởi tạo:} Khởi tạo bảng khoảng cách và bảng khóa Zobrist 64-bit cần $O(NM)$ thời gian và bộ nhớ.
+\item \textbf{Mỗi bước / vòng lặp:} Kiểm tra ràng buộc với các nút tổ tiên và tính mã băm đều tốn $O(N)$, sắp xếp ưu tiên tốn $O(N\log N)$, rồi gọi \texttt{pibt\_step\_constrained} dùng mảng phẳng kích thước $M$ (cùng Swap Trick mặc định bật ở \texttt{tv2\_lacam}). Chi phí trung bình mỗi vòng đạt $O(N\log N)$ về mặt lý thuyết (khi dùng mảng đánh dấu tái sử dụng $O(N)$) hoặc $O(M + N\log N)$ trong cài đặt mảng phẳng (và tối đa $O(N\log N + NM)$ nếu gặp chuỗi Swap Trick dài); LaCAM$^*$ còn phải lan truyền chi phí khi thực hiện \textit{rewiring}.
+\item \textbf{Bộ nhớ:} Số nút tầng cao thỏa $M_H \le \frac{|V|!}{(|V|-N)!} \le |V|^N$, trong khi mỗi \texttt{HNode} còn nằm trên ngăn xếp DFS giữ tối đa $O((\Delta+1)^N)$ nút tầng thấp trước khi được giải phóng bằng \texttt{release\_lowlevel\_tree()} khi \texttt{pop}. Với số nút đang lưu $M_H$ và $M_L$, bộ nhớ của LaCAM là $O(NM+M_H N+M_L)$.
+\end{itemize}
+
+\paragraph{Lifelong MAPD.}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Khởi tạo:} Dựng bản đồ và khởi tạo bộ sinh đơn cần $O(M)$ thời gian; mỗi đơn mới cần $O(1)$ thời gian để tạo.
+\item \textbf{Mỗi bước / vòng lặp:} Ở bước $t$, chọn đơn cho các agent rảnh tốn tối đa $O(NK_t)$ nếu đã có bảng khoảng cách; với mỗi đích mới, hệ thống tính bảng một lần với chi phí $O(M)$. Sắp xếp ưu tiên và thực hiện một bước PIBT cần $O(M+N\log N)$.
+\item \textbf{Bộ nhớ:} Gồm các bảng khoảng cách, quỹ đạo của $N$ agent trong $T_h+1$ cấu hình và nhật ký của $K$ đơn, tổng cộng là $O(U\cdot M + T_h N + K)$.
 \end{itemize}
 
 Bảng~\ref{tab:complexity-summary} tổng hợp chi phí của ba phân hệ theo các giả thiết trên.
 
 \begin{table}[H]
 \centering
-\caption[Tổng hợp độ phức tạp thời gian và bộ nhớ của các bộ giải]{Tóm tắt độ phức tạp thời gian và bộ nhớ của PIBT, LaCAM và Lifelong MAPD.}
+\caption[Tổng hợp độ phức tạp thời gian và bộ nhớ của các solver]{Tóm tắt độ phức tạp thời gian và bộ nhớ của PIBT, LaCAM (khi bật Swap Trick, mỗi vòng lặp tối đa $O(N\log N + NM)$) và Lifelong MAPD ($M_H \le |V|^N$, mỗi \texttt{HNode} trên stack giữ tối đa $(\Delta+1)^N$ \texttt{LNode} trước khi giải phóng).}
 \label{tab:complexity-summary}
 \small
 \renewcommand{\arraystretch}{1.15}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{|l|l|l|l|}
 \hline
-\textbf{Bộ giải} & \textbf{Mỗi bước hoặc vòng lặp} & \textbf{Tổng thời gian} & \textbf{Bộ nhớ} \\ \hline
+\textbf{Solver} & \textbf{Mỗi bước hoặc vòng lặp} & \textbf{Tổng thời gian} & \textbf{Bộ nhớ} \\ \hline
 PIBT (tắt Swap) & $O(M + N \log N)$ (mảng phẳng) & $O\bigl(U \cdot M + T_{\max}(M + N \log N)\bigr)$ & $O(U \cdot M + T_{\max} N)$ \\ \hline
-PIBT (bật Swap) & $O(N\log N+NM)$ khi tắc nghẽn & $O\bigl(UM + T_{\max}(N \log N + NM)\bigr)$ & $O(UM + T_{\max} N)$ \\ \hline
-LaCAM & $O(N \log N)$ trung bình & $O(|V|^N \cdot (\Delta+1)^N \cdot N \log N)$ & $O(N \cdot M + M_H N + M_L)$ \\ \hline
+PIBT (bật Swap) & $O(N\log N+NM)$ khi deadlock/kẹt & $O\bigl(UM + T_{\max}(N \log N + NM)\bigr)$ & $O(UM + T_{\max} N)$ \\ \hline
+LaCAM & $O(M + N \log N)$ (lý thuyết $O(N\log N)$) & $O(|V|^N \cdot (\Delta+1)^N \cdot (M + N \log N))$ & $O(N \cdot M + M_H N + M_L)$ \\ \hline
 Lifelong MAPD & $O(M + N \log N + N \cdot K_t)$ & $O\bigl(U \cdot M + T_h(M + N \log N + N \cdot K)\bigr)$ & $O(U \cdot M + T_h N + K)$ \\ \hline
 \end{tabular}%
 }
 \end{table}
 
-Như vậy, Bảng~\ref{tab:complexity-summary} cho thấy PIBT khi tắt Swap Trick có chi phí mỗi bước là $O(M + N\log N)$, nhưng có thể tăng lên $O(N\log N + NM)$ khi xảy ra tắc nghẽn nếu bật Swap Trick. LaCAM giữ chi phí trung bình mỗi vòng lặp ở mức $O(N\log N)$, song thời gian tổng thể trong trường hợp xấu nhất phụ thuộc hàm mũ vào không gian cấu hình $|V|^N$. Trong khi đó, Lifelong MAPD bổ sung thêm thành phần $O(N \cdot K_t)$ cho việc chọn đơn ở mỗi bước và $O(K)$ bộ nhớ để lưu nhật ký trong $T_h$ bước.
+Như vậy, Bảng~\ref{tab:complexity-summary} cho thấy PIBT khi tắt Swap Trick có chi phí mỗi bước là $O(M + N\log N)$, nhưng có thể tăng lên $O(N\log N + NM)$ khi xảy ra tắc nghẽn nếu bật Swap Trick. LaCAM giữ chi phí mỗi vòng ở mức $O(M + N\log N)$ trên cài đặt mảng phẳng (hay $O(N\log N)$ theo lý thuyết), song thời gian tổng thể trong trường hợp xấu nhất phụ thuộc hàm mũ vào không gian cấu hình $|V|^N$. Trong khi đó, Lifelong MAPD bổ sung thêm thành phần $O(N \cdot K_t)$ cho việc chọn đơn ở mỗi bước và $O(K)$ bộ nhớ để lưu nhật ký trong $T_h$ bước.
 
 \section{Giao thức kiểm định và kiểm thử phần mềm}
 \label{sec:testing}
 
 \subsection{Giao thức JSON và bộ kiểm định độc lập}
-Bộ điều phối gửi bản đồ, tọa độ, seed và giới hạn thời gian cho từng bộ giải qua JSON. Bộ giải trả về trạng thái, thời gian chạy, các chỉ số và quỹ đạo kèm nhật ký tác vụ nếu có. Mỗi bộ giải chạy trong một tiến trình riêng để đo bộ nhớ và dừng khi quá hạn.
-
-Với MAPF one-shot, bộ kiểm định kiểm tra năm quy tắc ở Chương~\ref{chap:formulation} và tính lại SoC cùng makespan. Với Lifelong MAPD, bộ kiểm định kiểm tra vị trí xuất phát, độ dài quỹ đạo ($T_h+1$ cấu hình) và tính hợp lệ của từng bước. Riêng với bộ giải của nhóm, hệ thống còn kiểm tra lịch sinh đơn, thời điểm nhận và giao, các khoảng nhận đơn chồng lấp, thông lượng và thời gian phục vụ.
+Quy trình kiểm định độc lập tách biệt hoàn toàn với từng solver thông qua giao thức trao đổi và các bước kiểm tra sau:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Giao thức JSON và cô lập tiến trình:} Bộ điều phối gửi bản đồ, tọa độ, seed và giới hạn thời gian cho từng solver qua JSON; solver trả về trạng thái, runtime, các chỉ số và quỹ đạo kèm nhật ký tác vụ nếu có. Mỗi solver chạy trong một tiến trình riêng để đo Peak RSS và dừng khi quá hạn.
+\item \textbf{Kiểm định MAPF one-shot:} Bộ kiểm định kiểm tra năm quy tắc ở Chương~\ref{chap:formulation} và tính lại SoC cùng makespan.
+\item \textbf{Kiểm định Lifelong MAPD:} Bộ kiểm định kiểm tra vị trí xuất phát, độ dài quỹ đạo ($T_h+1$ cấu hình) và tính hợp lệ của từng bước. Riêng với solver của nhóm, hệ thống còn kiểm tra lịch sinh đơn, thời điểm nhận và giao, các khoảng nhận đơn chồng lấp, throughput và service time.
+\end{itemize}
 
 \subsection{Kết quả kiểm thử và so sánh với bản tham chiếu}
-Cả ba phân hệ đều vượt qua toàn bộ ca kiểm thử. Cột cuối của Bảng~\ref{tab:testing-summary} chỉ xét những lượt mà bộ giải báo thành công.
+Cả ba phân hệ đều vượt qua toàn bộ ca kiểm thử. Cột cuối của Bảng~\ref{tab:testing-summary} chỉ xét những lượt mà solver báo thành công.
 
 \begin{table}[H]
 \centering
@@ -95,15 +122,15 @@ Cả ba phân hệ đều vượt qua toàn bộ ca kiểm thử. Cột cuối c
 \begin{tabularx}{\textwidth}{|L{2.3cm}|L{2.45cm}|Y|L{2.45cm}|}
 \hline
 \textbf{Phân hệ} & \textbf{Kiểm thử} & \textbf{Nội dung kiểm tra} & \textbf{Tỷ lệ hợp lệ} \\ \hline
-Lõi PIBT & $6/6$ đơn vị và $1/1$ liên kết & Đối chiếu BFS thuận và ngược, kiểm tra khả năng tái lập theo seed, 100 cấu hình ngẫu nhiên với $10\le N\le50$, dao động, bế tắc và hai giao diện PIBT. & $100\%$ (E1--E3) \\ \hline
-LaCAM & $4/4$ đơn vị & Kiểm tra băm Zobrist và ba hàm băm phụ, phát hiện năm loại lỗi quỹ đạo và giải trường hợp PIBT bị kẹt ngay cả khi tắt Swap Trick. & $100\%$ (E1, E3) \\ \hline
-Lifelong MAPD & $4/4$ đơn vị và $3/3$ tích hợp & Kiểm tra lịch sinh đơn với $f=0{,}5$ và $2{,}5$, nhận đơn tại quầy, tái lập với 20 seed, an toàn trên hành lang $3\times1$, thống kê, đo bộ nhớ và phát hiện nhật ký sai. & $100\%$ ($50/50$ lượt E4) \\ \hline
+Lõi PIBT & $6/6$ đơn vị và $1/1$ liên kết & Đối chiếu BFS thuận và ngược, kiểm tra khả năng tái lập theo seed, 100 cấu hình ngẫu nhiên với $10\le N\le50$, livelock, deadlock và hai giao diện PIBT. & $100\%$ (E1--E3) \\ \hline
+LaCAM & $4/4$ đơn vị & Kiểm tra Zobrist hashing và ba hàm băm phụ, phát hiện năm loại lỗi quỹ đạo và giải trường hợp PIBT bị kẹt ngay cả khi tắt Swap Trick. & $100\%$ (E1, E3) \\ \hline
+Lifelong MAPD & $4/4$ đơn vị và $3/3$ tích hợp & Kiểm tra lịch sinh đơn với $f=0{,}5$ và $2{,}5$, nhận đơn tại quầy, tái lập với 20 seed, an toàn trên hành lang $3\times1$, thống kê, đo Peak RSS và phát hiện nhật ký sai. & $100\%$ ($50/50$ lượt E4) \\ \hline
 \end{tabularx}
 \end{table}
 
-Ngoài các ca kiểm thử đơn vị và tích hợp trong Bảng~\ref{tab:testing-summary}, nhóm còn đối chiếu hai bộ giải MAPF one-shot với các bản cài đặt tham chiếu:
+Ngoài các ca kiểm thử đơn vị và tích hợp trong Bảng~\ref{tab:testing-summary}, nhóm còn đối chiếu hai solver MAPF one-shot với các bản cài đặt tham chiếu:
 
 \begin{itemize}[leftmargin=*]
-\item \textbf{PIBT.} Trên \texttt{random-32-32-10} ($N=10,20$, 30 seed) và \texttt{random-32-32-20} ($N=50$, 5 seed), \texttt{tv1\_pibt} và \texttt{pibt2\_pibt} đều thành công ở mọi lượt chạy. Chênh lệch SoC/LB nằm trong khoảng $0{,}00\%$--$1{,}55\%$. Kiểm định SoC chưa cho thấy khác biệt có ý nghĩa thống kê ($p\ge0{,}310$). Với 100 tác tử trên bản đồ có $20\%$ vật cản, cả hai đều thất bại trong loạt đối chiếu này.
-\item \textbf{LaCAM.} Trên \texttt{random-32-32-20} ($N=50,100$, 3 seed), \texttt{tv2\_lacam} và \texttt{lacam3} khi tắt chế độ cải thiện nghiệm đều thành công trong mọi lượt chạy. SoC/LB của bản LaCAM chuẩn do nhóm cài đặt~\cite{okumura2023lacam} cao hơn bản tham chiếu $12{,}3\%$--$16{,}7\%$. Bản tham chiếu hỗ trợ thêm \textit{scatter} và \textit{refiner}~\cite{okumura2024lacam3}.
+\item \textbf{PIBT.} Trên \texttt{random-32-32-10} ($N=10,20$, 30 seed) và \texttt{random-32-32-20} (dùng kịch bản tinh chỉnh \texttt{random-2.scen}, $N=50$, 5 seed), \texttt{tv1\_pibt} và \texttt{pibt2\_pibt} (chạy ở chế độ tắt Swap Trick) đều thành công ở mọi lượt chạy. Chênh lệch SoC/LB nằm trong khoảng $0{,}00\%$--$1{,}55\%$. Kiểm định SoC chưa cho thấy khác biệt có ý nghĩa thống kê ($p\ge0{,}310$). Với $N=100$ agent trên bản đồ có $20\%$ vật cản ở kịch bản \texttt{random-2.scen}, cả hai đều thất bại (SR $0\%$, khác với mức SR $100\%$ ở E2 do E2 sử dụng kịch bản \texttt{random-1.scen}).
+\item \textbf{LaCAM.} Trên \texttt{random-32-32-20} ($N=50,100$, 3 seed), \texttt{tv2\_lacam} và \texttt{lacam3} khi tắt chế độ cải thiện nghiệm đều thành công trong mọi lượt chạy. SoC/LB của bản LaCAM chuẩn do nhóm cài đặt~\cite{okumura2023lacam} cao hơn bản tham chiếu $12{,}3\%$--$16{,}7\%$. Bản tham chiếu kích hoạt thêm cơ chế định tuyến phân tán \textit{scatter} (SUO) và sinh cấu hình Monte-Carlo (\texttt{PIBT\_NUM=10})~\cite{okumura2024lacam3}; do chạy với cờ \texttt{--no-star --no-multi-thread}, mô-đun \textit{refiner} LNS không được kích hoạt.
 \end{itemize}

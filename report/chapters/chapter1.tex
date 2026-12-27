@@ -13,19 +13,19 @@ Một ứng dụng của MAPF là điều phối robot giữa khu lưu trữ và
 \label{fig:kiva-warehouse}
 \end{figure}
 
-Với $N$ tác tử trên đồ thị $G=(V,E)$, mỗi cấu hình của cả đội là một phần tử của $V^N$. Trên lưới bốn hướng, mỗi tác tử có thể chờ hoặc đi tới một trong tối đa bốn ô kề. Vì vậy, ở mỗi bước, hệ thống có thể phải xét tới $5^N$ tổ hợp hành động trước khi loại các tổ hợp gây va chạm. Hai tiêu chí đánh giá chất lượng nghiệm là tổng thời gian hoàn thành của các tác tử và thời điểm cả đội hoàn thành. Với mỗi tiêu chí, bài toán tối ưu MAPF đều thuộc lớp NP-khó~\cite{yu2013nphard}.
+Với $N$ agent trên đồ thị $G=(V,E)$, mỗi cấu hình của cả đội là một phần tử của $V^N$. Trên lưới bốn hướng, mỗi agent có thể chờ hoặc đi tới một trong tối đa bốn ô kề. Vì vậy, ở mỗi bước, hệ thống có thể phải xét tới $5^N$ tổ hợp hành động trước khi loại các tổ hợp gây va chạm. Hai tiêu chí đánh giá chất lượng nghiệm là Sum-of-Costs (SoC) và makespan. Với mỗi tiêu chí, bài toán tối ưu MAPF đều thuộc lớp NP-hard~\cite{yu2013nphard}.
 
-Các thuật toán giải MAPF khác nhau ở cách xử lý xung đột và mức bảo đảm về chất lượng nghiệm. CBS tìm kiếm trên cây ràng buộc~\cite{sharon2015cbs}, còn EECBS giới hạn chi phí nghiệm theo một hệ số so với chi phí tối ưu~\cite{li2021eecbs}. PIBT điều phối từng bước bằng cơ chế kế thừa ưu tiên và quay lui~\cite{okumura2022pibt}. LaCAM tìm kiếm trên không gian cấu hình và chỉ bổ sung ràng buộc khi cần~\cite{okumura2023lacam}. LaCAM$^*$ tiếp tục cải thiện nghiệm theo thời gian~\cite{okumura2023lacamstar}. Trong kho vận hành liên tục, bài toán lấy và giao hàng đa tác tử (MAPD) còn phải xét các đơn hàng phát sinh theo thời gian~\cite{ma2017lifelong}.
+Các thuật toán giải MAPF khác nhau ở cách xử lý xung đột và mức bảo đảm về chất lượng nghiệm. CBS tìm kiếm trên cây ràng buộc~\cite{sharon2015cbs}, còn EECBS giới hạn chi phí nghiệm theo một hệ số so với chi phí tối ưu~\cite{li2021eecbs}. PIBT điều phối từng bước bằng cơ chế priority inheritance (kế thừa ưu tiên) và backtracking (quay lui)~\cite{okumura2022pibt}. LaCAM tìm kiếm trên không gian cấu hình và chỉ bổ sung ràng buộc khi cần~\cite{okumura2023lacam}. LaCAM$^*$ tiếp tục cải thiện nghiệm theo cơ chế anytime~\cite{okumura2023lacamstar}. Trong kho vận hành liên tục, bài toán lấy và giao hàng đa tác tử (MAPD) còn phải xét các đơn hàng phát sinh theo thời gian~\cite{ma2017lifelong}.
 
 \section{Mục tiêu và phạm vi}
-Nhóm phân tích và cài đặt PIBT và LaCAM bằng C++17, sau đó mở rộng hệ thống sang Lifelong MAPD. Ba phân hệ dùng chung bộ đọc bản đồ, bảng khoảng cách và thủ tục điều phối một bước của PIBT. Nhóm dùng EECBS làm chuẩn đối chiếu và bản LaCAM$^*$ tham chiếu để khảo sát mức cải thiện nghiệm theo thời gian. Các thí nghiệm MAPF sử dụng bản đồ và kịch bản MovingAI~\cite{stern2019benchmark}.
+Nhóm phân tích và cài đặt PIBT và LaCAM bằng C++17, sau đó mở rộng hệ thống sang Lifelong MAPD. Theo lựa chọn của Chủ đề~10 giữa LaCAM và LNS đơn giản hóa, nhóm cài đặt PIBT cùng LaCAM (kèm mở rộng Lifelong MAPD) và đối chiếu với LaCAM$^*$ cùng EECBS thay vì LNS. Ba phân hệ dùng chung bộ đọc bản đồ, bảng khoảng cách và thủ tục điều phối một bước của PIBT. Nhóm dùng EECBS làm chuẩn đối chiếu và bản LaCAM$^*$ tham chiếu để khảo sát quá trình cải thiện nghiệm anytime. Các thí nghiệm MAPF sử dụng bản đồ và kịch bản MovingAI~\cite{stern2019benchmark}.
 
 Báo cáo tập trung vào bốn câu hỏi nghiên cứu.
 \begin{enumerate}[leftmargin=*]
-\item Khi số tác tử tăng từ 100 đến 1.000, PIBT và LaCAM có tỷ lệ thành công, thời gian chạy và chất lượng đường đi như thế nào so với EECBS trên các bản đồ đã chọn?
-\item PIBT và LaCAM bảo đảm tính hợp lệ của từng bước, khả năng đến đích của từng tác tử và tính đầy đủ của quá trình tìm kiếm đến đâu? Những công đoạn nào tốn nhiều thời gian nhất?
-\item Swap Trick và giới hạn thời gian ảnh hưởng thế nào đến tỷ lệ thành công và chất lượng nghiệm? Trên các bài toán nhỏ, tổng chi phí cao hơn mức tối ưu bao nhiêu?
-\item Khi đơn hàng phát sinh liên tục, hệ thống dùng PIBT đạt thông lượng và thời gian phục vụ bao nhiêu ở từng quy mô đội robot?
+\item Khi số agent tăng từ 100 đến 1.000, PIBT và LaCAM có Success Rate (SR), runtime và chất lượng đường đi như thế nào so với EECBS trên các bản đồ đã chọn?
+\item PIBT và LaCAM bảo đảm tính hợp lệ của từng bước, reachability của từng agent và completeness của quá trình tìm kiếm đến đâu? Những công đoạn nào tốn nhiều thời gian nhất?
+\item Swap Trick và giới hạn thời gian ảnh hưởng thế nào đến Success Rate và chất lượng nghiệm? Trên các bài toán nhỏ, tổng chi phí có optimality gap bao nhiêu so với nghiệm tối ưu?
+\item Khi đơn hàng phát sinh liên tục, hệ thống dùng PIBT đạt throughput và service time bao nhiêu ở từng quy mô đội robot?
 \end{enumerate}
 
 \section{Bố cục báo cáo}
