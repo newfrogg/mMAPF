@@ -59,7 +59,7 @@
 }
 \fancyhead[R]{\textbf{\ttfamily Giải thuật Nâng cao}}
 \fancyfoot{}
-\fancyfoot[L]{\scriptsize\ttfamily Báo cáo bài tập lớn Giải thuật Nâng cao -- CO5115 -- HK261}
+\fancyfoot[L]{\scriptsize\ttfamily Báo cáo bài tập lớn Giải thuật Nâng cao - CO5115 - HK261}
 \fancyfoot[R]{\scriptsize\ttfamily Trang \thepage/\pageref{LastPage}}
 \renewcommand{\headrulewidth}{0.3pt}
 \renewcommand{\footrulewidth}{0.3pt}
@@ -102,8 +102,8 @@
   \begin{tabular}{lll}
     \textbf{Giảng viên hướng dẫn} & \multicolumn{2}{l}{PGS.TS. Lê Hồng Trang} \\
     \textbf{Thành viên} & Nguyễn Lê Gia Hinh & 2570781 \\
-    & Đinh Vũ Minh Nhật & 2670345 \\
-    & Nguyễn Duy Hòa & 2570782
+    & Nguyễn Duy Hòa & 2570782 \\
+    & Đinh Vũ Minh Nhật & 2670345
   \end{tabular}
 \end{table}
 
@@ -114,11 +114,21 @@
 \end{titlepage}
 
 \def\theHpage{front.\arabic{page}}
-\pagenumbering{roman}
+\begingroup
+\makeatletter
+\let\ps@plain\ps@empty
+\makeatother
+\pagestyle{empty}
+\pagenumbering{gobble}
 \input{chapters/contribution}
 \input{chapters/appendix}
 \input{chapters/frontmatter}
+\clearpage
+\endgroup
 
+\def\theHpage{toc.\arabic{page}}
+\pagenumbering{roman}
+\pagestyle{fancy}
 \begingroup
 \fontsize{11pt}{12.5pt}\selectfont
 \tableofcontents
